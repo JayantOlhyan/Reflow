@@ -14,6 +14,7 @@ from models.entities import (
     GovernanceResult, ContentClaim
 )
 from services.media_service import media_processor
+from services.storage_service import storage_service
 from services.ai_service import AIService
 from utils.logging import get_logger
 
@@ -372,15 +373,19 @@ class QualityControlService:
             cvar_res = await session.execute(select(ClipVariant).where(ClipVariant.id == variant_id))
             cvar = cvar_res.scalar_one_or_none()
             if cvar:
-                media_path = media_processor.storage_service.get_real_path(cvar.storage_key)
-                text_content = cvar.caption or text_content
+                media_path = storage_service.get_real_path(cvar.storage_key)
+                text_content = getattr(cvar, "caption", None) or text_content
+                if (getattr(cvar, "mime_type", None) or "").startswith("video/"):
+                    content_type = "VIDEO"
             else:
                 # Check ContentVariant
                 var_res = await session.execute(select(ContentVariant).where(ContentVariant.id == variant_id))
                 var = var_res.scalar_one_or_none()
                 if var:
-                    media_path = media_processor.storage_service.get_real_path(var.storage_key)
-                    text_content = var.title or text_content
+                    media_path = storage_service.get_real_path(var.storage_key)
+                    text_content = getattr(var, "title", None) or text_content
+                    if (getattr(var, "mime_type", None) or "").startswith("video/"):
+                        content_type = "VIDEO"
 
         # Get active policy version
         policy = await self.get_active_policy(session, scope="GLOBAL")

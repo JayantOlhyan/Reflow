@@ -128,6 +128,11 @@ async def get_workflow(workflow_id: str, db: AsyncSession = Depends(get_db)):
             {
                 "id": ex.id,
                 "status": ex.status,
+                "stage": getattr(ex, "stage", ex.status),
+                "idempotency_key": getattr(ex, "idempotency_key", None),
+                "variant_id": getattr(ex, "variant_id", None),
+                "publication_ids": getattr(ex, "publication_ids", []),
+                "job_ids": getattr(ex, "job_ids", []),
                 "error": ex.error,
                 "content_id": ex.content_id,
                 "logs": ex.logs,
@@ -171,6 +176,8 @@ async def get_workflow_content(workflow_id: str, db: AsyncSession = Depends(get_
     for it in feed_items:
         c = contents_map.get(it.content_id)
         pubs = publications_map.get(it.content_id, [])
+        asset_duration = c.assets[0].duration if (c and c.assets) else None
+        meta_duration = it.metadata_dict.get("duration_seconds")
         results.append({
             "id": it.id,
             "external_id": it.external_id,
@@ -178,7 +185,7 @@ async def get_workflow_content(workflow_id: str, db: AsyncSession = Depends(get_
             "media_url": it.media_url,
             "ingestion_status": it.ingestion_status,
             "content_id": it.content_id,
-            "duration": c.duration_seconds if c else None,
+            "duration": asset_duration if asset_duration is not None else meta_duration,
             "thumbnail": c.thumbnail_path if c else None,
             "detected_at": it.detected_at.isoformat() if it.detected_at else None,
             "publications": [

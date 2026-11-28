@@ -96,7 +96,7 @@ cd Reflow
 ```bash
 cp .env.example .env
 ```
-Edit `.env` to add your AI Provider keys (`GEMINI_API_KEY`, `OPENAI_API_KEY`, or `ANTHROPIC_API_KEY`) and customize secrets.
+Edit `.env` to set **required** non-default `POSTGRES_PASSWORD` and 32+ character `ENCRYPTION_SECRET`, plus any AI Provider keys (`GEMINI_API_KEY`, `OPENAI_API_KEY`, or `ANTHROPIC_API_KEY`) and social OAuth credentials.
 
 ### 3. Start the application
 ```bash
@@ -110,16 +110,22 @@ Navigate to `http://localhost:3000` in your browser.
 
 | Variable | Required | Purpose | Example |
 | -------- | -------- | ------- | ------- |
-| `ENVIRONMENT` | No | execution environment | `production` |
+| `ENVIRONMENT` | No | Execution environment (`development` / `production`) | `production` |
+| `POSTGRES_PASSWORD` | Yes | PostgreSQL password used by `postgres`, `api`, `worker`, `scheduler` | `change_me_strong_pg_password` |
 | `DATABASE_URL` | No | Database connection string | `postgresql+asyncpg://reflow:password@postgres:5432/reflow` |
 | `REDIS_URL` | No | Redis connection string | `redis://redis:6379/0` |
-| `ENCRYPTION_SECRET` | Yes (Prod) | 32+ char key to encrypt OAuth tokens | `super_secret_32_character_string_here` |
+| `ENCRYPTION_SECRET` | Yes | 32+ char key to encrypt OAuth tokens (no insecure prod default) | `super_secret_32_character_string_here` |
+| `ENCRYPTION_SECRET_PREVIOUS` | No | Comma-separated old keys during zero-downtime key rotation | `previous_32_char_key` |
+| `FRONTEND_URL` | No | Canonical frontend base URL for OAuth callbacks | `http://localhost:3000` |
+| `PUBLIC_MEDIA_BASE_URL` | No | Public HTTPS media URL prefix required for Instagram containers | `https://media.example.com` |
+| `META_GRAPH_API_VERSION` | No | Meta Graph API version for Facebook & Instagram | `v25.0` |
+| `LINKEDIN_API_VERSION` | No | `Linkedin-Version` header (`YYYYMM`) for `/rest/posts` | `202601` |
 | `GEMINI_API_KEY` | Optional | Google Gemini key for AI | `AIza...` |
 | `OPENAI_API_KEY` | Optional | OpenAI key for AI | `sk-...` |
 | `STORAGE_PROVIDER` | No | Storage backend (`local`, `s3`, `r2`) | `local` |
 | `MEDIA_WORKER_CONCURRENCY` | No | Number of parallel media tasks | `2` |
 
-*For social integrations (YouTube, LinkedIn, X, Meta, TikTok), configure the respective `CLIENT_ID` and `CLIENT_SECRET` variables in `.env` or via the web UI settings.*
+*For social integrations (YouTube, LinkedIn, X, Meta, TikTok), configure the respective `CLIENT_ID` and `CLIENT_SECRET` variables in `.env` or via the web UI settings. See `docs/PHASE-26-FINDINGS.md` for the per-platform capability matrix.*
 
 ## Database
 
@@ -185,25 +191,28 @@ uvicorn main:app --reload --port 8000
 ```
 
 ### Frontend
+Install workspace dependencies from the repository root using the root `package-lock.json`:
 ```bash
-cd apps/web
-npm install
-npm run dev
+npm ci
+npm run typecheck
+npm run build --workspace=web
+npm run dev --workspace=web
 ```
 
 ## Known Limitations
 
+- **Live Platform Verification Pending:** All 8 social platform connectors report `live_verified=false` until manually validated against real OAuth apps and external accounts (see [Phase 26 Findings](docs/PHASE-26-FINDINGS.md)). `Pinterest` and `Threads` remain explicit placeholders (`501` / `not_implemented`); `X`, `LinkedIn`, `Facebook`, `Instagram`, and `TikTok` have partial modality support enforced strictly without silent downgrades.
 - **FFmpeg Bottlenecks:** Heavy 4K transcodes will consume significant CPU. Media processing is purposefully bounded (`-threads 2`) per job to avoid crashing the server.
 - **Clips Generation Context:** Automated clipping requires transcript availability (which means AI must be configured).
-- **Single Node Queue:** Currently uses a basic Redis queue. Horizontal scaling of workers requires a shared network filesystem (like EFS) for `storage/` if `local` storage provider is used.
+- **Single Node Queue:** Uses Redis reliable `BLMOVE` queues (`processing` + DLQ recovery). Horizontal scaling of workers requires a shared network filesystem (like EFS) for `storage/` if `local` storage provider is used.
 
 ## Roadmap
 
 ### Completed
 - Core ingestion and UI.
 - OpenAI/Gemini integration.
-- YouTube, LinkedIn, X, Instagram publishing.
 - Scheduled publishing engine.
+- **Phase 26 (Production Remediation):** Monorepo CI/CD workspace alignment, strict connector result validation, automatic workflow FFmpeg transform & job dispatch, Redis `BLMOVE` + restart recovery, persistent OAuth state/PKCE, secret rotation tooling (`scripts/rotate_encryption_key.py`), and honest platform capability enforcement ([Audit](docs/PHASE-26-AUDIT.md), [Findings](docs/PHASE-26-FINDINGS.md), [Results](docs/PHASE-26-RESULTS.md)).
 
 ### Planned
 - Advanced Video Editor UI (timeline trimming).
@@ -232,4 +241,4 @@ If you are an AI agent analyzing or modifying this codebase:
 - **Database (`apps/api/database.py`):** Utilizes `asyncpg`/`aiosqlite`.
 - **Modifying AI logic:** Inspect `apps/api/services/ai_service.py` (if it exists) or related routes in `main.py`.
 - **Modifying Media logic:** Inspect `apps/api/services/media_service.py`.
-- **Warning:** Do not modify `ENCRYPTION_SECRET` handling lightly, as it breaks all existing social OAuth tokens.
+- **Warning:** Do not change `ENCRYPTION_SECRET` without migrating existing tokens first — use `ENCRYPTION_SECRET_PREVIOUS` (`MultiFernet`) and `scripts/rotate_encryption_key.py --dry-run` before cutting over.

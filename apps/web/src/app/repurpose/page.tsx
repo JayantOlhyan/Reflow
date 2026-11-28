@@ -1753,14 +1753,27 @@ function RepurposeContent() {
                   { id: 'tiktok', label: 'TikTok', icon: TiktokIcon }
                 ].map((p) => {
                   const Icon = p.icon;
-                  const isSelected = selectedPlatforms.includes(p.id);
-                  const isConnected = connections.some(c => c.platform.toLowerCase() === p.id && c.status === 'CONNECTED');
+                  const connObj = connections.find(c => c.platform.toLowerCase() === p.id);
+                  const isConnected = connObj?.status === 'CONNECTED';
+                  const contentType = (content?.content_type || 'VIDEO').toUpperCase();
+                  const isTextOnly = contentType === 'TEXT' && !targetPublishClip;
+                  const supportsCurrentAsset = connObj
+                    ? isTextOnly
+                      ? connObj.capabilities.includes('text_post')
+                      : connObj.capabilities.includes('video_upload') || connObj.capabilities.includes('image_upload')
+                    : true;
+                  const isPlaceholder = connObj?.implementation_status === 'placeholder';
+                  const isDisabled = isPlaceholder || !supportsCurrentAsset;
+                  const isSelected = selectedPlatforms.includes(p.id) && !isDisabled;
 
                   return (
                     <button
                       key={p.id}
                       type="button"
+                      disabled={isDisabled}
+                      title={isDisabled ? `${p.label} does not support ${isTextOnly ? 'text' : 'video/media'} publishing yet.` : undefined}
                       onClick={() => {
+                        if (isDisabled) return;
                         if (isSelected) {
                           if (selectedPlatforms.length > 1) {
                             setSelectedPlatforms(prev => prev.filter(x => x !== p.id));
@@ -1775,7 +1788,9 @@ function RepurposeContent() {
                         }
                       }}
                       className={`p-2.5 rounded-xl border flex flex-col items-center gap-1.5 transition-all text-xs font-semibold ${
-                        isSelected
+                        isDisabled
+                          ? 'bg-[#161B26]/30 border-gray-800/60 text-gray-600 cursor-not-allowed opacity-60'
+                          : isSelected
                           ? 'bg-indigo-600/20 border-indigo-500 text-white shadow-md'
                           : isConnected
                           ? 'bg-[#161B26] border-[#1F2937] text-gray-300 hover:border-gray-600'
@@ -1784,7 +1799,9 @@ function RepurposeContent() {
                     >
                       <Icon className="w-4 h-4" />
                       <span className="text-[11px]">{p.label}</span>
-                      {isSelected ? (
+                      {isDisabled ? (
+                        <span className="text-[8px] text-gray-500 font-mono">Unsupported</span>
+                      ) : isSelected ? (
                         <CheckCircle2 className="w-3 h-3 text-indigo-400" />
                       ) : isConnected ? (
                         <span className="w-1.5 h-1.5 rounded-full bg-emerald-400" />

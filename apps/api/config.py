@@ -4,6 +4,15 @@ from typing import List, Optional, Union
 from pydantic_settings import BaseSettings
 from pydantic import Field, field_validator
 
+INSECURE_DEFAULT_SECRETS = {
+    "reflow_dev_secret_key_change_in_production_32b",
+    "reflow_default_secret_key_32_bytes_len",
+    "change_me_in_production",
+    "changeme",
+    "secret",
+}
+
+
 class Settings(BaseSettings):
     APP_NAME: str = "Reflow API"
     APP_VERSION: str = "1.0.0"
@@ -12,10 +21,14 @@ class Settings(BaseSettings):
     DEBUG: bool = Field(default=False)
     HOST: str = Field(default="0.0.0.0")
     PORT: int = Field(default=8000)
-    
+    FRONTEND_URL: str = Field(
+        default="http://localhost:3000",
+        description="Public/local base URL of the Next.js frontend used for OAuth redirects"
+    )
+
     # CORS
     CORS_ORIGINS: Union[List[str], str] = Field(
-        default=["http://localhost:3000", "http://127.0.0.1:3000", "*"]
+        default=["http://localhost:3000", "http://127.0.0.1:3000"]
     )
 
     @field_validator("CORS_ORIGINS", mode="before")
@@ -29,26 +42,30 @@ class Settings(BaseSettings):
                     pass
             return [origin.strip() for origin in v_str.split(",") if origin.strip()]
         return v
-    
+
     # Database
     DATABASE_URL: str = Field(
         default="sqlite+aiosqlite:///./storage/reflow.db",
         description="Database connection URL (SQLite or PostgreSQL)"
     )
-    
+
     # Storage & Upload Limits
     STORAGE_PROVIDER: str = Field(default="local", description="local | s3 | r2")
     STORAGE_DIR: str = Field(default="./storage", description="Base directory for local file storage")
     STORAGE_BUCKET: Optional[str] = None
     STORAGE_ACCESS_KEY: Optional[str] = None
     STORAGE_SECRET_KEY: Optional[str] = None
+    PUBLIC_MEDIA_BASE_URL: Optional[str] = Field(
+        default=None,
+        description="Optional public HTTPS base URL for platforms requiring remote media pull (e.g., Instagram)"
+    )
     MAX_UPLOAD_SIZE_MB: int = Field(default=500, description="Max upload size in Megabytes")
     STORAGE_WARNING_THRESHOLD_PERCENT: int = Field(default=85, description="Storage alert threshold percentage")
-    
+
     # Queue / Cache (Redis)
     REDIS_URL: Optional[str] = Field(default="redis://localhost:6379/0")
     REDIS_MEDIA_QUEUE: str = Field(default="reflow:media_jobs")
-    
+
     # Media Processing & Concurrency Configuration (Phase 21)
     MAX_MEDIA_RETRIES: int = Field(default=3, description="Maximum retry attempts for failed media processing")
     MEDIA_WORKER_CONCURRENCY: int = Field(default=2, description="Number of concurrent media worker tasks")
@@ -69,22 +86,36 @@ class Settings(BaseSettings):
     FFMPEG_PATH: str = Field(default="ffmpeg", description="Path to ffmpeg binary")
     FFPROBE_PATH: str = Field(default="ffprobe", description="Path to ffprobe binary")
     FFMPEG_THREADS: int = Field(default=2, description="Maximum CPU threads allocated to local FFmpeg tasks")
-    
+
     # AI Providers (Bring Your Own Key)
     GEMINI_API_KEY: Optional[str] = None
     OPENAI_API_KEY: Optional[str] = None
     ANTHROPIC_API_KEY: Optional[str] = None
-    
+
     # Security & Credential Encryption
     ENCRYPTION_SECRET: str = Field(
         default="reflow_dev_secret_key_change_in_production_32b",
         description="Master server key used to encrypt OAuth tokens at rest"
+    )
+    ENCRYPTION_SECRET_PREVIOUS: Optional[str] = Field(
+        default=None,
+        description="Optional comma-separated previous ENCRYPTION_SECRET values for zero-downtime key rotation"
     )
     RATE_LIMIT_PER_MINUTE: int = Field(default=60, description="Rate limit per IP for expensive endpoints")
 
     # Observability
     LOG_LEVEL: str = Field(default="INFO", description="DEBUG | INFO | WARNING | ERROR")
     METRICS_ENABLED: bool = Field(default=True, description="Enable system metrics endpoints")
+
+    # Platform API Version Pins
+    META_GRAPH_API_VERSION: str = Field(
+        default="v25.0",
+        description="Meta Graph API version for Instagram & Facebook connectors"
+    )
+    LINKEDIN_API_VERSION: str = Field(
+        default="202601",
+        description="LinkedIn REST API YYYYMM version header"
+    )
 
     # Platform App OAuth Credentials (Configured by self-hosted admin)
     YOUTUBE_CLIENT_ID: Optional[str] = None
@@ -241,17 +272,33 @@ class Settings(BaseSettings):
         env_file_encoding = "utf-8"
         extra = "ignore"
 
+
 settings = Settings()
 
+
 def validate_secrets():
-    """Validates critical security secret strength in production mode."""
+    """Validates critical security secret strength and production configuration."""
     if settings.ENVIRONMENT.lower() == "production":
-        default_secret = "reflow_dev_secret_key_change_in_production_32b"
-        if settings.ENCRYPTION_SECRET == default_secret or len(settings.ENCRYPTION_SECRET) < 32:
+        secret_val = (settings.ENCRYPTION_SECRET or "").strip()
+        if not secret_val or secret_val in INSECURE_DEFAULT_SECRETS or len(secret_val) < 32:
             raise ValueError(
                 "CRITICAL SECURITY ERROR: In production mode, ENCRYPTION_SECRET must be set "
                 "to a custom secret key at least 32 characters long. Refusing to start."
             )
+
+        db_url = (settings.DATABASE_URL or "").strip()
+        if ":reflow_password@" in db_url:
+            raise ValueError(
+                "CRITICAL SECURITY ERROR: In production mode, DATABASE_URL cannot use the default "
+                "development password 'reflow_password'. Refusing to start."
+            )
+
+        cors_list = settings.CORS_ORIGINS if isinstance(settings.CORS_ORIGINS, list) else [settings.CORS_ORIGINS]
+        if "*" in [c.strip() for c in cors_list]:
+            raise ValueError(
+                "CRITICAL SECURITY ERROR: In production mode, wildcard '*' in CORS_ORIGINS is disallowed."
+            )
+
 
 # Execute secret validation
 validate_secrets()

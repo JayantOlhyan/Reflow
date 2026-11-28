@@ -334,6 +334,11 @@ export interface PlatformConnectionItem {
   avatar_url?: string;
   capabilities: string[];
   scopes: string[];
+  oauth_implemented?: boolean;
+  implementation_status?: 'implemented' | 'partial' | 'placeholder' | 'live_verified';
+  live_verified?: boolean;
+  capability_statuses?: Record<string, string>;
+  limitations?: string[];
   token_expires_at?: string;
   created_at?: string;
   updated_at?: string;

@@ -56,7 +56,7 @@ import {
   FacebookIcon 
 } from '@/components/ui/SocialIcons';
 import { api } from '@/lib/api';
-import { WorkflowItem, InboundSourceItem } from '@/types';
+import { WorkflowItem, InboundSourceItem, PlatformConnectionItem } from '@/types';
 
 interface WorkflowContentItem {
   id: string;
@@ -103,6 +103,7 @@ const PLATFORM_CHAR_LIMITS: Record<string, number> = {
 export default function WorkflowsPage() {
   const [workflows, setWorkflows] = useState<WorkflowItem[]>([]);
   const [sources, setSources] = useState<InboundSourceItem[]>([]);
+  const [connections, setConnections] = useState<PlatformConnectionItem[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [filterTab, setFilterTab] = useState<'all' | 'automatic' | 'approval'>('all');
 
@@ -140,7 +141,8 @@ export default function WorkflowsPage() {
   const [waveformStyle, setWaveformStyle] = useState<'BARS' | 'LINE' | 'CIRCULAR' | 'WAVE'>('BARS');
   const [waveformColor, setWaveformColor] = useState('#6366F1');
   const [stripWatermark, setStripWatermark] = useState(true);
-  const [selectedPlatforms, setSelectedPlatforms] = useState<string[]>(['youtube', 'instagram', 'tiktok']);
+  const [selectedPlatforms, setSelectedPlatforms] = useState<string[]>(['youtube', 'linkedin']);
+  const [selectedConnectionIds, setSelectedConnectionIds] = useState<Record<string, string>>({});
   const [captionTemplate, setCaptionTemplate] = useState('{{title}}\n\nTake your audience from zero to one with automated syndication.\n\n#shorts #repurpose #creator');
   const [dripEnabled, setDripEnabled] = useState(true);
   const [dripInterval, setDripInterval] = useState(4);
@@ -154,12 +156,14 @@ export default function WorkflowsPage() {
   const loadData = async () => {
     setIsLoading(true);
     try {
-      const [wfs, srcs] = await Promise.all([
+      const [wfs, srcs, connsRes] = await Promise.all([
         api.getWorkflows(),
-        api.getInboundSources()
+        api.getInboundSources(),
+        api.getPlatformConnections()
       ]);
       setWorkflows(wfs || []);
       setSources(srcs || []);
+      setConnections(connsRes?.items || []);
       if (srcs && srcs.length > 0 && !wfSourceId) {
         setWfSourceId(srcs[0].id);
       }
@@ -259,15 +263,15 @@ export default function WorkflowsPage() {
       setWfDesc('Auto-detect high-impact conversational hooks & transcode to vertical video.');
       setActionType('AI_CLIPS');
       setAspectRatio('9:16');
-      setSelectedPlatforms(['tiktok', 'instagram', 'youtube']);
+      setSelectedPlatforms(['tiktok', 'youtube']);
       setDripInterval(4);
     } else if (templateType === 'SHORTS') {
       setWfName('TikTok to YouTube Shorts & Reels');
-      setWfDesc('Strip TikTok watermarks cleanly and distribute across Meta & Google.');
+      setWfDesc('Strip TikTok watermarks cleanly and distribute across supported video destinations.');
       setActionType('FULL_VIDEO');
       setAspectRatio('9:16');
       setStripWatermark(true);
-      setSelectedPlatforms(['youtube', 'instagram']);
+      setSelectedPlatforms(['youtube', 'facebook']);
       setDripInterval(3);
     } else {
       setWfName('Audio Episode to Neon Audiogram');
@@ -276,7 +280,7 @@ export default function WorkflowsPage() {
       setAspectRatio('1:1');
       setWaveformStyle('BARS');
       setWaveformColor('#6366F1');
-      setSelectedPlatforms(['linkedin', 'instagram']);
+      setSelectedPlatforms(['linkedin', 'youtube']);
       setDripInterval(6);
     }
   };
@@ -291,11 +295,17 @@ export default function WorkflowsPage() {
       const inc = includeTags.split(',').map(s => s.trim()).filter(Boolean);
       const exc = excludeTags.split(',').map(s => s.trim()).filter(Boolean);
 
-      const dests = selectedPlatforms.map(plat => ({
-        platform: plat,
-        privacy: 'PUBLIC' as const,
-        custom_caption: captionTemplate
-      }));
+      const dests = selectedPlatforms.map(plat => {
+        const matchedConn = connections.find(
+          c => c.platform.toLowerCase() === plat && c.status === 'CONNECTED'
+        );
+        return {
+          platform: plat,
+          connection_id: selectedConnectionIds[plat] || matchedConn?.id,
+          privacy: 'PUBLIC' as const,
+          custom_caption: captionTemplate
+        };
+      });
 
       await api.createWorkflow({
         name: wfName,
@@ -493,23 +503,27 @@ export default function WorkflowsPage() {
       {/* Execution Feedback Notification Banner */}
       {executionResult && (
         <div className={`p-4 rounded-2xl border transition-all ${
-          executionResult.status === 'succeeded' 
+          ['succeeded', 'dispatched', 'confirmed_published'].includes(executionResult.status)
             ? 'bg-emerald-500/10 border-emerald-500/30 text-emerald-300' 
-            : executionResult.status === 'skipped'
+            : ['skipped', 'waiting_approval'].includes(executionResult.status)
             ? 'bg-amber-500/10 border-amber-500/30 text-amber-300'
             : 'bg-red-500/10 border-red-500/30 text-red-300'
         }`}>
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-2.5">
-              {executionResult.status === 'succeeded' ? (
+              {['succeeded', 'dispatched', 'confirmed_published'].includes(executionResult.status) ? (
                 <CheckCircle2 className="w-5 h-5 text-emerald-400" />
               ) : (
                 <AlertCircle className="w-5 h-5 text-amber-400" />
               )}
               <div>
                 <span className="text-xs font-semibold block">
-                  {executionResult.status === 'succeeded' 
-                    ? `Workflow run executed successfully! Generated ${executionResult.publications_count || 0} scheduled publication(s).`
+                  {executionResult.status === 'confirmed_published' || executionResult.status === 'succeeded'
+                    ? `Workflow completed! Generated ${executionResult.publications_count || 0} publication(s).`
+                    : executionResult.status === 'dispatched'
+                    ? `Workflow media transformed and dispatched ${executionResult.publications_count || 0} job(s) to worker queue (awaiting provider confirmation).`
+                    : executionResult.status === 'waiting_approval'
+                    ? `Workflow staged ${executionResult.publications_count || 0} draft(s) for manual approval.`
                     : executionResult.reason || executionResult.message || executionResult.error || "Workflow completed."}
                 </span>
                 {executionResult.execution_id && (
@@ -1322,25 +1336,41 @@ export default function WorkflowsPage() {
                   <div className="space-y-2">
                     <label className="text-xs font-semibold text-gray-300">Select Publishing Destinations</label>
                     <div className="flex flex-wrap gap-2.5">
-                      {['youtube', 'instagram', 'tiktok', 'linkedin', 'facebook', 'x'].map(plat => {
-                        const isSelected = selectedPlatforms.includes(plat);
+                      {['youtube', 'instagram', 'tiktok', 'linkedin', 'facebook', 'x', 'pinterest', 'threads'].map(plat => {
+                        const connInfo = connections.find(c => c.platform.toLowerCase() === plat);
+                        const supportsVideo = connInfo ? connInfo.capabilities.includes('video_upload') : ['youtube', 'tiktok', 'linkedin', 'facebook'].includes(plat);
+                        const isPlaceholder = connInfo?.implementation_status === 'placeholder' || ['pinterest', 'threads'].includes(plat);
+                        const disabledReason = isPlaceholder
+                          ? 'Placeholder'
+                          : !supportsVideo
+                          ? 'Video unsupported'
+                          : null;
+                        const isSelected = selectedPlatforms.includes(plat) && !disabledReason;
                         return (
                           <button
                             type="button"
                             key={plat}
+                            disabled={!!disabledReason}
+                            title={disabledReason ? `${plat} cannot publish video workflows (${disabledReason})` : undefined}
                             onClick={() => {
+                              if (disabledReason) return;
                               setSelectedPlatforms(prev => 
                                 isSelected ? prev.filter(p => p !== plat) : [...prev, plat]
                               );
                             }}
                             className={`flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs font-semibold border transition-all ${
-                              isSelected
+                              disabledReason
+                                ? 'bg-white/[0.01] text-gray-600 border-white/[0.04] cursor-not-allowed opacity-60'
+                                : isSelected
                                 ? 'bg-indigo-600/30 text-white border-indigo-500'
                                 : 'bg-white/[0.02] text-gray-400 border-white/[0.06] hover:text-white'
                             }`}
                           >
                             {getPlatformIcon(plat)}
                             <span className="capitalize">{plat}</span>
+                            {disabledReason && (
+                              <span className="text-[9px] font-mono text-gray-500">({disabledReason})</span>
+                            )}
                           </button>
                         );
                       })}
@@ -1357,6 +1387,42 @@ export default function WorkflowsPage() {
                     />
                     <span className="text-[10px] text-gray-500 font-mono">Variables: <code>{'{{title}}'}</code>, <code>{'{{description}}'}</code></span>
                   </div>
+
+                  {selectedPlatforms.length > 0 && (
+                    <div className="space-y-2 pt-1">
+                      <label className="text-xs font-semibold text-gray-300">Target Connected Accounts</label>
+                      <div className="space-y-2">
+                        {selectedPlatforms.map(plat => {
+                          const matching = connections.filter(
+                            c => c.platform.toLowerCase() === plat && c.status === 'CONNECTED'
+                          );
+                          return (
+                            <div key={plat} className="flex items-center justify-between gap-3 p-2.5 rounded-xl bg-black/30 border border-white/[0.06] text-xs">
+                              <div className="flex items-center gap-2 capitalize font-semibold text-white">
+                                {getPlatformIcon(plat)}
+                                <span>{plat}</span>
+                              </div>
+                              {matching.length > 0 ? (
+                                <select
+                                  value={selectedConnectionIds[plat] || matching[0].id}
+                                  onChange={e => setSelectedConnectionIds(prev => ({ ...prev, [plat]: e.target.value }))}
+                                  className="bg-[#111827] border border-white/[0.08] rounded-lg px-2.5 py-1 text-xs text-white focus:outline-none"
+                                >
+                                  {matching.map(c => (
+                                    <option key={c.id} value={c.id}>
+                                      {c.account_name || c.name} ({c.handle || c.id})
+                                    </option>
+                                  ))}
+                                </select>
+                              ) : (
+                                <span className="text-[11px] text-amber-400 font-mono">Not connected</span>
+                              )}
+                            </div>
+                          );
+                        })}
+                      </div>
+                    </div>
+                  )}
                 </div>
               )}
 

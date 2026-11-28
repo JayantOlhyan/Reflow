@@ -1,5 +1,4 @@
-import os
-import json
+import base64
 import urllib.parse
 from typing import Dict, Any, List, Optional, Tuple
 import httpx
@@ -10,74 +9,116 @@ from utils.logging import get_logger
 
 logger = get_logger("XConnector")
 
+
 class XOAuthProvider(BaseOAuthProvider):
     platform_id = "x"
 
-    def __init__(self):
-        self.client_id = settings.X_CLIENT_ID or ""
-        self.client_secret = settings.X_CLIENT_SECRET or ""
-        self.redirect_uri = settings.X_REDIRECT_URI
-        self.scopes = settings.X_SCOPES
+    @property
+    def client_id(self) -> str:
+        return settings.X_CLIENT_ID or ""
 
-    def get_authorization_url(self, state: str) -> str:
+    @property
+    def client_secret(self) -> str:
+        return settings.X_CLIENT_SECRET or ""
+
+    @property
+    def redirect_uri(self) -> str:
+        return settings.X_REDIRECT_URI
+
+    @property
+    def scopes(self) -> List[str]:
+        return settings.X_SCOPES
+
+    def is_configured(self) -> bool:
+        return bool(self.client_id)
+
+    def get_authorization_url(self, state: str, code_challenge: Optional[str] = None) -> str:
+        challenge = code_challenge or state
+        method = "S256" if code_challenge else "plain"
         params = {
             "response_type": "code",
             "client_id": self.client_id,
             "redirect_uri": self.redirect_uri,
             "scope": " ".join(self.scopes),
             "state": state,
-            "code_challenge": state,
-            "code_challenge_method": "plain"
+            "code_challenge": challenge,
+            "code_challenge_method": method
         }
-        return f"https://twitter.com/i/oauth2/authorize?{urllib.parse.urlencode(params)}"
+        return f"https://x.com/i/oauth2/authorize?{urllib.parse.urlencode(params)}"
 
-    async def exchange_code(self, code: str) -> Dict[str, Any]:
+    def _token_headers(self) -> Dict[str, str]:
+        headers = {"Content-Type": "application/x-www-form-urlencoded"}
+        if self.client_id and self.client_secret:
+            basic = base64.b64encode(f"{self.client_id}:{self.client_secret}".encode("utf-8")).decode("ascii")
+            headers["Authorization"] = f"Basic {basic}"
+        return headers
+
+    async def exchange_code(self, code: str, code_verifier: Optional[str] = None) -> Dict[str, Any]:
+        if not code_verifier:
+            raise ValueError("Missing PKCE code_verifier for X OAuth 2.0 token exchange.")
         async with httpx.AsyncClient(timeout=30.0) as client:
             resp = await client.post(
-                "https://api.twitter.com/2/oauth2/token",
+                "https://api.x.com/2/oauth2/token",
                 data={
                     "code": code,
                     "grant_type": "authorization_code",
                     "client_id": self.client_id,
                     "redirect_uri": self.redirect_uri,
-                    "code_verifier": code
+                    "code_verifier": code_verifier
                 },
-                headers={"Content-Type": "application/x-www-form-urlencoded"}
+                headers=self._token_headers()
             )
             if resp.status_code != 200:
-                raise ValueError(f"X code exchange failed ({resp.status_code}): {resp.text}")
-            return resp.json()
+                raise ValueError(f"X code exchange failed ({resp.status_code})")
+            data = resp.json()
+            if not data.get("access_token"):
+                raise ValueError("X OAuth response missing access_token.")
+            return data
 
     async def refresh_token(self, refresh_token: str) -> Dict[str, Any]:
         async with httpx.AsyncClient(timeout=30.0) as client:
             resp = await client.post(
-                "https://api.twitter.com/2/oauth2/token",
+                "https://api.x.com/2/oauth2/token",
                 data={
                     "refresh_token": refresh_token,
                     "grant_type": "refresh_token",
                     "client_id": self.client_id
                 },
-                headers={"Content-Type": "application/x-www-form-urlencoded"}
+                headers=self._token_headers()
             )
             if resp.status_code != 200:
                 raise ValueError(f"X token refresh failed ({resp.status_code})")
-            return resp.json()
+            data = resp.json()
+            if not data.get("access_token"):
+                raise ValueError("X token refresh response missing access_token.")
+            return data
 
     async def revoke_token(self, token: str) -> bool:
-        return True
+        try:
+            async with httpx.AsyncClient(timeout=15.0) as client:
+                resp = await client.post(
+                    "https://api.x.com/2/oauth2/revoke",
+                    data={"token": token, "client_id": self.client_id},
+                    headers=self._token_headers()
+                )
+                return resp.status_code == 200
+        except Exception:
+            return False
 
     async def fetch_account_info(self, access_token: str) -> Dict[str, Any]:
         async with httpx.AsyncClient(timeout=20.0) as client:
             resp = await client.get(
-                "https://api.twitter.com/2/users/me",
+                "https://api.x.com/2/users/me",
                 params={"user.fields": "profile_image_url,username,name"},
                 headers={"Authorization": f"Bearer {access_token}"}
             )
             if resp.status_code != 200:
-                raise ValueError(f"Failed to fetch X profile ({resp.status_code}): {resp.text}")
+                raise ValueError(f"Failed to fetch X profile ({resp.status_code})")
 
             data = resp.json().get("data", {})
             user_id = data.get("id", "")
+            if not user_id:
+                raise ValueError("X user profile response missing user ID.")
             username = data.get("username", "")
             name = data.get("name", "X User")
             avatar = data.get("profile_image_url", "")
@@ -90,18 +131,35 @@ class XOAuthProvider(BaseOAuthProvider):
                 "metadata": {"username": username}
             }
 
+
 class XConnector(BasePlatformConnector):
     platform_id = "x"
     platform_name = "X (Twitter)"
 
     def get_capabilities(self) -> PlatformCapabilities:
         return PlatformCapabilities(
-            video_upload=True,
-            image_upload=True,
-            carousel_upload=True,
+            video_upload=False,
+            image_upload=False,
+            carousel_upload=False,
             text_post=True,
             scheduled_publish=False,
             supports_analytics=True,
+            oauth_implemented=True,
+            implementation_status="partial",
+            live_verified=False,
+            capability_statuses={
+                "oauth": "implemented",
+                "text_post": "implemented",
+                "video_upload": "not_implemented",
+                "image_upload": "not_implemented",
+                "carousel_upload": "not_implemented",
+                "analytics": "implemented",
+            },
+            limitations=[
+                "Only text posts (tweets <= 280 chars) are implemented.",
+                "X v2 chunked media upload (POST /2/media/upload with media.write scope) for video, image, and carousel posts is not implemented yet.",
+                "Live publishing is unverified until tested with real X Developer credentials."
+            ],
             supported_metrics=["views", "impressions", "likes", "reposts", "replies", "saves"],
             supported_aspect_ratios=["16:9", "1:1", "9:16"],
             supported_containers=["mp4", "mov"],
@@ -113,20 +171,46 @@ class XConnector(BasePlatformConnector):
 
     def validate_metadata(self, metadata: Dict[str, Any]) -> Tuple[bool, Optional[str]]:
         text = metadata.get("description") or metadata.get("caption") or metadata.get("title", "")
+        if not text or not text.strip():
+            return False, "X post text cannot be empty."
         if len(text) > 280:
             return False, f"X post text exceeds 280 characters ({len(text)} chars)."
         return True, None
+
+    async def reconcile_publication(
+        self,
+        external_post_id: str,
+        access_token: str
+    ) -> Optional[Dict[str, Any]]:
+        if not external_post_id:
+            return None
+        async with httpx.AsyncClient(timeout=20.0) as client:
+            resp = await client.get(
+                f"https://api.x.com/2/tweets/{external_post_id}",
+                headers={"Authorization": f"Bearer {access_token}"}
+            )
+            if resp.status_code in (401, 403):
+                raise PermissionError("X reconciliation unauthorized.")
+            if resp.status_code == 429:
+                raise ResourceWarning("X rate limit reached.")
+            if resp.status_code == 200 and resp.json().get("data", {}).get("id"):
+                return {
+                    "status": "published",
+                    "external_post_id": external_post_id,
+                    "external_url": f"https://x.com/i/status/{external_post_id}"
+                }
+            return None
 
     async def get_post_metrics(
         self,
         external_post_id: str,
         access_token: str
     ) -> Optional[Dict[str, Any]]:
-        """Fetches public metrics from Twitter API v2 /2/tweets/:id."""
+        """Fetches public metrics from X API v2 /2/tweets/:id."""
         if not external_post_id:
             return None
 
-        url = f"https://api.twitter.com/2/tweets/{external_post_id}"
+        url = f"https://api.x.com/2/tweets/{external_post_id}"
         params = {"tweet.fields": "public_metrics,non_public_metrics"}
         headers = {"Authorization": f"Bearer {access_token}"}
 
@@ -165,7 +249,7 @@ class XConnector(BasePlatformConnector):
         metadata: Dict[str, Any],
         access_token: str
     ) -> Dict[str, Any]:
-        """Publishes a Tweet using X API v2."""
+        """Publishes a text-only post using X API v2."""
         valid, err = self.validate_metadata(metadata)
         if not valid:
             raise ValueError(err)
@@ -173,7 +257,7 @@ class XConnector(BasePlatformConnector):
         text = metadata.get("description") or metadata.get("caption") or metadata.get("title", "")
         async with httpx.AsyncClient(timeout=30.0) as client:
             resp = await client.post(
-                "https://api.twitter.com/2/tweets",
+                "https://api.x.com/2/tweets",
                 headers={
                     "Authorization": f"Bearer {access_token}",
                     "Content-Type": "application/json"
@@ -188,7 +272,10 @@ class XConnector(BasePlatformConnector):
                 raise ValueError(f"X tweet post failed ({resp.status_code}): {resp.text}")
 
             res_data = resp.json().get("data", {})
-            tweet_id = res_data.get("id", "")
+            tweet_id = str(res_data.get("id") or "").strip()
+            if not tweet_id:
+                raise ValueError("X API response did not contain a valid tweet ID.")
+
             ext_url = f"https://x.com/i/status/{tweet_id}"
             logger.info(f"Published Tweet: {tweet_id} -> {ext_url}")
 
@@ -199,17 +286,6 @@ class XConnector(BasePlatformConnector):
                 "raw_response": resp.json()
             }
 
-    async def publish_video(
-        self,
-        video_path: str,
-        metadata: Dict[str, Any],
-        access_token: str,
-        progress_callback: Optional[Any] = None
-    ) -> Dict[str, Any]:
-        """Publishes a video tweet."""
-        text = metadata.get("description") or metadata.get("caption") or metadata.get("title", "")
-        # Real v2 tweet creation with media attachment
-        return await self.publish_text(metadata={"title": text, "description": text}, access_token=access_token)
 
 x_oauth = XOAuthProvider()
 x_connector = XConnector()

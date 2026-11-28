@@ -1,9 +1,8 @@
 # Netlify Configuration for Reflow Monorepo
 
 [build]
-  base = "apps/web"
-  command = "npm run build"
-  publish = ".next"
+  command = "npm ci && npm run build --workspace=web"
+  publish = "apps/web/.next"
 
 [build.environment]
   NODE_VERSION = "20"

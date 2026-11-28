@@ -7,7 +7,6 @@ from sqlalchemy.ext.asyncio import async_engine_from_config
 
 from alembic import context
 
-# Import Reflow models Base and settings
 import sys
 import os
 sys.path.insert(0, os.path.dirname(os.path.dirname(__file__)))
@@ -18,10 +17,14 @@ from models.entities import (
     Content, Asset, ContentVariant, Transcript, TranscriptSegment,
     ContentBrief, GeneratedContent, Carousel, CarouselSlide, SlideElement, CarouselExport,
     Clip, ClipVariant, PlatformConnection, Publication, PostMetricSnapshot,
+    InboundSource, SourceFeedItem, Workflow, WorkflowExecution, AudiogramTemplate,
     PerformanceInsight, ContentPattern, ContentRecommendation, Experiment,
     ExperimentVariant, ExperimentResult, AutomationRule, AutomationExecution,
     AutomationActionExecution, GovernancePolicy, BrandProfile, QualityCheck,
-    ContentClaim, GovernanceOverride, GovernanceResult, Job, SystemLog
+    ContentClaim, GovernanceOverride, GovernanceResult, Notification,
+    PluginConfiguration, WebhookEndpoint, APIKey, PluginInstallation, PluginAuditLog,
+    SystemJob, DeadLetterJob, Incident, IncidentEvent, SystemEvent, AlertRule,
+    HealthHistory, WorkerHeartbeat, IdempotencyRecord, TmpFileRecord, Job, SystemLog, OAuthState
 )
 
 config = context.config
@@ -42,6 +45,7 @@ config.set_main_option("sqlalchemy.url", db_url)
 
 target_metadata = Base.metadata
 
+
 def run_migrations_offline() -> None:
     """Run migrations in 'offline' mode."""
     url = config.get_main_option("sqlalchemy.url")
@@ -55,11 +59,13 @@ def run_migrations_offline() -> None:
     with context.begin_transaction():
         context.run_migrations()
 
+
 def do_run_migrations(connection: Connection) -> None:
     context.configure(connection=connection, target_metadata=target_metadata)
 
     with context.begin_transaction():
         context.run_migrations()
+
 
 async def run_async_migrations() -> None:
     """Run migrations in 'online' mode with async engine."""
@@ -74,9 +80,11 @@ async def run_async_migrations() -> None:
 
     await connectable.dispose()
 
+
 def run_migrations_online() -> None:
     """Run migrations in 'online' mode."""
     asyncio.run(run_async_migrations())
+
 
 if context.is_offline_mode():
     run_migrations_offline()

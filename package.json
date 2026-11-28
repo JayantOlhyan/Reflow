@@ -3,13 +3,14 @@
   "version": "1.0.0",
   "private": true,
   "workspaces": [
-    "apps/*",
-    "packages/*"
+    "apps/web",
+    "packages/typescript-sdk"
   ],
   "scripts": {
-    "build": "npm run build --prefix apps/web",
-    "dev": "npm run dev --prefix apps/web",
-    "start": "npm run start --prefix apps/web",
-    "lint": "npm run lint --prefix apps/web"
+    "build": "npm run build --workspace=web",
+    "dev": "npm run dev --workspace=web",
+    "start": "npm run start --workspace=web",
+    "lint": "npm run lint --workspace=web",
+    "typecheck": "npm exec --workspace=web -- tsc --noEmit"
   }
 }
