@@ -43,7 +43,12 @@ npm ci && npm run typecheck && npm run build && npm run build --workspace=@reflo
 
 ## 2. CI/CD Pipeline Verification (GitHub Actions)
 
-- Pending push & PR creation on branch `phase-26-production-remediation`. Results from `.github/workflows/ci.yml` (`Backend Pytest Suite`, `Backend PostgreSQL & Redis Integration`, `Frontend Build & Type Check`, and `Docker Compose Build Verification`) will be recorded here once the CI run completes.
+- **Commit:** `d4e3868` on `phase-26-production-remediation` (PR [#1](https://github.com/JayantOlhyan/Reflow/pull/1))
+- **Run ID / URL:** [`46182505417`](https://github.com/JayantOlhyan/Reflow/actions/runs/46182505417) — **PASSED (`success`)**
+  1. **Backend Pytest Suite:** Passed (`1m16s`)
+  2. **Backend PostgreSQL & Redis Integration:** Passed (`50s`, PostgreSQL 16 + Redis 7 service containers)
+  3. **Frontend Build & Type Check:** Passed (`37s`, Linux Ubuntu `npm ci` + `tsc --noEmit` + Next.js `next build` + `@reflow/sdk`)
+  4. **Docker Compose Build Verification:** Passed (`2m14s`, Alpine Linux `api`, `worker`, `scheduler`, and `web` image builds)
 
 ---
 
