@@ -299,31 +299,102 @@ class SchedulerService:
                 pub.claim_owner = None
                 pub.updated_at = now_utc
 
-                # Create Job
+                # Create Job with full payload
                 job_id = f"job_sch_{uuid.uuid4().hex[:8]}"
+                job_payload = {
+                    "job_id": job_id,
+                    "content_id": pub.content_id,
+                    "publication_id": pub.id,
+                    "job_type": "PLATFORM_PUBLISH"
+                }
                 job = Job(
                     id=job_id,
                     content_id=pub.content_id,
+                    publication_id=pub.id,
                     type="PLATFORM_PUBLISH",
                     status="QUEUED",
+                    payload_json=json.dumps(job_payload),
                     created_at=now_utc
                 )
                 session.add(job)
                 await session.commit()
 
-                # Push to Queue
-                await queue_service.enqueue_media_job(
-                    job_id=job_id,
-                    content_id=pub.content_id,
-                    job_type="PLATFORM_PUBLISH",
-                    publication_id=pub.id
-                )
+                # Push to Queue; revert to SCHEDULED if queueing fails so publication is never stranded
+                try:
+                    await queue_service.enqueue_media_job(
+                        job_id=job_id,
+                        content_id=pub.content_id,
+                        job_type="PLATFORM_PUBLISH",
+                        publication_id=pub.id
+                    )
+                except Exception as q_err:
+                    logger.error(f"Failed to enqueue scheduled publication {pub.id}: {q_err}")
+                    pub.status = "SCHEDULED"
+                    job.status = "FAILED"
+                    job.error = f"Enqueue failed: {q_err}"
+                    await session.commit()
+                    continue
 
                 self._last_processed_pub_id = pub.id
                 dispatched_count += 1
                 logger.info(f"Dispatched scheduled publication {pub.id} to queue (Job {job_id}, Platform: {pub.platform}).")
 
         return dispatched_count
+
+    async def recover_orphaned_queued_publications(self, older_than_seconds: int = 30) -> int:
+        """
+        Finds Publication rows stuck in QUEUED with no active QUEUED/RUNNING Job
+        and enqueues a fresh PLATFORM_PUBLISH job for them.
+        """
+        cutoff = datetime.utcnow() - timedelta(seconds=older_than_seconds)
+        recovered = 0
+        async with async_session_factory() as session:
+            pub_res = await session.execute(
+                select(Publication).where(
+                    Publication.status == "QUEUED",
+                    Publication.updated_at <= cutoff
+                )
+            )
+            queued_pubs = pub_res.scalars().all()
+            for pub in queued_pubs:
+                active_job_res = await session.execute(
+                    select(Job).where(
+                        Job.publication_id == pub.id,
+                        Job.type == "PLATFORM_PUBLISH",
+                        Job.status.in_(["QUEUED", "RUNNING", "RETRYING"])
+                    )
+                )
+                if active_job_res.scalars().first():
+                    continue
+
+                job_id = f"job_rec_{uuid.uuid4().hex[:8]}"
+                job_payload = {
+                    "job_id": job_id,
+                    "content_id": pub.content_id,
+                    "publication_id": pub.id,
+                    "job_type": "PLATFORM_PUBLISH"
+                }
+                job = Job(
+                    id=job_id,
+                    content_id=pub.content_id,
+                    publication_id=pub.id,
+                    type="PLATFORM_PUBLISH",
+                    status="QUEUED",
+                    payload_json=json.dumps(job_payload),
+                    created_at=datetime.utcnow()
+                )
+                session.add(job)
+                await session.commit()
+                await queue_service.enqueue_media_job(
+                    job_id=job_id,
+                    content_id=pub.content_id,
+                    job_type="PLATFORM_PUBLISH",
+                    publication_id=pub.id
+                )
+                recovered += 1
+        if recovered > 0:
+            logger.warning(f"Recovered {recovered} orphaned QUEUED publication(s).")
+        return recovered
 
     async def recover_stale_claims(self) -> int:
         """

@@ -4,6 +4,7 @@ import io
 import json
 import uuid
 import time
+import urllib.parse
 from datetime import datetime, timedelta
 from contextlib import asynccontextmanager
 from fastapi import FastAPI, HTTPException, Depends, Request, UploadFile, File, Form, Query, status, Header
@@ -1374,29 +1375,99 @@ async def stream_clip_primary(clip_id: str, prefer_captions: bool = False, db: A
 # ------------------------------------------------------------------------------
 
 SUPPORTED_PLATFORMS = [
-    {"id": "youtube", "name": "YouTube", "platform": "youtube", "capabilities": ["video_upload", "scheduled_publish"]},
-    {"id": "instagram", "name": "Instagram", "platform": "instagram", "capabilities": ["video_upload", "image_upload", "carousel_upload"]},
-    {"id": "linkedin", "name": "LinkedIn", "platform": "linkedin", "capabilities": ["text_post", "image_upload", "video_upload", "carousel_upload"]},
-    {"id": "x", "name": "X (Twitter)", "platform": "x", "capabilities": ["text_post", "image_upload", "video_upload"]},
-    {"id": "facebook", "name": "Facebook", "platform": "facebook", "capabilities": ["text_post", "image_upload", "video_upload"]},
-    {"id": "tiktok", "name": "TikTok", "platform": "tiktok", "capabilities": ["video_upload"]},
-    {"id": "pinterest", "name": "Pinterest", "platform": "pinterest", "capabilities": ["image_upload", "video_upload"]},
-    {"id": "threads", "name": "Threads", "platform": "threads", "capabilities": ["text_post", "image_upload", "video_upload", "carousel_upload"]}
+    {"id": "youtube", "name": "YouTube", "platform": "youtube"},
+    {"id": "instagram", "name": "Instagram", "platform": "instagram"},
+    {"id": "linkedin", "name": "LinkedIn", "platform": "linkedin"},
+    {"id": "x", "name": "X (Twitter)", "platform": "x"},
+    {"id": "facebook", "name": "Facebook", "platform": "facebook"},
+    {"id": "tiktok", "name": "TikTok", "platform": "tiktok"},
+    {"id": "pinterest", "name": "Pinterest", "platform": "pinterest"},
+    {"id": "threads", "name": "Threads", "platform": "threads"}
 ]
+
+
+def _serialize_platform_connection(c: PlatformConnection) -> PlatformConnectionResponse:
+    connector = publishing_service.get_connector(c.platform)
+    if connector:
+        caps = connector.get_capabilities()
+        cap_list = caps.to_capability_list()
+        oauth_impl = caps.oauth_implemented
+        impl_status = caps.implementation_status
+        live_verified = caps.live_verified
+        cap_statuses = caps.capability_statuses
+        limitations = caps.limitations
+    else:
+        cap_list = c.capabilities
+        oauth_impl = False
+        impl_status = "placeholder"
+        live_verified = False
+        cap_statuses = {}
+        limitations = ["Connector is not registered."]
+
+    return PlatformConnectionResponse(
+        id=c.id,
+        platform=c.platform,
+        name=c.name,
+        account_name=c.account_name or "",
+        handle=c.handle or "",
+        external_account_id=c.external_account_id,
+        status=c.status,
+        avatar_url=c.avatar_url or "",
+        capabilities=cap_list,
+        scopes=c.scopes,
+        oauth_implemented=oauth_impl,
+        implementation_status=impl_status,
+        live_verified=live_verified,
+        capability_statuses=cap_statuses,
+        limitations=limitations,
+        token_expires_at=c.token_expires_at,
+        created_at=c.created_at,
+        updated_at=c.updated_at
+    )
+
+
+@app.get("/api/platforms/capabilities", tags=["Connections"])
+async def list_platform_capabilities():
+    """Returns truthful capability matrix for all 8 platform connectors."""
+    items = []
+    for p in SUPPORTED_PLATFORMS:
+        pid = p["platform"]
+        connector = publishing_service.get_connector(pid)
+        provider = publishing_service.get_oauth_provider(pid)
+        caps = connector.get_capabilities()
+        items.append({
+            "platform": pid,
+            "name": p["name"],
+            "oauth_implemented": caps.oauth_implemented,
+            "oauth_configured": provider.is_configured() if provider else False,
+            "implementation_status": caps.implementation_status,
+            "live_verified": caps.live_verified,
+            "capabilities": caps.to_capability_list(),
+            "capability_statuses": caps.capability_statuses,
+            "limitations": caps.limitations,
+            "supported_aspect_ratios": caps.supported_aspect_ratios,
+            "max_video_size_mb": caps.max_video_size_mb,
+            "max_title_length": caps.max_title_length,
+            "max_description_length": caps.max_description_length,
+        })
+    return {"items": items, "total": len(items)}
+
 
 @app.get("/api/connections", response_model=PlatformConnectionListResponse, tags=["Connections"])
 async def list_platform_connections(db: AsyncSession = Depends(get_db)):
     res = await db.execute(select(PlatformConnection).order_by(PlatformConnection.created_at.asc()))
     existing = {conn.platform: conn for conn in res.scalars().all()}
 
-    # Ensure records exist for standard platforms
     conns_to_return = []
     for p in SUPPORTED_PLATFORMS:
         pid = p["platform"]
+        connector = publishing_service.get_connector(pid)
+        true_caps = connector.get_capabilities().to_capability_list() if connector else []
         if pid in existing:
-            conns_to_return.append(existing[pid])
+            conn_obj = existing[pid]
+            conn_obj.capabilities_json = json.dumps(true_caps)
+            conns_to_return.append(conn_obj)
         else:
-            # Seed default disconnected record
             new_conn = PlatformConnection(
                 id=f"conn_{pid}",
                 platform=pid,
@@ -1404,7 +1475,7 @@ async def list_platform_connections(db: AsyncSession = Depends(get_db)):
                 account_name="",
                 handle="",
                 status="DISCONNECTED",
-                capabilities_json=json.dumps(p["capabilities"]),
+                capabilities_json=json.dumps(true_caps),
                 scopes_json=json.dumps([]),
                 metadata_json=json.dumps({})
             )
@@ -1414,26 +1485,10 @@ async def list_platform_connections(db: AsyncSession = Depends(get_db)):
             conns_to_return.append(new_conn)
 
     return PlatformConnectionListResponse(
-        items=[
-            PlatformConnectionResponse(
-                id=c.id,
-                platform=c.platform,
-                name=c.name,
-                account_name=c.account_name or "",
-                handle=c.handle or "",
-                external_account_id=c.external_account_id,
-                status=c.status,
-                avatar_url=c.avatar_url or "",
-                capabilities=c.capabilities,
-                scopes=c.scopes,
-                token_expires_at=c.token_expires_at,
-                created_at=c.created_at,
-                updated_at=c.updated_at
-            )
-            for c in conns_to_return
-        ],
+        items=[_serialize_platform_connection(c) for c in conns_to_return],
         total=len(conns_to_return)
     )
+
 
 @app.get("/api/connections/{connection_id}", response_model=PlatformConnectionResponse, tags=["Connections"])
 async def get_platform_connection(connection_id: str, db: AsyncSession = Depends(get_db)):
@@ -1442,32 +1497,45 @@ async def get_platform_connection(connection_id: str, db: AsyncSession = Depends
     if not conn:
         raise HTTPException(status_code=404, detail=f"Connection {connection_id} not found.")
 
-    return PlatformConnectionResponse(
-        id=conn.id,
-        platform=conn.platform,
-        name=conn.name,
-        account_name=conn.account_name or "",
-        handle=conn.handle or "",
-        external_account_id=conn.external_account_id,
-        status=conn.status,
-        avatar_url=conn.avatar_url or "",
-        capabilities=conn.capabilities,
-        scopes=conn.scopes,
-        token_expires_at=conn.token_expires_at,
-        created_at=conn.created_at,
-        updated_at=conn.updated_at
-    )
+    return _serialize_platform_connection(conn)
+
 
 @app.post("/api/connections/{platform}/start", response_model=OAuthStartResponse, tags=["Connections"])
 async def start_platform_oauth(platform: str):
-    """Generates an authorization URL with single-use CSRF state for any supported platform."""
-    provider = publishing_service.get_oauth_provider(platform)
-    if not provider:
+    """Generates an authorization URL with single-use CSRF state for implemented OAuth platforms."""
+    norm_platform = platform.lower()
+    provider = publishing_service.get_oauth_provider(norm_platform)
+    connector = publishing_service.get_connector(norm_platform)
+    if not provider or not connector:
         raise HTTPException(status_code=404, detail=f"OAuth provider for platform '{platform}' not found.")
 
-    state = publishing_service.create_oauth_state(platform=platform, ttl_minutes=15)
-    auth_url = provider.get_authorization_url(state=state)
-    return OAuthStartResponse(platform=platform, authorization_url=auth_url, state=state)
+    caps = connector.get_capabilities()
+    if not caps.oauth_implemented:
+        raise HTTPException(
+            status_code=501,
+            detail={
+                "error": "NOT_IMPLEMENTED",
+                "message": f"OAuth connection for '{platform}' is not implemented yet."
+            }
+        )
+
+    if not provider.is_configured():
+        raise HTTPException(
+            status_code=400,
+            detail={
+                "error": "OAUTH_NOT_CONFIGURED",
+                "message": f"OAuth client credentials for '{platform}' are not configured on the server."
+            }
+        )
+
+    state, code_challenge = await publishing_service.create_oauth_state_persistent(
+        platform=norm_platform,
+        ttl_minutes=15,
+        use_pkce=(norm_platform == "x")
+    )
+    auth_url = provider.get_authorization_url(state=state, code_challenge=code_challenge)
+    return OAuthStartResponse(platform=norm_platform, authorization_url=auth_url, state=state)
+
 
 @app.get("/api/connections/{platform}/callback", tags=["Connections"])
 async def platform_oauth_callback(
@@ -1478,49 +1546,66 @@ async def platform_oauth_callback(
     db: AsyncSession = Depends(get_db)
 ):
     """Handles OAuth 2.0 redirect callback, validates state, and securely persists encrypted credentials."""
+    norm_platform = platform.lower()
+    frontend_base = settings.FRONTEND_URL.rstrip("/")
+
     if error:
-        logger.warning(f"{platform} OAuth authorization error returned: {error}")
-        return RedirectResponse(url=f"http://localhost:3000/connections?error={error}")
+        logger.warning(f"{norm_platform} OAuth authorization error returned: {error}")
+        return RedirectResponse(url=f"{frontend_base}/connections?error={urllib.parse.quote(error)}")
 
     if not code or not state:
         raise HTTPException(status_code=400, detail="Missing required authorization code or state.")
 
-    # Validate and consume single-use state token
-    is_valid_state = publishing_service.validate_and_consume_oauth_state(state=state, expected_platform=platform)
+    is_valid_state, code_verifier = await publishing_service.consume_oauth_state_persistent(
+        state=state,
+        expected_platform=norm_platform
+    )
     if not is_valid_state:
         raise HTTPException(status_code=400, detail="Invalid or expired OAuth state parameter. Possible CSRF attempt.")
 
-    provider = publishing_service.get_oauth_provider(platform)
-    if not provider:
+    provider = publishing_service.get_oauth_provider(norm_platform)
+    connector = publishing_service.get_connector(norm_platform)
+    if not provider or not connector:
         raise HTTPException(status_code=404, detail=f"OAuth provider for platform '{platform}' not found.")
 
+    if not connector.get_capabilities().oauth_implemented:
+        return RedirectResponse(url=f"{frontend_base}/connections?error=not_implemented")
+
     try:
-        # Exchange authorization code for token dictionary
-        token_data = await provider.exchange_code(code)
+        token_data = await provider.exchange_code(code, code_verifier=code_verifier)
+        if not isinstance(token_data, dict) or token_data.get("status") == "not_implemented":
+            raise NotImplementedError(f"OAuth exchange for {norm_platform} is not implemented.")
+
         access_token = token_data.get("access_token")
+        if not access_token or not isinstance(access_token, str):
+            raise ValueError(f"OAuth code exchange for {norm_platform} did not return a valid access_token.")
+
         refresh_token = token_data.get("refresh_token")
-        expires_in = token_data.get("expires_in", 3600)
+        expires_in = int(token_data.get("expires_in") or 3600)
 
-        # Retrieve identity from Platform API
         account_info = await provider.fetch_account_info(access_token)
+        if not isinstance(account_info, dict) or account_info.get("status") == "not_implemented":
+            raise NotImplementedError(f"Account profile lookup for {norm_platform} is not implemented.")
+        if not account_info.get("external_account_id"):
+            raise ValueError(f"Provider did not return an external_account_id for {norm_platform}.")
 
-        # Encrypt tokens before storing in database
-        enc_access = encryption_service.encrypt_token(access_token)
+        # For Facebook Pages, store Page Access Token when returned
+        effective_access_token = account_info.get("page_access_token") or access_token
+        enc_access = encryption_service.encrypt_token(effective_access_token)
         enc_refresh = encryption_service.encrypt_token(refresh_token) if refresh_token else None
         expires_at = datetime.utcnow() + timedelta(seconds=expires_in)
 
-        # Upsert PlatformConnection for Platform
-        res = await db.execute(select(PlatformConnection).where(PlatformConnection.platform == platform))
+        res = await db.execute(select(PlatformConnection).where(PlatformConnection.platform == norm_platform))
         conn = res.scalar_one_or_none()
         if not conn:
             conn = PlatformConnection(
-                id=f"conn_{platform}_{uuid.uuid4().hex[:8]}",
-                platform=platform,
-                name=platform.capitalize()
+                id=f"conn_{norm_platform}_{uuid.uuid4().hex[:8]}",
+                platform=norm_platform,
+                name=connector.platform_name
             )
             db.add(conn)
 
-        conn.account_name = account_info.get("account_name", f"{platform.capitalize()} Account")
+        conn.account_name = account_info.get("account_name", f"{norm_platform.capitalize()} Account")
         conn.handle = account_info.get("handle", "")
         conn.external_account_id = account_info.get("external_account_id")
         conn.avatar_url = account_info.get("avatar_url", "")
@@ -1529,30 +1614,19 @@ async def platform_oauth_callback(
         if enc_refresh:
             conn.refresh_token_encrypted = enc_refresh
         conn.token_expires_at = expires_at
-
-        connector = publishing_service.get_connector(platform)
-        if connector:
-            caps = connector.get_capabilities()
-            cap_list = []
-            if caps.video_upload: cap_list.append("video_upload")
-            if caps.image_upload: cap_list.append("image_upload")
-            if caps.carousel_upload: cap_list.append("carousel_upload")
-            if caps.text_post: cap_list.append("text_post")
-            if caps.scheduled_publish: cap_list.append("scheduled_publish")
-            conn.capabilities_json = json.dumps(cap_list)
-
+        conn.capabilities_json = json.dumps(connector.get_capabilities().to_capability_list())
         conn.metadata_json = json.dumps(account_info.get("metadata", {}))
         conn.updated_at = datetime.utcnow()
 
         await db.commit()
-        logger.info(f"Successfully connected {platform} account '{conn.account_name}' ({conn.handle}).")
+        logger.info(f"Successfully connected {norm_platform} account '{conn.account_name}' ({conn.handle}).")
 
-        # Redirect user back to frontend connections page with success indicator
-        return RedirectResponse(url=f"http://localhost:3000/connections?connected={platform}")
+        return RedirectResponse(url=f"{frontend_base}/connections?connected={norm_platform}")
 
     except Exception as e:
-        logger.error(f"{platform} OAuth callback processing failed: {e}")
-        return RedirectResponse(url=f"http://localhost:3000/connections?error=auth_failed")
+        from utils.logging import sanitize_log_message
+        logger.error(f"{norm_platform} OAuth callback processing failed: {sanitize_log_message(str(e))}")
+        return RedirectResponse(url=f"{frontend_base}/connections?error=auth_failed")
 
 @app.post("/api/connections/{connection_id}/disconnect", tags=["Connections"])
 async def disconnect_platform_connection(connection_id: str, db: AsyncSession = Depends(get_db)):
@@ -1616,6 +1690,16 @@ async def create_publication(req: PublicationCreateRequest, db: AsyncSession = D
     connector = publishing_service.get_connector(conn.platform)
     if not connector:
         raise HTTPException(status_code=501, detail={"code": "NOT_IMPLEMENTED", "message": f"Platform '{conn.platform}' is not implemented yet."})
+
+    caps = connector.get_capabilities()
+    if caps.implementation_status == "placeholder" or not caps.to_capability_list():
+        raise HTTPException(
+            status_code=501,
+            detail={
+                "code": "NOT_IMPLEMENTED",
+                "message": f"Publishing for platform '{conn.platform}' is not implemented yet."
+            }
+        )
 
     # 2. Pre-validate metadata against platform connector
     valid, err = connector.validate_metadata({
@@ -1687,11 +1771,14 @@ async def create_publication(req: PublicationCreateRequest, db: AsyncSession = D
 
     # 6. Enqueue Background PLATFORM_PUBLISH Job
     job_id = f"job_pub_{uuid.uuid4().hex[:8]}"
+    job_payload = {"job_id": job_id, "content_id": req.content_id, "publication_id": pub_id, "job_type": "PLATFORM_PUBLISH"}
     job = Job(
         id=job_id,
         content_id=req.content_id,
+        publication_id=pub_id,
         type="PLATFORM_PUBLISH",
         status="QUEUED",
+        payload_json=json.dumps(job_payload),
         created_at=datetime.utcnow()
     )
     db.add(job)
@@ -1794,11 +1881,14 @@ async def create_batch_publications(req: BatchPublicationCreateRequest, db: Asyn
         if conn.status == "CONNECTED":
             # Enqueue independent job
             job_id = f"job_pub_{uuid.uuid4().hex[:8]}"
+            job_payload = {"job_id": job_id, "content_id": req.content_id, "publication_id": pub_id, "job_type": "PLATFORM_PUBLISH"}
             job = Job(
                 id=job_id,
                 content_id=req.content_id,
+                publication_id=pub_id,
                 type="PLATFORM_PUBLISH",
                 status="QUEUED",
+                payload_json=json.dumps(job_payload),
                 created_at=datetime.utcnow()
             )
             db.add(job)
@@ -1903,11 +1993,14 @@ async def retry_publication(publication_id: str, db: AsyncSession = Depends(get_
     await db.commit()
 
     job_id = f"job_pub_retry_{uuid.uuid4().hex[:8]}"
+    job_payload = {"job_id": job_id, "content_id": p.content_id, "publication_id": p.id, "job_type": "PLATFORM_PUBLISH"}
     job = Job(
         id=job_id,
         content_id=p.content_id,
+        publication_id=p.id,
         type="PLATFORM_PUBLISH",
         status="QUEUED",
+        payload_json=json.dumps(job_payload),
         created_at=datetime.utcnow()
     )
     db.add(job)

@@ -69,6 +69,39 @@ class HealthService:
             return {"status": "healthy", "details": f"Configured providers: {', '.join(providers)}"}
         return {"status": "not_configured", "details": "No AI API keys configured"}
 
+    async def check_scheduler_async(self) -> Dict[str, str]:
+        from services.scheduler_service import scheduler_service
+        from database import async_session_factory
+        from models.entities import WorkerHeartbeat
+        from sqlalchemy import select
+        telemetry = scheduler_service.get_telemetry()
+        if telemetry["status"] == "HEALTHY":
+            return {
+                "status": "healthy",
+                "details": f"Instance: {telemetry['instance_id']}, Lag: {telemetry['lag_seconds']}s"
+            }
+        try:
+            async with async_session_factory() as session:
+                res = await session.execute(
+                    select(WorkerHeartbeat)
+                    .where(WorkerHeartbeat.worker_type == "SCHEDULER")
+                    .order_by(WorkerHeartbeat.last_heartbeat.desc())
+                )
+                hb = res.scalars().first()
+                if hb and hb.last_heartbeat:
+                    age = (datetime.utcnow() - hb.last_heartbeat).total_seconds()
+                    if age < max(30, settings.SCHEDULER_POLL_INTERVAL_SECONDS * 6):
+                        return {
+                            "status": "healthy",
+                            "details": f"Instance: {hb.worker_id} (DB heartbeat {age:.1f}s ago)"
+                        }
+        except Exception:
+            pass
+        return {
+            "status": "idle",
+            "details": f"Instance: {telemetry['instance_id']}, Lag: {telemetry['lag_seconds']}s"
+        }
+
     def check_scheduler(self) -> Dict[str, str]:
         from services.scheduler_service import scheduler_service
         telemetry = scheduler_service.get_telemetry()
@@ -169,7 +202,7 @@ class HealthService:
         ffmpeg_res = await self.check_ffmpeg()
         redis_res = await self.check_redis()
         ai_res = self.check_ai_providers()
-        scheduler_res = self.check_scheduler()
+        scheduler_res = await self.check_scheduler_async()
         analytics_res = self.check_analytics()
         intelligence_res = self.check_intelligence()
 

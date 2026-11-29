@@ -457,6 +457,11 @@ class PlatformConnectionResponse(BaseModel):
     avatar_url: Optional[str] = ""
     capabilities: List[str] = []
     scopes: List[str] = []
+    oauth_implemented: bool = True
+    implementation_status: str = "placeholder"
+    live_verified: bool = False
+    capability_statuses: Dict[str, str] = {}
+    limitations: List[str] = []
     token_expires_at: Optional[datetime] = None
     created_at: Optional[datetime] = None
     updated_at: Optional[datetime] = None

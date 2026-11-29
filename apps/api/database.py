@@ -1,4 +1,5 @@
 import os
+from sqlalchemy import inspect, text
 from sqlalchemy.ext.asyncio import create_async_engine, AsyncSession, async_sessionmaker
 from sqlalchemy.orm import declarative_base
 from config import settings
@@ -37,6 +38,7 @@ async_session_factory = async_sessionmaker(
     expire_on_commit=False
 )
 
+
 async def get_db():
     """FastAPI dependency yielding an async database session."""
     async with async_session_factory() as session:
@@ -49,92 +51,129 @@ async def get_db():
         finally:
             await session.close()
 
-from sqlalchemy import text
+
+def _dialect_col_def(col_def: str, dialect_name: str) -> str:
+    """Normalizes column DDL types/defaults across SQLite and PostgreSQL."""
+    if dialect_name == "postgresql":
+        normalized = col_def.replace("DATETIME", "TIMESTAMP")
+        normalized = normalized.replace("BOOLEAN DEFAULT 1", "BOOLEAN DEFAULT TRUE")
+        normalized = normalized.replace("BOOLEAN DEFAULT 0", "BOOLEAN DEFAULT FALSE")
+        return normalized
+    return col_def
+
+
+def _apply_safe_schema_migrations(sync_conn) -> None:
+    """
+    Inspects existing tables and adds only missing columns using dialect-safe DDL.
+    Avoids failed ALTER statements that would abort PostgreSQL transactions.
+    """
+    inspector = inspect(sync_conn)
+    dialect_name = sync_conn.dialect.name
+    existing_tables = set(inspector.get_table_names())
+
+    migrations = [
+        ("clips", "caption_style", "VARCHAR(64) DEFAULT 'BOLD_PUNCH'"),
+        ("clips", "caption_enabled", "BOOLEAN DEFAULT 1"),
+        ("clips", "highlight_keywords_json", "TEXT DEFAULT '[]'"),
+        ("clips", "caption_custom_settings_json", "TEXT DEFAULT '{}'"),
+        ("clip_variants", "has_captions", "BOOLEAN DEFAULT 0"),
+        ("clip_variants", "caption_style", "VARCHAR(64)"),
+        ("platform_connections", "platform", "VARCHAR(32) DEFAULT 'youtube'"),
+        ("platform_connections", "account_name", "VARCHAR(128) DEFAULT ''"),
+        ("platform_connections", "external_account_id", "VARCHAR(128)"),
+        ("platform_connections", "status", "VARCHAR(32) DEFAULT 'CONNECTED'"),
+        ("platform_connections", "access_token_encrypted", "TEXT"),
+        ("platform_connections", "refresh_token_encrypted", "TEXT"),
+        ("platform_connections", "token_expires_at", "DATETIME"),
+        ("platform_connections", "scopes_json", "TEXT DEFAULT '[]'"),
+        ("platform_connections", "metadata_json", "TEXT DEFAULT '{}'"),
+        ("publications", "scheduled_at", "DATETIME"),
+        ("publications", "timezone", "VARCHAR(64)"),
+        ("publications", "claimed_at", "DATETIME"),
+        ("publications", "claim_owner", "VARCHAR(64)"),
+        ("publications", "cancelled_at", "DATETIME"),
+        ("publications", "failed_at", "DATETIME"),
+        ("publications", "analytics_status", "VARCHAR(32) DEFAULT 'NOT_SYNCED'"),
+        ("publications", "last_analytics_sync_at", "DATETIME"),
+        ("publications", "analytics_error_code", "VARCHAR(64)"),
+        ("publications", "analytics_error_message", "TEXT"),
+        ("experiments", "name", "VARCHAR(255)"),
+        ("experiments", "description", "TEXT"),
+        ("experiments", "scope", "VARCHAR(64)"),
+        ("experiments", "platform", "VARCHAR(32)"),
+        ("experiments", "started_at", "DATETIME"),
+        ("experiments", "ended_at", "DATETIME"),
+        ("experiments", "minimum_sample_size", "INTEGER DEFAULT 5"),
+        ("experiments", "primary_metric", "VARCHAR(64) DEFAULT 'engagement_rate'"),
+        ("experiments", "secondary_metrics", "TEXT DEFAULT '[]'"),
+        ("experiments", "confidence_level", "FLOAT DEFAULT 0.95"),
+        ("experiments", "winner_variant_id", "VARCHAR(64)"),
+        ("experiments", "conclusion", "TEXT"),
+        ("experiments", "created_by", "VARCHAR(64)"),
+        ("experiments", "recommendation_id", "VARCHAR(64)"),
+        ("workflows", "source_id", "VARCHAR(64)"),
+        ("workflows", "mode", "VARCHAR(32) DEFAULT 'AUTOMATIC'"),
+        ("workflows", "filters_json", "TEXT DEFAULT '{}'"),
+        ("workflows", "actions_config_json", "TEXT DEFAULT '{}'"),
+        ("workflows", "destinations_json", "TEXT DEFAULT '[]'"),
+        ("workflows", "drip_config_json", "TEXT DEFAULT '{}'"),
+        ("workflows", "last_run_at", "DATETIME"),
+        ("workflows", "execution_count", "INTEGER DEFAULT 0"),
+        # Phase 26 remediation columns
+        ("workflow_executions", "stage", "VARCHAR(64) DEFAULT 'CREATED'"),
+        ("workflow_executions", "idempotency_key", "VARCHAR(128)"),
+        ("workflow_executions", "variant_id", "VARCHAR(64)"),
+        ("workflow_executions", "publication_ids_json", "TEXT DEFAULT '[]'"),
+        ("workflow_executions", "job_ids_json", "TEXT DEFAULT '[]'"),
+        ("workflow_executions", "updated_at", "DATETIME"),
+        ("jobs", "publication_id", "VARCHAR(64)"),
+    ]
+
+    columns_cache = {}
+    for tbl, col, col_def in migrations:
+        if tbl not in existing_tables:
+            continue
+        if tbl not in columns_cache:
+            columns_cache[tbl] = {c["name"] for c in inspector.get_columns(tbl)}
+        if col not in columns_cache[tbl]:
+            ddl_type = _dialect_col_def(col_def, dialect_name)
+            sync_conn.execute(text(f"ALTER TABLE {tbl} ADD COLUMN {col} {ddl_type}"))
+            columns_cache[tbl].add(col)
+
+    indexes = [
+        ("ix_publications_status_scheduled_at", "publications", "status, scheduled_at"),
+        ("ix_snapshots_pub_captured", "post_metric_snapshots", "publication_id, captured_at"),
+        ("ix_snapshots_platform_captured", "post_metric_snapshots", "platform, captured_at"),
+        ("ix_insights_type_scope", "performance_insights", "type, scope"),
+        ("ix_patterns_type_feature", "content_patterns", "pattern_type, feature_name"),
+        ("ix_recs_type_status", "content_recommendations", "type, status"),
+        ("ix_exp_status", "experiments", "status"),
+        ("ix_variants_experiment", "experiment_variants", "experiment_id"),
+        ("ix_results_experiment", "experiment_results", "experiment_id"),
+        ("ix_experiments_recommendation", "experiments", "recommendation_id"),
+        ("ix_quality_checks_content_status", "quality_checks", "content_id, status"),
+        ("ix_gov_results_content", "governance_results", "content_id"),
+        ("ix_workflow_executions_idempotency", "workflow_executions", "idempotency_key"),
+        ("ix_jobs_publication_id", "jobs", "publication_id"),
+    ]
+    for idx_name, tbl_name, cols in indexes:
+        if tbl_name in existing_tables:
+            sync_conn.execute(text(f"CREATE INDEX IF NOT EXISTS {idx_name} ON {tbl_name} ({cols})"))
+
 
 async def init_db():
-    """Initializes database schema tables and runs safe column migrations."""
+    """Initializes database schema tables and runs safe dialect-aware column migrations."""
     from models.entities import (
         AutomationRule, AutomationExecution, AutomationActionExecution,
         GovernancePolicy, BrandProfile, QualityCheck, ContentClaim, GovernanceOverride, GovernanceResult, Notification,
         PluginConfiguration, WebhookEndpoint, APIKey, PluginInstallation, PluginAuditLog,
-        SystemJob, DeadLetterJob, Incident, IncidentEvent, SystemEvent, AlertRule, HealthHistory, WorkerHeartbeat, IdempotencyRecord
+        SystemJob, DeadLetterJob, Incident, IncidentEvent, SystemEvent, AlertRule, HealthHistory, WorkerHeartbeat, IdempotencyRecord,
+        InboundSource, SourceFeedItem, Workflow, WorkflowExecution, AudiogramTemplate, OAuthState, TmpFileRecord
     )
     try:
         async with engine.begin() as conn:
             await conn.run_sync(Base.metadata.create_all)
-
-            # Safe auto-migrations for SQLite/Postgres
-            migrations = [
-                ("clips", "caption_style", "VARCHAR(64) DEFAULT 'BOLD_PUNCH'"),
-                ("clips", "caption_enabled", "BOOLEAN DEFAULT 1"),
-                ("clips", "highlight_keywords_json", "TEXT DEFAULT '[]'"),
-                ("clips", "caption_custom_settings_json", "TEXT DEFAULT '{}'"),
-                ("clip_variants", "has_captions", "BOOLEAN DEFAULT 0"),
-                ("clip_variants", "caption_style", "VARCHAR(64)"),
-                ("platform_connections", "platform", "VARCHAR(32) DEFAULT 'youtube'"),
-                ("platform_connections", "account_name", "VARCHAR(128) DEFAULT ''"),
-                ("platform_connections", "external_account_id", "VARCHAR(128)"),
-                ("platform_connections", "status", "VARCHAR(32) DEFAULT 'CONNECTED'"),
-                ("platform_connections", "access_token_encrypted", "TEXT"),
-                ("platform_connections", "refresh_token_encrypted", "TEXT"),
-                ("platform_connections", "token_expires_at", "DATETIME"),
-                ("platform_connections", "scopes_json", "TEXT DEFAULT '[]'"),
-                ("platform_connections", "metadata_json", "TEXT DEFAULT '{}'"),
-                ("publications", "scheduled_at", "DATETIME"),
-                ("publications", "timezone", "VARCHAR(64)"),
-                ("publications", "claimed_at", "DATETIME"),
-                ("publications", "claim_owner", "VARCHAR(64)"),
-                ("publications", "cancelled_at", "DATETIME"),
-                ("publications", "failed_at", "DATETIME"),
-                ("publications", "analytics_status", "VARCHAR(32) DEFAULT 'NOT_SYNCED'"),
-                ("publications", "last_analytics_sync_at", "DATETIME"),
-                ("publications", "analytics_error_code", "VARCHAR(64)"),
-                ("publications", "analytics_error_message", "TEXT"),
-                ("experiments", "name", "VARCHAR(255)"),
-                ("experiments", "description", "TEXT"),
-                ("experiments", "scope", "VARCHAR(64)"),
-                ("experiments", "platform", "VARCHAR(32)"),
-                ("experiments", "started_at", "DATETIME"),
-                ("experiments", "ended_at", "DATETIME"),
-                ("experiments", "minimum_sample_size", "INTEGER DEFAULT 5"),
-                ("experiments", "primary_metric", "VARCHAR(64) DEFAULT 'engagement_rate'"),
-                ("experiments", "secondary_metrics", "TEXT DEFAULT '[]'"),
-                ("experiments", "confidence_level", "FLOAT DEFAULT 0.95"),
-                ("experiments", "winner_variant_id", "VARCHAR(64)"),
-                ("experiments", "conclusion", "TEXT"),
-                ("experiments", "created_by", "VARCHAR(64)"),
-                ("experiments", "recommendation_id", "VARCHAR(64)"),
-                ("workflows", "source_id", "VARCHAR(64)"),
-                ("workflows", "mode", "VARCHAR(32) DEFAULT 'AUTOMATIC'"),
-                ("workflows", "filters_json", "TEXT DEFAULT '{}'"),
-                ("workflows", "actions_config_json", "TEXT DEFAULT '{}'"),
-                ("workflows", "destinations_json", "TEXT DEFAULT '[]'"),
-                ("workflows", "drip_config_json", "TEXT DEFAULT '{}'"),
-                ("workflows", "last_run_at", "DATETIME"),
-                ("workflows", "execution_count", "INTEGER DEFAULT 0"),
-            ]
-            for tbl, col, col_def in migrations:
-                try:
-                    await conn.execute(text(f"ALTER TABLE {tbl} ADD COLUMN {col} {col_def}"))
-                except Exception:
-                    pass # Column already exists
-
-            try:
-                await conn.execute(text("CREATE INDEX IF NOT EXISTS ix_publications_status_scheduled_at ON publications (status, scheduled_at)"))
-                await conn.execute(text("CREATE INDEX IF NOT EXISTS ix_snapshots_pub_captured ON post_metric_snapshots (publication_id, captured_at)"))
-                await conn.execute(text("CREATE INDEX IF NOT EXISTS ix_snapshots_platform_captured ON post_metric_snapshots (platform, captured_at)"))
-                await conn.execute(text("CREATE INDEX IF NOT EXISTS ix_insights_type_scope ON performance_insights (type, scope)"))
-                await conn.execute(text("CREATE INDEX IF NOT EXISTS ix_patterns_type_feature ON content_patterns (pattern_type, feature_name)"))
-                await conn.execute(text("CREATE INDEX IF NOT EXISTS ix_recs_type_status ON content_recommendations (type, status)"))
-                await conn.execute(text("CREATE INDEX IF NOT EXISTS ix_exp_status ON experiments (status)"))
-                await conn.execute(text("CREATE INDEX IF NOT EXISTS ix_variants_experiment ON experiment_variants (experiment_id)"))
-                await conn.execute(text("CREATE INDEX IF NOT EXISTS ix_results_experiment ON experiment_results (experiment_id)"))
-                await conn.execute(text("CREATE INDEX IF NOT EXISTS ix_experiments_recommendation ON experiments (recommendation_id)"))
-                # Governance composite indexes
-                await conn.execute(text("CREATE INDEX IF NOT EXISTS ix_quality_checks_content_status ON quality_checks (content_id, status)"))
-                await conn.execute(text("CREATE INDEX IF NOT EXISTS ix_gov_results_content ON governance_results (content_id)"))
-            except Exception:
-                pass
+            await conn.run_sync(_apply_safe_schema_migrations)
 
         logger.info("Database schema initialized and verified successfully.")
     except Exception as e:

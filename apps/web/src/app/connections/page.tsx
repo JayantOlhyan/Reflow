@@ -248,6 +248,22 @@ export default function ConnectionsPage() {
           ) : (
             connections.map(conn => {
               const isConnected = conn.status === 'CONNECTED';
+              const oauthReady = conn.oauth_implemented !== false;
+              const implStatus = conn.implementation_status || 'placeholder';
+              const isPlaceholder = implStatus === 'placeholder' || !oauthReady;
+              const statusLabel = isPlaceholder
+                ? 'Placeholder'
+                : conn.live_verified
+                ? 'Live Verified'
+                : implStatus === 'implemented'
+                ? 'Implemented (Unverified)'
+                : 'Partial (Unverified)';
+              const statusTone = isPlaceholder
+                ? 'bg-gray-500/10 text-gray-400 border-gray-500/20'
+                : conn.live_verified
+                ? 'bg-emerald-500/10 text-emerald-400 border-emerald-500/20'
+                : 'bg-amber-500/10 text-amber-300 border-amber-500/20';
+
               return (
                 <div
                   key={conn.id}
@@ -265,7 +281,7 @@ export default function ConnectionsPage() {
                         <div className="flex items-center gap-1.5 mt-0.5">
                           <span className={`w-2 h-2 rounded-full ${isConnected ? 'bg-emerald-400' : 'bg-gray-600'}`} />
                           <span className="text-[11px] text-gray-400">
-                            {isConnected ? 'Connected' : 'Not Connected'}
+                            {isConnected ? 'Connected' : isPlaceholder ? 'Unavailable' : 'Not Connected'}
                           </span>
                         </div>
                       </div>
@@ -279,6 +295,14 @@ export default function ConnectionsPage() {
                       >
                         Disconnect
                       </button>
+                    ) : !oauthReady ? (
+                      <button
+                        disabled
+                        title={conn.limitations?.[0] || 'OAuth integration is not implemented yet.'}
+                        className="px-3 py-1.5 rounded-lg text-xs font-semibold bg-gray-800/80 text-gray-500 border border-gray-700/60 cursor-not-allowed"
+                      >
+                        Not Implemented
+                      </button>
                     ) : (
                       <button
                         onClick={() => handleConnectPlatform(conn.platform)}
@@ -290,6 +314,26 @@ export default function ConnectionsPage() {
                       </button>
                     )}
                   </div>
+
+                  <div className="flex flex-wrap items-center gap-1.5">
+                    <span className={`px-2 py-0.5 rounded-md text-[10px] font-mono font-semibold border ${statusTone}`}>
+                      {statusLabel}
+                    </span>
+                    {(conn.capabilities || []).map(cap => (
+                      <span
+                        key={cap}
+                        className="px-2 py-0.5 rounded-md text-[10px] font-mono bg-[#161B26] text-gray-300 border border-[#1F2937]"
+                      >
+                        {cap.replace('_', ' ')}
+                      </span>
+                    ))}
+                  </div>
+
+                  {conn.limitations && conn.limitations.length > 0 && (
+                    <p className="text-[11px] text-gray-400 leading-relaxed">
+                      {conn.limitations[0]}
+                    </p>
+                  )}
 
                   {isConnected && conn.account_name && (
                     <div className="bg-[#161B26] border border-[#1F2937] rounded-xl px-3 py-2 flex items-center justify-between text-xs">

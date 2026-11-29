@@ -1,5 +1,4 @@
 import os
-import json
 import urllib.parse
 from typing import Dict, Any, List, Optional, Tuple
 import httpx
@@ -10,16 +9,30 @@ from utils.logging import get_logger
 
 logger = get_logger("YouTubeConnector")
 
+
 class YouTubeOAuthProvider(BaseOAuthProvider):
     platform_id = "youtube"
 
-    def __init__(self):
-        self.client_id = settings.YOUTUBE_CLIENT_ID or ""
-        self.client_secret = settings.YOUTUBE_CLIENT_SECRET or ""
-        self.redirect_uri = settings.YOUTUBE_REDIRECT_URI
-        self.scopes = settings.YOUTUBE_SCOPES
+    @property
+    def client_id(self) -> str:
+        return settings.YOUTUBE_CLIENT_ID or ""
 
-    def get_authorization_url(self, state: str) -> str:
+    @property
+    def client_secret(self) -> str:
+        return settings.YOUTUBE_CLIENT_SECRET or ""
+
+    @property
+    def redirect_uri(self) -> str:
+        return settings.YOUTUBE_REDIRECT_URI
+
+    @property
+    def scopes(self) -> List[str]:
+        return settings.YOUTUBE_SCOPES
+
+    def is_configured(self) -> bool:
+        return bool(self.client_id and self.client_secret)
+
+    def get_authorization_url(self, state: str, code_challenge: Optional[str] = None) -> str:
         """Constructs Google OAuth 2.0 consent authorization URL."""
         if not self.client_id:
             logger.warning("YOUTUBE_CLIENT_ID is not configured in environment.")
@@ -36,7 +49,7 @@ class YouTubeOAuthProvider(BaseOAuthProvider):
         }
         return f"https://accounts.google.com/o/oauth2/v2/auth?{urllib.parse.urlencode(params)}"
 
-    async def exchange_code(self, code: str) -> Dict[str, Any]:
+    async def exchange_code(self, code: str, code_verifier: Optional[str] = None) -> Dict[str, Any]:
         """Exchanges authorization code for access and refresh tokens."""
         async with httpx.AsyncClient(timeout=30.0) as client:
             resp = await client.post(
@@ -50,9 +63,12 @@ class YouTubeOAuthProvider(BaseOAuthProvider):
                 }
             )
             if resp.status_code != 200:
-                logger.error(f"YouTube OAuth code exchange failed: {resp.status_code} {resp.text}")
+                logger.error(f"YouTube OAuth code exchange failed: {resp.status_code}")
                 raise ValueError(f"OAuth code exchange failed: {resp.status_code}")
-            return resp.json()
+            data = resp.json()
+            if not data.get("access_token"):
+                raise ValueError("YouTube OAuth response missing access_token.")
+            return data
 
     async def refresh_token(self, refresh_token: str) -> Dict[str, Any]:
         """Refreshes an expired access token using the stored refresh token."""
@@ -69,14 +85,19 @@ class YouTubeOAuthProvider(BaseOAuthProvider):
             if resp.status_code != 200:
                 logger.error(f"YouTube OAuth token refresh failed: {resp.status_code}")
                 raise ValueError(f"OAuth token refresh failed: {resp.status_code}")
-            return resp.json()
+            data = resp.json()
+            if not data.get("access_token"):
+                raise ValueError("YouTube token refresh response missing access_token.")
+            return data
 
     async def revoke_token(self, token: str) -> bool:
         """Revokes token access on Google's authorization server."""
         try:
             async with httpx.AsyncClient(timeout=15.0) as client:
                 resp = await client.post(
-                    f"https://oauth2.googleapis.com/revoke?token={urllib.parse.quote(token)}"
+                    "https://oauth2.googleapis.com/revoke",
+                    data={"token": token},
+                    headers={"Content-Type": "application/x-www-form-urlencoded"}
                 )
                 return resp.status_code == 200
         except Exception as e:
@@ -92,7 +113,7 @@ class YouTubeOAuthProvider(BaseOAuthProvider):
                 headers={"Authorization": f"Bearer {access_token}"}
             )
             if resp.status_code != 200:
-                logger.error(f"Failed to fetch YouTube channel info: {resp.status_code} {resp.text}")
+                logger.error(f"Failed to fetch YouTube channel info: {resp.status_code}")
                 raise ValueError(f"Channel profile lookup failed: {resp.status_code}")
 
             data = resp.json()
@@ -103,6 +124,8 @@ class YouTubeOAuthProvider(BaseOAuthProvider):
             channel = items[0]
             snippet = channel.get("snippet", {})
             channel_id = channel.get("id", "")
+            if not channel_id:
+                raise ValueError("YouTube channel response missing channel ID.")
             title = snippet.get("title", "YouTube Channel")
             custom_url = snippet.get("customUrl", f"@{title.replace(' ', '')}")
             avatar = snippet.get("thumbnails", {}).get("default", {}).get("url", "")
@@ -114,9 +137,14 @@ class YouTubeOAuthProvider(BaseOAuthProvider):
                 "avatar_url": avatar,
                 "metadata": {
                     "description": snippet.get("description", ""),
-                    "published_at": snippet.get("publishedAt", "")
+                    "published_at": snippet.get("publishedAt", ""),
+                    "available_channels": [
+                        {"id": ch.get("id"), "title": ch.get("snippet", {}).get("title")}
+                        for ch in items
+                    ]
                 }
             }
+
 
 class YouTubeConnector(BasePlatformConnector):
     platform_id = "youtube"
@@ -130,6 +158,21 @@ class YouTubeConnector(BasePlatformConnector):
             text_post=False,
             scheduled_publish=True,
             supports_analytics=True,
+            oauth_implemented=True,
+            implementation_status="implemented",
+            live_verified=False,
+            capability_statuses={
+                "oauth": "implemented",
+                "video_upload": "implemented",
+                "image_upload": "unsupported",
+                "carousel_upload": "unsupported",
+                "text_post": "unsupported",
+                "analytics": "implemented",
+            },
+            limitations=[
+                "Live publishing is unverified until tested with real YouTube Data API v3 OAuth credentials.",
+                "Auto-selects the primary YouTube channel on OAuth connect; multi-channel picker is not exposed in UI."
+            ],
             supported_metrics=["views", "likes", "comments"],
             supported_aspect_ratios=["16:9", "9:16", "1:1", "4:5"],
             supported_containers=["mp4", "mov", "webm"],
@@ -152,6 +195,39 @@ class YouTubeConnector(BasePlatformConnector):
             return False, f"Invalid privacy status '{privacy}'. Must be PRIVATE, UNLISTED, or PUBLIC."
         return True, None
 
+    async def reconcile_publication(
+        self,
+        external_post_id: str,
+        access_token: str
+    ) -> Optional[Dict[str, Any]]:
+        """Checks YouTube Data API v3 for an existing uploaded video."""
+        if not external_post_id:
+            return None
+        url = "https://www.googleapis.com/youtube/v3/videos"
+        async with httpx.AsyncClient(timeout=20.0) as client:
+            resp = await client.get(
+                url,
+                params={"part": "status,snippet", "id": external_post_id},
+                headers={"Authorization": f"Bearer {access_token}"}
+            )
+            if resp.status_code in (401, 403):
+                raise PermissionError(f"YouTube reconciliation unauthorized ({resp.status_code}).")
+            if resp.status_code == 429:
+                raise ResourceWarning("YouTube rate limit reached during reconciliation.")
+            if resp.status_code != 200:
+                return None
+            items = resp.json().get("items", [])
+            if not items:
+                return {"status": "failed", "reason": "Video not found on YouTube."}
+            upload_status = items[0].get("status", {}).get("uploadStatus", "")
+            if upload_status in ("failed", "rejected"):
+                return {"status": "failed", "reason": f"YouTube uploadStatus={upload_status}"}
+            return {
+                "status": "published",
+                "external_post_id": external_post_id,
+                "external_url": f"https://www.youtube.com/watch?v={external_post_id}"
+            }
+
     async def get_post_metrics(
         self,
         external_post_id: str,
@@ -162,10 +238,7 @@ class YouTubeConnector(BasePlatformConnector):
             return None
 
         url = "https://www.googleapis.com/youtube/v3/videos"
-        params = {
-            "part": "statistics",
-            "id": external_post_id
-        }
+        params = {"part": "statistics", "id": external_post_id}
         headers = {"Authorization": f"Bearer {access_token}"}
 
         async with httpx.AsyncClient(timeout=20.0) as client:
@@ -198,12 +271,13 @@ class YouTubeConnector(BasePlatformConnector):
         access_token: str,
         progress_callback: Optional[Any] = None
     ) -> Dict[str, Any]:
-        """
-        Executes a real resumable video upload to YouTube Data API v3.
-        Supports binary streaming chunking and channel error recovery.
-        """
+        """Executes a resumable video upload to YouTube Data API v3."""
         if not os.path.exists(video_path):
             raise FileNotFoundError(f"Video file {video_path} does not exist.")
+
+        valid, err = self.validate_metadata(metadata)
+        if not valid:
+            raise ValueError(err)
 
         file_size = os.path.getsize(video_path)
         title = metadata.get("title", "Reflow Video").strip()
@@ -211,7 +285,6 @@ class YouTubeConnector(BasePlatformConnector):
         privacy = metadata.get("privacy", "PRIVATE").lower()
         tags = metadata.get("tags", [])
 
-        # 1. Initiate Resumable Upload Session
         init_headers = {
             "Authorization": f"Bearer {access_token}",
             "Content-Type": "application/json; charset=UTF-8",
@@ -224,7 +297,7 @@ class YouTubeConnector(BasePlatformConnector):
                 "title": title[:100],
                 "description": description[:5000],
                 "tags": tags,
-                "categoryId": "22"  # People & Blogs
+                "categoryId": "22"
             },
             "status": {
                 "privacyStatus": privacy,
@@ -233,19 +306,22 @@ class YouTubeConnector(BasePlatformConnector):
         }
 
         init_url = "https://www.googleapis.com/upload/youtube/v3/videos?uploadType=resumable&part=snippet,status"
-        
+
         async with httpx.AsyncClient(timeout=60.0) as client:
             init_resp = await client.post(init_url, json=body, headers=init_headers)
-            
+
+            if init_resp.status_code in (401, 403):
+                raise PermissionError(f"YouTube authorization error ({init_resp.status_code}): {init_resp.text}")
+            if init_resp.status_code == 429:
+                raise ResourceWarning(f"YouTube rate limit reached: {init_resp.text}")
             if init_resp.status_code not in [200, 201]:
-                logger.error(f"YouTube upload initialization failed: {init_resp.status_code} {init_resp.text}")
+                logger.error(f"YouTube upload initialization failed: {init_resp.status_code}")
                 raise ValueError(f"YouTube upload initialization failed ({init_resp.status_code}): {init_resp.text}")
 
             upload_url = init_resp.headers.get("Location")
             if not upload_url:
                 raise ValueError("YouTube API did not return a resumable upload Location header.")
 
-            # 2. Upload Video Binary Payload
             with open(video_path, "rb") as f:
                 upload_headers = {
                     "Content-Type": "video/mp4",
@@ -258,13 +334,17 @@ class YouTubeConnector(BasePlatformConnector):
                     timeout=300.0
                 )
 
+            if upload_resp.status_code in (401, 403):
+                raise PermissionError(f"YouTube upload authorization error ({upload_resp.status_code}).")
+            if upload_resp.status_code == 429:
+                raise ResourceWarning("YouTube upload rate limited.")
             if upload_resp.status_code not in [200, 201]:
-                logger.error(f"YouTube video upload failed: {upload_resp.status_code} {upload_resp.text}")
+                logger.error(f"YouTube video upload failed: {upload_resp.status_code}")
                 raise ValueError(f"YouTube upload failed ({upload_resp.status_code}): {upload_resp.text}")
 
             res_json = upload_resp.json()
             video_id = res_json.get("id")
-            if not video_id:
+            if not video_id or not str(video_id).strip():
                 raise ValueError("YouTube API response did not contain a valid video ID.")
 
             external_url = f"https://www.youtube.com/watch?v={video_id}"
@@ -272,11 +352,12 @@ class YouTubeConnector(BasePlatformConnector):
 
             return {
                 "status": "published",
-                "external_post_id": video_id,
+                "external_post_id": str(video_id),
                 "external_url": external_url,
                 "published_at": res_json.get("snippet", {}).get("publishedAt"),
                 "raw_response": res_json
             }
+
 
 youtube_oauth = YouTubeOAuthProvider()
 youtube_connector = YouTubeConnector()

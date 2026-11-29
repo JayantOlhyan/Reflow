@@ -66,6 +66,7 @@ class TestMultiPlatformPublishing(unittest.IsolatedAsyncioTestCase):
                 name="Instagram Business",
                 account_name="ReflowCreator",
                 handle="@reflowcreator",
+                external_account_id="ig_biz_user_12345",
                 status="CONNECTED",
                 access_token_encrypted=encryption_service.encrypt_token("mock_ig_token")
             )
@@ -101,16 +102,25 @@ class TestMultiPlatformPublishing(unittest.IsolatedAsyncioTestCase):
         mock_publish_resp.status_code = 200
         mock_publish_resp.json.return_value = {"id": "ig_media_reel_999"}
 
-        with patch("httpx.AsyncClient.post", new_callable=AsyncMock) as mock_post, \
-             patch("httpx.AsyncClient.get", new_callable=AsyncMock) as mock_get:
-            mock_post.side_effect = [mock_container_resp, mock_publish_resp]
-            mock_get.return_value = mock_status_resp
+        mock_permalink_resp = MagicMock()
+        mock_permalink_resp.status_code = 200
+        mock_permalink_resp.json.return_value = {"permalink": "https://www.instagram.com/reel/ig_media_reel_999/"}
 
-            res = await publishing_service.execute_publication_job(pub_id)
+        old_public_base = settings.PUBLIC_MEDIA_BASE_URL
+        settings.PUBLIC_MEDIA_BASE_URL = "https://cdn.reflow.example.com"
+        try:
+            with patch("httpx.AsyncClient.post", new_callable=AsyncMock) as mock_post, \
+                 patch("httpx.AsyncClient.get", new_callable=AsyncMock) as mock_get:
+                mock_post.side_effect = [mock_container_resp, mock_publish_resp]
+                mock_get.side_effect = [mock_status_resp, mock_permalink_resp]
 
-            self.assertEqual(res["status"], "published")
-            self.assertEqual(res["external_post_id"], "ig_media_reel_999")
-            self.assertEqual(res["external_url"], "https://www.instagram.com/p/ig_media_reel_999")
+                res = await publishing_service.execute_publication_job(pub_id)
+
+                self.assertEqual(res["status"], "published")
+                self.assertEqual(res["external_post_id"], "ig_media_reel_999")
+                self.assertEqual(res["external_url"], "https://www.instagram.com/reel/ig_media_reel_999/")
+        finally:
+            settings.PUBLIC_MEDIA_BASE_URL = old_public_base
 
         # Verify DB
         async with async_session_factory() as session:
@@ -152,6 +162,8 @@ class TestMultiPlatformPublishing(unittest.IsolatedAsyncioTestCase):
 
         mock_ugc_resp = MagicMock()
         mock_ugc_resp.status_code = 201
+        mock_ugc_resp.headers = {"x-restli-id": "urn:li:share:55443322"}
+        mock_ugc_resp.content = b'{"id": "urn:li:share:55443322"}'
         mock_ugc_resp.json.return_value = {"id": "urn:li:share:55443322"}
 
         with patch("httpx.AsyncClient.post", new_callable=AsyncMock) as mock_post:
@@ -269,8 +281,8 @@ class TestMultiPlatformPublishing(unittest.IsolatedAsyncioTestCase):
             ast = Asset(id=f"ast_{uuid.uuid4().hex[:6]}", content_id=self.test_content_id, original_filename="batch_video.mp4", storage_key=storage_key, mime_type="video/mp4")
             
             conn_yt = PlatformConnection(id=self.test_conn_yt, platform="youtube", name="YouTube", status="CONNECTED", access_token_encrypted=encryption_service.encrypt_token("tok_yt"))
-            conn_ig = PlatformConnection(id=self.test_conn_ig, platform="instagram", name="Instagram", status="CONNECTED", access_token_encrypted=encryption_service.encrypt_token("tok_ig"))
-            conn_li = PlatformConnection(id=self.test_conn_li, platform="linkedin", name="LinkedIn", status="CONNECTED", access_token_encrypted=encryption_service.encrypt_token("tok_li"))
+            conn_ig = PlatformConnection(id=self.test_conn_ig, platform="instagram", name="Instagram", external_account_id="ig_biz_batch_1", status="CONNECTED", access_token_encrypted=encryption_service.encrypt_token("tok_ig"))
+            conn_li = PlatformConnection(id=self.test_conn_li, platform="linkedin", name="LinkedIn", external_account_id="urn:li:person:batch1", status="CONNECTED", access_token_encrypted=encryption_service.encrypt_token("tok_li"))
             
             session.add_all([cnt, ast, conn_yt, conn_ig, conn_li])
             await session.commit()
@@ -294,10 +306,25 @@ class TestMultiPlatformPublishing(unittest.IsolatedAsyncioTestCase):
         # Mock Instagram failure (e.g. 429 Rate limit)
         mock_ig_fail = MagicMock(status_code=429, text="Rate limit exceeded")
 
-        # Mock LinkedIn success
-        mock_li_reg = MagicMock(status_code=200, json=lambda: {"value": {"asset": "urn:li:asset:li_multi_222", "uploadMechanism": {"com.linkedin.digitalmedia.uploading.MediaUploadHttpRequest": {"uploadUrl": "https://upload.linkedin.com"}}}})
-        mock_li_put = MagicMock(status_code=200)
-        mock_li_post = MagicMock(status_code=201, json=lambda: {"id": "urn:li:share:li_multi_222"})
+        # Mock LinkedIn REST Videos + Posts success
+        mock_li_init = MagicMock(
+            status_code=200,
+            json=lambda: {
+                "value": {
+                    "video": "urn:li:video:li_multi_222",
+                    "uploadToken": "tok_up",
+                    "uploadInstructions": [{"uploadUrl": "https://upload.linkedin.com/part1", "firstByte": 0, "lastByte": 100}]
+                }
+            }
+        )
+        mock_li_put = MagicMock(status_code=200, headers={"ETag": '"etag1"'})
+        mock_li_fin = MagicMock(status_code=200, json=lambda: {})
+        mock_li_post = MagicMock(
+            status_code=201,
+            headers={"x-restli-id": "urn:li:share:li_multi_222"},
+            content=b'{"id": "urn:li:share:li_multi_222"}',
+            json=lambda: {"id": "urn:li:share:li_multi_222"}
+        )
 
         # 1. Execute YouTube Publication -> Must SUCCEED
         with patch("httpx.AsyncClient.post", new_callable=AsyncMock) as m_post, patch("httpx.AsyncClient.put", new_callable=AsyncMock) as m_put:
@@ -307,14 +334,19 @@ class TestMultiPlatformPublishing(unittest.IsolatedAsyncioTestCase):
             self.assertEqual(res_yt["status"], "published")
 
         # 2. Execute Instagram Publication -> Must FAIL with RATE_LIMIT
-        with patch("httpx.AsyncClient.post", new_callable=AsyncMock) as m_post:
-            m_post.return_value = mock_ig_fail
-            with self.assertRaises(ResourceWarning):
-                await publishing_service.execute_publication_job(pub_ig_id)
+        old_public_base = settings.PUBLIC_MEDIA_BASE_URL
+        settings.PUBLIC_MEDIA_BASE_URL = "https://cdn.reflow.example.com"
+        try:
+            with patch("httpx.AsyncClient.post", new_callable=AsyncMock) as m_post:
+                m_post.return_value = mock_ig_fail
+                with self.assertRaises(ResourceWarning):
+                    await publishing_service.execute_publication_job(pub_ig_id)
+        finally:
+            settings.PUBLIC_MEDIA_BASE_URL = old_public_base
 
         # 3. Execute LinkedIn Publication -> Must SUCCEED
         with patch("httpx.AsyncClient.post", new_callable=AsyncMock) as m_post, patch("httpx.AsyncClient.put", new_callable=AsyncMock) as m_put:
-            m_post.side_effect = [mock_li_reg, mock_li_post]
+            m_post.side_effect = [mock_li_init, mock_li_fin, mock_li_post]
             m_put.return_value = mock_li_put
             res_li = await publishing_service.execute_publication_job(pub_li_id)
             self.assertEqual(res_li["status"], "published")

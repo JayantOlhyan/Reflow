@@ -110,10 +110,19 @@ class TestRepurposeEngine(unittest.TestCase):
         self.assertEqual(del_res.status_code, 204)
 
     def test_04_workflows_api_lifecycle_and_execution(self):
-        """Verify creating, running, and updating automated workflows."""
-        # 1. Create content item to test with
+        """Verify creating, running, and updating automated workflows with real FFmpeg video transform & connected destinations."""
+        import tempfile
         test_cnt_id = f"cnt_test_wf_{uuid.uuid4().hex[:8]}"
+        conn_yt_id = f"conn_wf_yt_{uuid.uuid4().hex[:6]}"
+        conn_li_id = f"conn_wf_li_{uuid.uuid4().hex[:6]}"
+        tmp_vid = os.path.join(tempfile.gettempdir(), f"wf_src_{uuid.uuid4().hex[:6]}.mp4")
+        os.system(f"ffmpeg -y -f lavfi -i testsrc=duration=1:size=320x180:rate=30 -pix_fmt yuv420p {tmp_vid} >/dev/null 2>&1")
+
         async def create_test_content():
+            storage_key = f"content/{test_cnt_id}/original/src.mp4"
+            with open(tmp_vid, "rb") as f:
+                await storage_service.put(storage_key, f.read())
+            from models.entities import PlatformConnection
             async with async_session_factory() as session:
                 cnt = Content(
                     id=test_cnt_id,
@@ -122,13 +131,27 @@ class TestRepurposeEngine(unittest.TestCase):
                     status="READY",
                     text_content="Full transcript describing automated content distribution."
                 )
-                session.add(cnt)
+                ast = Asset(
+                    id=f"ast_{uuid.uuid4().hex[:8]}",
+                    content_id=test_cnt_id,
+                    original_filename="src.mp4",
+                    storage_key=storage_key,
+                    mime_type="video/mp4",
+                    duration=1
+                )
+                c_yt = PlatformConnection(id=conn_yt_id, platform="youtube", name="YT Test", status="CONNECTED", external_account_id="ch_1")
+                c_li = PlatformConnection(id=conn_li_id, platform="linkedin", name="LI Test", status="CONNECTED", external_account_id="urn:li:person:1")
+                session.add_all([cnt, ast, c_yt, c_li])
                 await session.commit()
-        asyncio.run(create_test_content())
+        try:
+            asyncio.run(create_test_content())
+        finally:
+            if os.path.exists(tmp_vid):
+                os.remove(tmp_vid)
 
         # 2. Create Workflow
         wf_res = self.client.post("/api/v1/workflows", json={
-            "name": "YouTube to Shorts & Reels",
+            "name": "YouTube to Shorts & LinkedIn",
             "mode": "AUTOMATIC",
             "active": True,
             "filters": {
@@ -142,13 +165,15 @@ class TestRepurposeEngine(unittest.TestCase):
             "destinations": [
                 {
                     "platform": "youtube",
+                    "connection_id": conn_yt_id,
                     "privacy": "PUBLIC",
                     "custom_caption": "Watch full: {{title}}"
                 },
                 {
-                    "platform": "instagram",
+                    "platform": "linkedin",
+                    "connection_id": conn_li_id,
                     "privacy": "PUBLIC",
-                    "custom_caption": "{{title}} - Link in bio"
+                    "custom_caption": "{{title}} - Watch now"
                 }
             ],
             "drip_config": {
@@ -165,7 +190,9 @@ class TestRepurposeEngine(unittest.TestCase):
         })
         self.assertEqual(run_res.status_code, 200)
         run_data = run_res.json()
-        self.assertEqual(run_data["status"], "succeeded")
+        self.assertEqual(run_data["status"], "dispatched")
+        self.assertEqual(run_data["stage"], "DISPATCHED")
+        self.assertIsNotNone(run_data["variant_id"])
         self.assertEqual(run_data["publications_count"], 2)
 
         # 4. Get Workflow with Executions

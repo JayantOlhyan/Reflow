@@ -13,6 +13,7 @@ __pycache__/
 .Python
 apps/api/venv/
 venv/
+.venv*
 ENV/
 env/
 .pytest_cache/

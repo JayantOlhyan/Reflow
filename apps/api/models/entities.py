@@ -543,10 +543,16 @@ class WorkflowExecution(Base):
     workflow_id = Column(String(64), ForeignKey("workflows.id", ondelete="CASCADE"), nullable=False, index=True)
     source_feed_item_id = Column(String(64), ForeignKey("source_feed_items.id", ondelete="SET NULL"), nullable=True, index=True)
     content_id = Column(String(64), ForeignKey("contents.id", ondelete="SET NULL"), nullable=True, index=True)
-    status = Column(String(32), default="QUEUED", index=True) # QUEUED, RUNNING, SUCCEEDED, FAILED, WAITING_APPROVAL, SKIPPED
+    status = Column(String(32), default="QUEUED", index=True) # CREATED, PROCESSING_MEDIA, DISPATCHED, WAITING_APPROVAL, CONFIRMED_PUBLISHED, PARTIALLY_PUBLISHED, SUCCEEDED, FAILED, SKIPPED
+    stage = Column(String(64), default="CREATED", index=True)
+    idempotency_key = Column(String(128), nullable=True, index=True)
+    variant_id = Column(String(64), nullable=True)
+    publication_ids_json = Column(Text, default="[]")
+    job_ids_json = Column(Text, default="[]")
     error = Column(Text, nullable=True)
     logs_json = Column(Text, default="[]")
     created_at = Column(DateTime, default=datetime.utcnow, index=True)
+    updated_at = Column(DateTime, default=datetime.utcnow, onupdate=datetime.utcnow)
     completed_at = Column(DateTime, nullable=True)
 
     workflow = relationship("Workflow", back_populates="executions")
@@ -556,6 +562,16 @@ class WorkflowExecution(Base):
     @property
     def logs(self):
         try: return json.loads(self.logs_json or "[]")
+        except: return []
+
+    @property
+    def publication_ids(self) -> List[str]:
+        try: return json.loads(self.publication_ids_json or "[]")
+        except: return []
+
+    @property
+    def job_ids(self) -> List[str]:
+        try: return json.loads(self.job_ids_json or "[]")
         except: return []
 
 class AudiogramTemplate(Base):
@@ -581,7 +597,8 @@ class Job(Base):
     id = Column(String(64), primary_key=True, index=True)
     content_id = Column(String(64), nullable=True, index=True)
     asset_id = Column(String(64), nullable=True)
-    type = Column(String(64), nullable=False)                      # MEDIA_PROCESSING, TRANSCRIPTION, CONTENT_ANALYSIS, CONTENT_GENERATION, CAROUSEL_GENERATION, CAROUSEL_RENDER
+    publication_id = Column(String(64), nullable=True, index=True)
+    type = Column(String(64), nullable=False)                      # MEDIA_PROCESSING, TRANSCRIPTION, CONTENT_ANALYSIS, CONTENT_GENERATION, CAROUSEL_GENERATION, CAROUSEL_RENDER, PLATFORM_PUBLISH
     status = Column(String(32), default="QUEUED", index=True)       # QUEUED, RUNNING, SUCCEEDED, FAILED, RETRYING, CANCELLED
     payload_json = Column(Text, default="{}")
     attempts = Column(Integer, default=0)
@@ -591,6 +608,17 @@ class Job(Base):
     started_at = Column(DateTime, nullable=True)
     completed_at = Column(DateTime, nullable=True)
     updated_at = Column(DateTime, default=datetime.utcnow, onupdate=datetime.utcnow)
+
+
+class OAuthState(Base):
+    __tablename__ = "oauth_states"
+
+    state = Column(String(128), primary_key=True, index=True)
+    platform = Column(String(32), nullable=False, index=True)
+    code_verifier = Column(String(256), nullable=True)
+    expires_at = Column(DateTime, nullable=False, index=True)
+    consumed_at = Column(DateTime, nullable=True)
+    created_at = Column(DateTime, default=datetime.utcnow)
 
 class SystemLog(Base):
     __tablename__ = "system_logs"
