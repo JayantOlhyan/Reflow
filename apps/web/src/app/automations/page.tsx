@@ -7,7 +7,7 @@ import {
 import { api } from '@/lib/api';
 import { 
   Cpu, Play, Pause, Plus, RefreshCw, AlertTriangle, CheckCircle, XCircle, Trash2, 
-  Eye, Zap, Shield, HelpCircle, FileText, ChevronRight, Check, AlertCircle, Clock
+  Eye, Zap, Shield, HelpCircle, FileText, ChevronRight, Check, AlertCircle, Clock, ArrowRight
 } from 'lucide-react';
 
 export default function AutomationsPage() {
@@ -240,22 +240,23 @@ export default function AutomationsPage() {
   const pausedRules = rules.filter(r => !r.enabled);
 
   return (
-    <div className="min-h-screen bg-[#0B0D12] text-[#F3F4F6] p-6 lg:p-12">
+    <div className="space-y-6 pb-12">
       {/* Title */}
-      <div className="flex flex-col md:flex-row justify-between items-start md:items-center mb-8 gap-4">
+      <div className="flex flex-col md:flex-row justify-between items-start md:items-center mb-2 gap-4">
         <div>
-          <h1 className="text-3xl font-extrabold tracking-tight flex items-center gap-3 text-white">
-            <Cpu className="w-8 h-8 text-indigo-500" />
+          <h1 className="text-2xl font-semibold font-display tracking-tight flex items-center gap-3 text-ink">
+            <Cpu className="w-7 h-7 text-accent" />
             Automation & Distribution Engine
           </h1>
-          <p className="text-sm text-gray-400 mt-1">
+          <p className="text-sm text-muted mt-1">
             Configure closed-loop workflows to automatically transform, schedule, and publish your content.
           </p>
         </div>
 
         <button 
+          type="button"
           onClick={() => { setShowWizard(true); setErrorMsg(null); }}
-          className="flex items-center gap-2 px-4 py-2 bg-indigo-600 hover:bg-indigo-700 text-white font-medium rounded-lg text-sm transition-all"
+          className="flex items-center gap-2 px-4 py-2 bg-primary-fill hover:bg-primary-fill-hover text-primary-ink font-semibold rounded-control text-xs transition-colors duration-150"
         >
           <Plus className="w-4 h-4" />
           Create Automation
@@ -264,56 +265,63 @@ export default function AutomationsPage() {
 
       {/* Messages */}
       {errorMsg && (
-        <div className="mb-6 p-4 bg-red-950/40 border border-red-800 text-red-300 rounded-lg flex items-start gap-3">
-          <AlertCircle className="w-5 h-5 shrink-0 mt-0.5" />
+        <div className="p-4 bg-error-soft border border-error-border text-error rounded-card flex items-start gap-3 text-xs">
+          <AlertCircle className="w-4 h-4 shrink-0 mt-0.5" />
           <div>{errorMsg}</div>
         </div>
       )}
       {successMsg && (
-        <div className="mb-6 p-4 bg-green-950/40 border border-green-800 text-green-300 rounded-lg flex items-start gap-3">
-          <CheckCircle className="w-5 h-5 shrink-0 mt-0.5" />
+        <div className="p-4 bg-success-soft border border-success-border text-success rounded-card flex items-start gap-3 text-xs">
+          <CheckCircle className="w-4 h-4 shrink-0 mt-0.5" />
           <div>{successMsg}</div>
         </div>
       )}
 
       {/* Quick Templates */}
-      <div className="mb-10">
-        <h3 className="text-md font-semibold text-gray-300 mb-4">Pre-packaged Templates</h3>
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-          <div className="bg-[#111827] border border-[#1F2937] p-5 rounded-xl hover:border-indigo-500/50 transition-all flex flex-col justify-between">
+      <div>
+        <h3 className="text-sm font-semibold text-ink-2 mb-3">Pre-packaged Templates</h3>
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+          <div className="bg-paper border border-rule p-5 rounded-card hover:border-rule-2 transition-colors duration-150 flex flex-col justify-between">
             <div>
-              <div className="font-bold text-white mb-1">Long Video → Shorts</div>
-              <p className="text-xs text-gray-400">Discover vertical clips, render them, and burn BOLD_PUNCH captions automatically whenever video content is uploaded.</p>
+              <div className="font-semibold text-ink mb-1 flex items-center gap-1.5">
+                <span>Long Video</span>
+                <ArrowRight className="w-3.5 h-3.5 text-muted" />
+                <span>Shorts</span>
+              </div>
+              <p className="text-xs text-muted">Discover vertical clips, render them, and burn BOLD_PUNCH captions automatically whenever video content is uploaded.</p>
             </div>
             <button 
+              type="button"
               onClick={() => handleCreateFromTemplate('auto_clip_generator')}
-              className="mt-4 text-xs font-semibold text-indigo-400 hover:text-indigo-300 flex items-center gap-1"
+              className="mt-4 text-xs font-medium text-accent hover:underline flex items-center gap-1 w-fit"
             >
               Use Template <ChevronRight className="w-3 h-3" />
             </button>
           </div>
 
-          <div className="bg-[#111827] border border-[#1F2937] p-5 rounded-xl hover:border-indigo-500/50 transition-all flex flex-col justify-between">
+          <div className="bg-paper border border-rule p-5 rounded-card hover:border-rule-2 transition-colors duration-150 flex flex-col justify-between">
             <div>
-              <div className="font-bold text-white mb-1">Auto Carousel Generator</div>
-              <p className="text-xs text-gray-400">Plan and rasterize full slide deck carousels in EDITORIAL template when text content is marked READY.</p>
+              <div className="font-semibold text-ink mb-1">Auto Carousel Generator</div>
+              <p className="text-xs text-muted">Plan and rasterize full slide deck carousels in EDITORIAL template when text content is marked READY.</p>
             </div>
             <button 
+              type="button"
               onClick={() => handleCreateFromTemplate('auto_carousel_generator')}
-              className="mt-4 text-xs font-semibold text-indigo-400 hover:text-indigo-300 flex items-center gap-1"
+              className="mt-4 text-xs font-medium text-accent hover:underline flex items-center gap-1 w-fit"
             >
               Use Template <ChevronRight className="w-3 h-3" />
             </button>
           </div>
 
-          <div className="bg-[#111827] border border-[#1F2937] p-5 rounded-xl hover:border-indigo-500/50 transition-all flex flex-col justify-between">
+          <div className="bg-paper border border-rule p-5 rounded-card hover:border-rule-2 transition-colors duration-150 flex flex-col justify-between">
             <div>
-              <div className="font-bold text-white mb-1">Auto Social Distribution</div>
-              <p className="text-xs text-gray-400">Instantly generate cross-platform captions and queue scheduling when you approve a video variant.</p>
+              <div className="font-semibold text-ink mb-1">Auto Social Distribution</div>
+              <p className="text-xs text-muted">Instantly generate cross-platform captions and queue scheduling when you approve a video variant.</p>
             </div>
             <button 
+              type="button"
               onClick={() => handleCreateFromTemplate('auto_social_distribution')}
-              className="mt-4 text-xs font-semibold text-indigo-400 hover:text-indigo-300 flex items-center gap-1"
+              className="mt-4 text-xs font-medium text-accent hover:underline flex items-center gap-1 w-fit"
             >
               Use Template <ChevronRight className="w-3 h-3" />
             </button>
@@ -321,33 +329,34 @@ export default function AutomationsPage() {
         </div>
       </div>
 
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
+      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
         {/* Rules List */}
         <div className="lg:col-span-1 space-y-6">
           {/* Active Rules */}
           <div>
-            <h3 className="text-sm font-semibold text-gray-400 uppercase tracking-wider mb-3">Active Rules ({activeRules.length})</h3>
+            <h3 className="text-xs font-medium text-muted mb-3 tabular-nums">Active Rules ({activeRules.length})</h3>
             {activeRules.length === 0 ? (
-              <div className="p-4 bg-[#111827]/40 text-center text-xs text-gray-500 rounded-lg border border-dashed border-[#1F2937]">
+              <div className="p-4 bg-paper/40 text-center text-xs text-muted rounded-card border border-dashed border-rule">
                 No active automations.
               </div>
             ) : (
-              <div className="space-y-3">
+              <div className="space-y-2.5">
                 {activeRules.map(rule => (
                   <div 
                     key={rule.id}
                     onClick={() => handleSelectRule(rule.id)}
-                    className={`p-4 bg-[#111827] border rounded-lg cursor-pointer transition-all flex items-center justify-between ${
-                      selectedRule?.rule.id === rule.id ? 'border-indigo-500' : 'border-[#1F2937] hover:border-gray-700'
+                    className={`p-4 bg-paper border rounded-card cursor-pointer transition-colors duration-150 flex items-center justify-between ${
+                      selectedRule?.rule.id === rule.id ? 'border-accent-border bg-paper-2' : 'border-rule hover:border-rule-2'
                     }`}
                   >
                     <div className="truncate pr-2">
-                      <div className="font-medium text-white truncate text-sm">{rule.name}</div>
-                      <div className="text-[10px] text-indigo-400 uppercase font-semibold mt-0.5">{rule.trigger_type}</div>
+                      <div className="font-medium text-ink truncate text-sm">{rule.name}</div>
+                      <div className="text-[11px] font-mono text-accent mt-0.5">{rule.trigger_type}</div>
                     </div>
                     <button 
+                      type="button"
                       onClick={(e) => { e.stopPropagation(); handleToggleEnable(rule); }}
-                      className="px-2 py-1 bg-green-950/40 border border-green-800 text-green-300 text-[10px] font-semibold rounded hover:bg-green-900/40 transition-all flex items-center gap-1"
+                      className="px-2 py-1 bg-success-soft border border-success-border text-success text-[10px] font-medium rounded-control transition-colors duration-150 flex items-center gap-1 shrink-0"
                     >
                       <Play className="w-2.5 h-2.5 fill-current" /> Active
                     </button>
@@ -359,28 +368,29 @@ export default function AutomationsPage() {
 
           {/* Paused/Disabled Rules */}
           <div>
-            <h3 className="text-sm font-semibold text-gray-400 uppercase tracking-wider mb-3">Paused / Error Rules ({pausedRules.length})</h3>
+            <h3 className="text-xs font-medium text-muted mb-3 tabular-nums">Paused / Error Rules ({pausedRules.length})</h3>
             {pausedRules.length === 0 ? (
-              <div className="p-4 bg-[#111827]/40 text-center text-xs text-gray-500 rounded-lg border border-dashed border-[#1F2937]">
+              <div className="p-4 bg-paper/40 text-center text-xs text-muted rounded-card border border-dashed border-rule">
                 No paused rules.
               </div>
             ) : (
-              <div className="space-y-3">
+              <div className="space-y-2.5">
                 {pausedRules.map(rule => (
                   <div 
                     key={rule.id}
                     onClick={() => handleSelectRule(rule.id)}
-                    className={`p-4 bg-[#111827] border rounded-lg cursor-pointer transition-all flex items-center justify-between ${
-                      selectedRule?.rule.id === rule.id ? 'border-red-500' : 'border-[#1F2937] hover:border-gray-700'
+                    className={`p-4 bg-paper border rounded-card cursor-pointer transition-colors duration-150 flex items-center justify-between ${
+                      selectedRule?.rule.id === rule.id ? 'border-error-border bg-paper-2' : 'border-rule hover:border-rule-2'
                     }`}
                   >
                     <div className="truncate pr-2">
-                      <div className="font-medium text-white truncate text-sm">{rule.name}</div>
-                      <div className="text-[10px] text-gray-500 mt-0.5">{rule.status === 'ERROR' ? 'PAUSED ON ERROR' : 'PAUSED'}</div>
+                      <div className="font-medium text-ink truncate text-sm">{rule.name}</div>
+                      <div className="text-[11px] text-muted mt-0.5">{rule.status === 'ERROR' ? 'Paused on error' : 'Paused'}</div>
                     </div>
                     <button 
+                      type="button"
                       onClick={(e) => { e.stopPropagation(); handleToggleEnable(rule); }}
-                      className="px-2 py-1 bg-[#1F2937] border border-gray-700 text-gray-300 text-[10px] font-semibold rounded hover:bg-gray-800 transition-all flex items-center gap-1"
+                      className="px-2 py-1 bg-paper-2 border border-rule text-ink-2 text-[10px] font-medium rounded-control hover:bg-paper-3 transition-colors duration-150 flex items-center gap-1 shrink-0"
                     >
                       <Pause className="w-2.5 h-2.5 fill-current" /> Paused
                     </button>
@@ -394,37 +404,39 @@ export default function AutomationsPage() {
         {/* Selected Rule Details */}
         <div className="lg:col-span-2">
           {loadingDetails ? (
-            <div className="bg-[#111827] border border-[#1F2937] p-12 rounded-xl flex flex-col items-center justify-center text-gray-400 gap-3">
-              <RefreshCw className="w-8 h-8 animate-spin text-indigo-500" />
-              <span>Fetching automation details...</span>
+            <div className="bg-paper border border-rule p-12 rounded-panel flex flex-col items-center justify-center text-muted gap-3">
+              <RefreshCw className="w-7 h-7 animate-spin text-accent" />
+              <span className="text-xs">Fetching automation details...</span>
             </div>
           ) : selectedRule ? (
-            <div className="bg-[#111827] border border-[#1F2937] rounded-xl p-6 lg:p-8 space-y-6">
+            <div className="bg-paper border border-rule rounded-panel p-6 lg:p-8 space-y-6">
               
               {/* Header */}
-              <div className="flex justify-between items-start border-b border-[#1F2937] pb-5">
+              <div className="flex justify-between items-start border-b border-rule pb-5">
                 <div>
                   <div className="flex items-center gap-2">
-                    <h2 className="text-xl font-bold text-white">{selectedRule.rule.name}</h2>
+                    <h2 className="text-xl font-semibold text-ink">{selectedRule.rule.name}</h2>
                     {selectedRule.rule.status === 'ERROR' && (
-                      <span className="px-2 py-0.5 bg-red-950/40 border border-red-800 text-red-300 text-[10px] font-semibold rounded-full flex items-center gap-1">
-                        <AlertTriangle className="w-2.5 h-2.5" /> ERROR
+                      <span className="px-2 py-0.5 bg-error-soft border border-error-border text-error text-[10px] font-medium rounded-full flex items-center gap-1">
+                        <AlertTriangle className="w-2.5 h-2.5" /> Error
                       </span>
                     )}
                   </div>
-                  <p className="text-sm text-gray-400 mt-1">{selectedRule.rule.description || 'No description provided.'}</p>
+                  <p className="text-sm text-muted mt-1">{selectedRule.rule.description || 'No description provided.'}</p>
                 </div>
                 <div className="flex items-center gap-2">
                   <button 
+                    type="button"
                     onClick={() => handleToggleEnable(selectedRule.rule)}
-                    className="p-2 bg-gray-800 hover:bg-gray-700 rounded-lg text-gray-300 text-xs font-semibold flex items-center gap-1 transition-all"
+                    className="px-3 py-2 bg-paper-2 hover:bg-paper-3 border border-rule rounded-control text-ink-2 text-xs font-medium flex items-center gap-1.5 transition-colors duration-150"
                   >
                     {selectedRule.rule.enabled ? <Pause className="w-3.5 h-3.5" /> : <Play className="w-3.5 h-3.5" />}
                     {selectedRule.rule.enabled ? 'Pause' : 'Activate'}
                   </button>
                   <button 
+                    type="button"
                     onClick={() => handleDeleteRule(selectedRule.rule.id)}
-                    className="p-2 bg-red-950/20 hover:bg-red-950/60 border border-red-900/30 text-red-400 hover:text-red-300 rounded-lg transition-all"
+                    className="p-2 bg-error-soft hover:bg-error-soft border border-error-border text-error rounded-control transition-colors duration-150"
                   >
                     <Trash2 className="w-4 h-4" />
                   </button>
@@ -432,45 +444,45 @@ export default function AutomationsPage() {
               </div>
 
               {/* Stats Card */}
-              <div className="grid grid-cols-2 md:grid-cols-4 gap-4 bg-[#0B0D12] p-4 rounded-xl border border-[#1F2937]">
+              <div className="grid grid-cols-2 md:grid-cols-4 gap-4 bg-paper-2 p-4 rounded-card border border-rule">
                 <div>
-                  <div className="text-xs text-gray-400">Total Runs</div>
-                  <div className="text-lg font-bold text-white mt-0.5">{selectedRule.metrics.total_runs}</div>
+                  <div className="text-xs text-muted">Total Runs</div>
+                  <div className="text-lg font-semibold text-ink mt-0.5 tabular-nums">{selectedRule.metrics.total_runs}</div>
                 </div>
                 <div>
-                  <div className="text-xs text-gray-400">Success Rate</div>
-                  <div className="text-lg font-bold text-green-400 mt-0.5">{selectedRule.metrics.success_rate.toFixed(1)}%</div>
+                  <div className="text-xs text-muted">Success Rate</div>
+                  <div className="text-lg font-semibold text-success mt-0.5 tabular-nums">{selectedRule.metrics.success_rate.toFixed(1)}%</div>
                 </div>
                 <div>
-                  <div className="text-xs text-gray-400">Skipped Runs</div>
-                  <div className="text-lg font-bold text-yellow-400 mt-0.5">{selectedRule.metrics.skipped_runs}</div>
+                  <div className="text-xs text-muted">Skipped Runs</div>
+                  <div className="text-lg font-semibold text-warning mt-0.5 tabular-nums">{selectedRule.metrics.skipped_runs}</div>
                 </div>
                 <div>
-                  <div className="text-xs text-gray-400">Failed Runs</div>
-                  <div className="text-lg font-bold text-red-400 mt-0.5">{selectedRule.metrics.failed_runs}</div>
+                  <div className="text-xs text-muted">Failed Runs</div>
+                  <div className="text-lg font-semibold text-error mt-0.5 tabular-nums">{selectedRule.metrics.failed_runs}</div>
                 </div>
               </div>
 
               {/* Pipeline Logic Flow Visualizer */}
               <div>
-                <h3 className="text-sm font-semibold text-gray-300 mb-3 flex items-center gap-1.5">
-                  <Zap className="w-4 h-4 text-indigo-400" /> Pipeline Configuration
+                <h3 className="text-sm font-semibold text-ink-2 mb-3 flex items-center gap-1.5">
+                  <Zap className="w-4 h-4 text-accent" /> Pipeline Configuration
                 </h3>
-                <div className="bg-[#0B0D12] border border-[#1F2937] p-5 rounded-xl space-y-4">
+                <div className="bg-paper-2 border border-rule p-5 rounded-card space-y-4">
                   <div>
-                    <span className="text-[10px] text-gray-500 uppercase tracking-wider">WHEN EVENT OCCURS:</span>
-                    <div className="text-sm font-semibold text-white mt-1 uppercase text-indigo-400">{selectedRule.rule.trigger_type}</div>
+                    <span className="text-xs font-medium text-muted">When event occurs</span>
+                    <div className="text-sm font-semibold font-mono text-accent mt-1">{selectedRule.rule.trigger_type}</div>
                   </div>
 
                   {selectedRule.rule.conditions.length > 0 && (
                     <div>
-                      <span className="text-[10px] text-gray-500 uppercase tracking-wider">IF CONDITIONS MATCH:</span>
+                      <span className="text-xs font-medium text-muted">If conditions match</span>
                       <div className="space-y-1.5 mt-1.5">
                         {selectedRule.rule.conditions.map((cond, idx) => (
-                          <div key={idx} className="text-xs flex items-center gap-2 bg-[#111827] px-3 py-1.5 rounded border border-[#1F2937] w-fit">
-                            <span className="text-gray-400">{cond.field}</span>
-                            <span className="text-indigo-400 font-mono font-bold">{cond.operator}</span>
-                            <span className="text-white font-semibold">{cond.value}</span>
+                          <div key={idx} className="text-xs flex items-center gap-2 bg-paper px-3 py-1.5 rounded-control border border-rule w-fit">
+                            <span className="text-muted">{cond.field}</span>
+                            <span className="text-accent font-mono font-semibold">{cond.operator}</span>
+                            <span className="text-ink font-medium">{cond.value}</span>
                           </div>
                         ))}
                       </div>
@@ -478,13 +490,13 @@ export default function AutomationsPage() {
                   )}
 
                   <div>
-                    <span className="text-[10px] text-gray-500 uppercase tracking-wider">THEN EXECUTE ACTIONS:</span>
+                    <span className="text-xs font-medium text-muted">Then execute actions</span>
                     <div className="space-y-2 mt-2">
                       {selectedRule.rule.actions.map((act, idx) => (
-                        <div key={idx} className="text-xs bg-[#111827] border border-[#1F2937] p-3 rounded-lg flex items-center justify-between">
+                        <div key={idx} className="text-xs bg-paper border border-rule p-3 rounded-control flex items-center justify-between">
                           <div>
-                            <span className="font-bold text-white block">{act.type}</span>
-                            <span className="text-[10px] text-gray-400">
+                            <span className="font-semibold text-ink block">{act.type}</span>
+                            <span className="text-[11px] text-muted">
                               {act.type === 'GENERATE_CLIPS' && `Target clips: ${act.target_count || 3} styled as ${act.caption_style}`}
                               {act.type === 'GENERATE_CAROUSEL' && `Template: ${act.template || 'MINIMAL'} count: ${act.slide_count || 5}`}
                               {act.type === 'PUBLISH' && `Platform: ${act.platform}`}
@@ -493,7 +505,7 @@ export default function AutomationsPage() {
                               {act.type === 'SEND_NOTIFICATION' && `Custom notification alert`}
                             </span>
                           </div>
-                          <span className="px-2 py-0.5 bg-[#1F2937] text-[9px] font-semibold text-gray-300 rounded uppercase">
+                          <span className="px-2 py-0.5 bg-paper-2 border border-rule text-[10px] font-medium text-ink-2 rounded-keycap">
                             {selectedRule.rule.scope === 'REQUIRE_APPROVAL' ? 'Requires Approval' : 'Auto Approve'}
                           </span>
                         </div>
@@ -504,28 +516,28 @@ export default function AutomationsPage() {
               </div>
 
               {/* Limits and safety constraints */}
-              <div className="border-t border-[#1F2937] pt-5">
-                <h3 className="text-sm font-semibold text-gray-300 mb-3 flex items-center gap-1.5">
-                  <Shield className="w-4 h-4 text-green-400" /> Safety & Guardrails
+              <div className="border-t border-rule pt-5">
+                <h3 className="text-sm font-semibold text-ink-2 mb-3 flex items-center gap-1.5">
+                  <Shield className="w-4 h-4 text-success" /> Safety & Guardrails
                 </h3>
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs">
-                  <div className="bg-[#0B0D12] p-3 rounded-lg border border-[#1F2937] flex justify-between items-center">
-                    <span className="text-gray-400">Cooldown limit:</span>
-                    <span className="font-semibold text-white">{selectedRule.rule.cooldown_minutes} minutes</span>
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs">
+                  <div className="bg-paper-2 p-3 rounded-control border border-rule flex justify-between items-center tabular-nums">
+                    <span className="text-muted">Cooldown limit:</span>
+                    <span className="font-semibold text-ink">{selectedRule.rule.cooldown_minutes} minutes</span>
                   </div>
-                  <div className="bg-[#0B0D12] p-3 rounded-lg border border-[#1F2937] flex justify-between items-center">
-                    <span className="text-gray-400">Max runs/day:</span>
-                    <span className="font-semibold text-white">{selectedRule.rule.max_runs_per_day} runs</span>
+                  <div className="bg-paper-2 p-3 rounded-control border border-rule flex justify-between items-center tabular-nums">
+                    <span className="text-muted">Max runs/day:</span>
+                    <span className="font-semibold text-ink">{selectedRule.rule.max_runs_per_day} runs</span>
                   </div>
-                  <div className="bg-[#0B0D12] p-3 rounded-lg border border-[#1F2937] flex justify-between items-center">
-                    <span className="text-gray-400">Last run timestamp:</span>
-                    <span className="font-semibold text-white">
+                  <div className="bg-paper-2 p-3 rounded-control border border-rule flex justify-between items-center tabular-nums">
+                    <span className="text-muted">Last run timestamp:</span>
+                    <span className="font-semibold text-ink">
                       {selectedRule.rule.last_run_at ? new Date(selectedRule.rule.last_run_at).toLocaleString() : 'Never'}
                     </span>
                   </div>
-                  <div className="bg-[#0B0D12] p-3 rounded-lg border border-[#1F2937] flex justify-between items-center">
-                    <span className="text-gray-400">Next eligible run:</span>
-                    <span className="font-semibold text-white">
+                  <div className="bg-paper-2 p-3 rounded-control border border-rule flex justify-between items-center tabular-nums">
+                    <span className="text-muted">Next eligible run:</span>
+                    <span className="font-semibold text-ink">
                       {selectedRule.rule.next_run_at ? new Date(selectedRule.rule.next_run_at).toLocaleString() : 'Immediate'}
                     </span>
                   </div>
@@ -533,15 +545,15 @@ export default function AutomationsPage() {
               </div>
 
               {/* Execution testing / dry run */}
-              <div className="border-t border-[#1F2937] pt-5 space-y-4">
-                <h3 className="text-sm font-semibold text-gray-300">Run Preview & Testing</h3>
-                <div className="flex flex-col md:flex-row gap-4 items-end bg-[#0B0D12] p-4 rounded-xl border border-[#1F2937]">
+              <div className="border-t border-rule pt-5 space-y-4">
+                <h3 className="text-sm font-semibold text-ink-2">Run Preview & Testing</h3>
+                <div className="flex flex-col md:flex-row gap-4 items-end bg-paper-2 p-4 rounded-card border border-rule">
                   <div className="w-full md:w-2/3 space-y-1.5">
-                    <label className="text-[10px] text-gray-400 uppercase tracking-wider block">Select Content to Test</label>
+                    <label className="text-xs font-medium text-muted block">Select Content to Test</label>
                     <select 
                       value={selectedContentId}
                       onChange={(e) => setSelectedContentId(e.target.value)}
-                      className="w-full bg-[#111827] border border-[#1F2937] text-sm text-white p-2.5 rounded-lg focus:outline-none focus:border-indigo-500"
+                      className="w-full bg-paper border border-rule text-xs text-ink p-2.5 rounded-control focus:outline-none focus:border-accent-border"
                     >
                       {contents.map(c => (
                         <option key={c.id} value={c.id}>[{c.content_type}] {c.title}</option>
@@ -550,17 +562,19 @@ export default function AutomationsPage() {
                   </div>
                   <div className="flex gap-2 w-full md:w-auto shrink-0">
                     <button 
+                      type="button"
                       onClick={() => handleDryRun(selectedRule.rule.id)}
                       disabled={dryRunning === selectedRule.rule.id}
-                      className="flex-1 md:flex-initial px-4 py-2.5 bg-[#1F2937] hover:bg-gray-800 text-gray-300 font-semibold text-xs rounded-lg transition-all flex items-center justify-center gap-1.5"
+                      className="flex-1 md:flex-initial px-4 py-2.5 bg-paper-3 hover:bg-paper-4 border border-rule text-ink-2 font-medium text-xs rounded-control transition-colors duration-150 flex items-center justify-center gap-1.5"
                     >
                       {dryRunning === selectedRule.rule.id ? <RefreshCw className="w-3.5 h-3.5 animate-spin" /> : <Eye className="w-3.5 h-3.5" />}
                       Dry Run
                     </button>
                     <button 
+                      type="button"
                       onClick={() => handleManualRun(selectedRule.rule.id)}
                       disabled={running === selectedRule.rule.id}
-                      className="flex-1 md:flex-initial px-4 py-2.5 bg-indigo-600 hover:bg-indigo-700 text-white font-semibold text-xs rounded-lg transition-all flex items-center justify-center gap-1.5"
+                      className="flex-1 md:flex-initial px-4 py-2.5 bg-primary-fill hover:bg-primary-fill-hover text-primary-ink font-semibold text-xs rounded-control transition-colors duration-150 flex items-center justify-center gap-1.5"
                     >
                       {running === selectedRule.rule.id ? <RefreshCw className="w-3.5 h-3.5 animate-spin" /> : <Play className="w-3.5 h-3.5" />}
                       Run Now
@@ -569,60 +583,60 @@ export default function AutomationsPage() {
                 </div>
 
                 {dryRunResult && (
-                  <div className="bg-[#111827] border border-[#1F2937] p-4 rounded-lg space-y-2">
-                    <div className="font-bold text-xs flex items-center gap-2">
+                  <div className="bg-paper-2 border border-rule p-4 rounded-card space-y-2">
+                    <div className="font-semibold text-xs flex items-center gap-2">
                       {dryRunResult.conditions_passed ? (
-                        <span className="text-green-400 flex items-center gap-1"><Check className="w-4 h-4" /> Conditions Passed</span>
+                        <span className="text-success flex items-center gap-1"><Check className="w-4 h-4" /> Conditions Passed</span>
                       ) : (
-                        <span className="text-yellow-400 flex items-center gap-1"><AlertTriangle className="w-4 h-4" /> Conditions Failed</span>
+                        <span className="text-warning flex items-center gap-1"><AlertTriangle className="w-4 h-4" /> Conditions Failed</span>
                       )}
                     </div>
-                    <div className="text-xs text-gray-400">{dryRunResult.preview_message}</div>
+                    <div className="text-xs text-muted">{dryRunResult.preview_message}</div>
                   </div>
                 )}
               </div>
 
               {/* Execution History */}
-              <div className="border-t border-[#1F2937] pt-5">
-                <h3 className="text-sm font-semibold text-gray-300 mb-3 flex items-center gap-1.5">
-                  <Clock className="w-4 h-4 text-indigo-400" /> Recent Runs & Executions
+              <div className="border-t border-rule pt-5">
+                <h3 className="text-sm font-semibold text-ink-2 mb-3 flex items-center gap-1.5">
+                  <Clock className="w-4 h-4 text-accent" /> Recent Runs & Executions
                 </h3>
                 {selectedRule.executions.length === 0 ? (
-                  <div className="p-6 text-center text-xs text-gray-500 bg-[#0B0D12] rounded-lg border border-[#1F2937]">
+                  <div className="p-6 text-center text-xs text-muted bg-paper-2 rounded-card border border-rule">
                     No executions recorded.
                   </div>
                 ) : (
                   <div className="overflow-x-auto">
-                    <table className="w-full text-left text-xs text-gray-400">
-                      <thead className="bg-[#0B0D12] text-gray-300 border-b border-[#1F2937]">
+                    <table className="w-full text-left text-xs text-muted">
+                      <thead className="bg-paper-2 text-ink-2 border-b border-rule">
                         <tr>
-                          <th className="p-3">Run ID</th>
-                          <th className="p-3">Trigger Event</th>
-                          <th className="p-3">Entity</th>
-                          <th className="p-3">Status</th>
-                          <th className="p-3">Timestamp</th>
-                          <th className="p-3">Error/Reason</th>
+                          <th className="p-3 font-medium">Run ID</th>
+                          <th className="p-3 font-medium">Trigger Event</th>
+                          <th className="p-3 font-medium">Entity</th>
+                          <th className="p-3 font-medium">Status</th>
+                          <th className="p-3 font-medium">Timestamp</th>
+                          <th className="p-3 font-medium">Error/Reason</th>
                         </tr>
                       </thead>
-                      <tbody className="divide-y divide-[#1F2937]">
+                      <tbody className="divide-y divide-rule">
                         {selectedRule.executions.map(exec => (
-                          <tr key={exec.id} className="hover:bg-[#0B0D12]">
-                            <td className="p-3 font-mono text-[10px] text-gray-300">{exec.id}</td>
+                          <tr key={exec.id} className="hover:bg-paper-2 transition-colors duration-150">
+                            <td className="p-3 font-mono text-[10px] text-ink-2">{exec.id}</td>
                             <td className="p-3 capitalize">{exec.trigger_event}</td>
                             <td className="p-3 font-mono text-[10px]">{exec.trigger_entity_id}</td>
                             <td className="p-3">
-                              <span className={`px-2 py-0.5 text-[9px] font-bold rounded-full uppercase ${
-                                exec.status === 'SUCCEEDED' ? 'bg-green-950/40 text-green-400 border border-green-900/30' :
-                                exec.status === 'FAILED' ? 'bg-red-950/40 text-red-400 border border-red-900/30' :
-                                exec.status === 'SKIPPED' ? 'bg-yellow-950/40 text-yellow-400 border border-yellow-900/30' :
-                                exec.status === 'WAITING' ? 'bg-indigo-950/40 text-indigo-400 border border-indigo-900/30' :
-                                'bg-[#1F2937] text-gray-300'
+                              <span className={`px-2 py-0.5 text-[10px] font-medium rounded-full border ${
+                                exec.status === 'SUCCEEDED' ? 'bg-success-soft text-success border-success-border' :
+                                exec.status === 'FAILED' ? 'bg-error-soft text-error border-error-border' :
+                                exec.status === 'SKIPPED' ? 'bg-warning-soft text-warning border-warning-border' :
+                                exec.status === 'WAITING' ? 'bg-accent-soft text-accent border-accent-border' :
+                                'bg-paper-2 text-ink-2 border-rule'
                               }`}>
                                 {exec.status}
                               </span>
                             </td>
-                            <td className="p-3">{new Date(exec.created_at).toLocaleString()}</td>
-                            <td className="p-3 text-[10px] text-gray-500 truncate max-w-[150px]">{exec.error || '-'}</td>
+                            <td className="p-3 tabular-nums">{new Date(exec.created_at).toLocaleString()}</td>
+                            <td className="p-3 text-[10px] text-muted truncate max-w-[150px]">{exec.error || '-'}</td>
                           </tr>
                         ))}
                       </tbody>
@@ -633,11 +647,11 @@ export default function AutomationsPage() {
 
             </div>
           ) : (
-            <div className="bg-[#111827] border border-[#1F2937] p-24 rounded-xl flex flex-col items-center justify-center text-gray-500 gap-4 text-center">
-              <Cpu className="w-16 h-16 text-gray-700" />
+            <div className="bg-paper border border-rule p-24 rounded-panel flex flex-col items-center justify-center text-muted gap-4 text-center">
+              <Cpu className="w-14 h-14 text-muted opacity-60" />
               <div>
-                <div className="text-md font-bold text-white">No Automation Selected</div>
-                <p className="text-xs text-gray-500 mt-1 max-w-[280px]">Select an automation rule from the left panel to preview details, dry-run, or view executions logs.</p>
+                <div className="text-base font-semibold text-ink">No Automation Selected</div>
+                <p className="text-xs text-muted mt-1 max-w-[280px]">Select an automation rule from the left panel to preview details, dry-run, or view execution logs.</p>
               </div>
             </div>
           )}
@@ -646,44 +660,44 @@ export default function AutomationsPage() {
 
       {/* Creation Wizard Modal */}
       {showWizard && (
-        <div className="fixed inset-0 z-50 bg-[#000]/60 backdrop-blur-sm flex items-center justify-center p-4">
-          <div className="bg-[#111827] border border-[#1F2937] w-full max-w-xl rounded-xl p-6 lg:p-8 space-y-6 shadow-2xl relative">
+        <div className="fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
+          <div className="bg-paper border border-rule-2 w-full max-w-xl rounded-panel p-6 lg:p-8 space-y-6 relative">
             
             {/* Steps Indicator */}
-            <div className="flex items-center justify-between border-b border-[#1F2937] pb-4">
-              <h3 className="text-md font-extrabold text-white">Create Automation Rule</h3>
-              <span className="text-xs font-semibold text-indigo-400">Step {wizardStep} of 6</span>
+            <div className="flex items-center justify-between border-b border-rule pb-4">
+              <h3 className="text-base font-semibold text-ink">Create Automation Rule</h3>
+              <span className="text-xs font-medium text-accent tabular-nums">Step {wizardStep} of 6</span>
             </div>
 
             {wizardStep === 1 && (
               <div className="space-y-4">
-                <div className="font-bold text-sm text-gray-200">Step 1: Choose trigger</div>
+                <div className="font-semibold text-sm text-ink-2">Step 1: Choose trigger</div>
                 <div className="space-y-1">
-                  <label className="text-[10px] text-gray-400 uppercase tracking-wider block">Automation Name</label>
+                  <label className="text-xs font-medium text-muted block">Automation Name</label>
                   <input 
                     type="text"
                     value={wizardData.name}
                     onChange={(e) => setWizardData({ ...wizardData, name: e.target.value })}
                     placeholder="E.g. Auto Clip Publisher"
-                    className="w-full bg-[#0B0D12] border border-[#1F2937] text-sm text-white p-2.5 rounded-lg focus:outline-none focus:border-indigo-500"
+                    className="w-full bg-paper-2 border border-rule text-xs text-ink p-2.5 rounded-control focus:outline-none focus:border-accent-border"
                   />
                 </div>
                 <div className="space-y-1">
-                  <label className="text-[10px] text-gray-400 uppercase tracking-wider block">Description</label>
+                  <label className="text-xs font-medium text-muted block">Description</label>
                   <textarea 
                     value={wizardData.description}
                     onChange={(e) => setWizardData({ ...wizardData, description: e.target.value })}
                     placeholder="Enter what this automation accomplishes"
                     rows={2}
-                    className="w-full bg-[#0B0D12] border border-[#1F2937] text-sm text-white p-2.5 rounded-lg focus:outline-none focus:border-indigo-500"
+                    className="w-full bg-paper-2 border border-rule text-xs text-ink p-2.5 rounded-control focus:outline-none focus:border-accent-border"
                   />
                 </div>
                 <div className="space-y-1.5">
-                  <label className="text-[10px] text-gray-400 uppercase tracking-wider block">Trigger Event Type</label>
+                  <label className="text-xs font-medium text-muted block">Trigger Event Type</label>
                   <select 
                     value={wizardData.trigger_type}
                     onChange={(e) => setWizardData({ ...wizardData, trigger_type: e.target.value })}
-                    className="w-full bg-[#0B0D12] border border-[#1F2937] text-sm text-white p-2.5 rounded-lg focus:outline-none focus:border-indigo-500"
+                    className="w-full bg-paper-2 border border-rule text-xs text-ink p-2.5 rounded-control focus:outline-none focus:border-accent-border"
                   >
                     <option value="CONTENT_READY">CONTENT_READY (Video/Text draft uploaded)</option>
                     <option value="CLIP_CREATED">CLIP_CREATED (AI clip variant is ready)</option>
@@ -699,13 +713,13 @@ export default function AutomationsPage() {
 
             {wizardStep === 2 && (
               <div className="space-y-4">
-                <div className="font-bold text-sm text-gray-200">Step 2: Choose conditions (Optional)</div>
-                <div className="bg-[#0B0D12] p-4 border border-[#1F2937] rounded-lg grid grid-cols-3 gap-2">
+                <div className="font-semibold text-sm text-ink-2">Step 2: Choose conditions (Optional)</div>
+                <div className="bg-paper-2 p-4 border border-rule rounded-card grid grid-cols-3 gap-2">
                   <div>
                     <select 
                       value={newCondition.field}
                       onChange={(e) => setNewCondition({ ...newCondition, field: e.target.value })}
-                      className="w-full bg-[#111827] border border-[#1F2937] text-xs text-white p-2 rounded"
+                      className="w-full bg-paper border border-rule text-xs text-ink p-2 rounded-control"
                     >
                       <option value="content_type">content_type</option>
                       <option value="duration">duration (seconds)</option>
@@ -716,7 +730,7 @@ export default function AutomationsPage() {
                     <select 
                       value={newCondition.operator}
                       onChange={(e) => setNewCondition({ ...newCondition, operator: e.target.value })}
-                      className="w-full bg-[#111827] border border-[#1F2937] text-xs text-white p-2 rounded"
+                      className="w-full bg-paper border border-rule text-xs text-ink p-2 rounded-control"
                     >
                       <option value="==">equals (==)</option>
                       <option value="!=">not equals (!=)</option>
@@ -729,11 +743,12 @@ export default function AutomationsPage() {
                       type="text"
                       value={newCondition.value}
                       onChange={(e) => setNewCondition({ ...newCondition, value: e.target.value })}
-                      className="w-full bg-[#111827] border border-[#1F2937] text-xs text-white p-2 rounded"
+                      className="w-full bg-paper border border-rule text-xs text-ink p-2 rounded-control"
                     />
                     <button 
+                      type="button"
                       onClick={addCondition}
-                      className="px-3 bg-indigo-600 hover:bg-indigo-700 text-xs font-semibold rounded text-white"
+                      className="px-3 bg-primary-fill hover:bg-primary-fill-hover text-xs font-semibold rounded-control text-primary-ink transition-colors duration-150"
                     >
                       Add
                     </button>
@@ -741,15 +756,15 @@ export default function AutomationsPage() {
                 </div>
 
                 <div className="space-y-2">
-                  <div className="text-[10px] text-gray-400 uppercase tracking-wider">Active Conditions Checklist:</div>
+                  <div className="text-xs font-medium text-muted">Active Conditions Checklist:</div>
                   {wizardData.conditions.length === 0 ? (
-                    <div className="text-xs text-gray-500 italic">No conditions added. Runs unconditionally on trigger.</div>
+                    <div className="text-xs text-muted italic">No conditions added. Runs unconditionally on trigger.</div>
                   ) : (
                     <div className="space-y-2">
                       {wizardData.conditions.map((c, idx) => (
-                        <div key={idx} className="flex justify-between items-center text-xs bg-[#0B0D12] p-2 rounded border border-[#1F2937]">
+                        <div key={idx} className="flex justify-between items-center text-xs bg-paper-2 p-2 rounded-control border border-rule">
                           <span>{c.field} {c.operator} {c.value}</span>
-                          <button onClick={() => removeCondition(idx)} className="text-red-400 hover:text-red-300">Remove</button>
+                          <button type="button" onClick={() => removeCondition(idx)} className="text-error hover:underline">Remove</button>
                         </div>
                       ))}
                     </div>
@@ -760,15 +775,15 @@ export default function AutomationsPage() {
 
             {wizardStep === 3 && (
               <div className="space-y-4">
-                <div className="font-bold text-sm text-gray-200">Step 3: Choose actions</div>
-                <div className="bg-[#0B0D12] p-4 border border-[#1F2937] rounded-lg space-y-3">
+                <div className="font-semibold text-sm text-ink-2">Step 3: Choose actions</div>
+                <div className="bg-paper-2 p-4 border border-rule rounded-card space-y-3">
                   <div className="grid grid-cols-2 gap-2">
                     <div>
-                      <label className="text-[9px] text-gray-400 uppercase">Action Type</label>
+                      <label className="text-xs font-medium text-muted block mb-1">Action Type</label>
                       <select 
                         value={newAction.type}
                         onChange={(e) => setNewAction({ ...newAction, type: e.target.value })}
-                        className="w-full bg-[#111827] border border-[#1F2937] text-xs text-white p-2 rounded"
+                        className="w-full bg-paper border border-rule text-xs text-ink p-2 rounded-control"
                       >
                         <option value="GENERATE_CLIPS">GENERATE_CLIPS</option>
                         <option value="GENERATE_CAROUSEL">GENERATE_CAROUSEL</option>
@@ -782,11 +797,11 @@ export default function AutomationsPage() {
 
                     {newAction.type === 'SCHEDULE_PUBLICATION' || newAction.type === 'PUBLISH' ? (
                       <div>
-                        <label className="text-[9px] text-gray-400 uppercase">Platform Destination</label>
+                        <label className="text-xs font-medium text-muted block mb-1">Platform Destination</label>
                         <select 
                           value={newAction.platform}
                           onChange={(e) => setNewAction({ ...newAction, platform: e.target.value })}
-                          className="w-full bg-[#111827] border border-[#1F2937] text-xs text-white p-2 rounded"
+                          className="w-full bg-paper border border-rule text-xs text-ink p-2 rounded-control"
                         >
                           <option value="linkedin">LinkedIn</option>
                           <option value="x">X (Twitter)</option>
@@ -796,11 +811,11 @@ export default function AutomationsPage() {
                       </div>
                     ) : newAction.type === 'GENERATE_CLIPS' ? (
                       <div>
-                        <label className="text-[9px] text-gray-400 uppercase">Caption style</label>
+                        <label className="text-xs font-medium text-muted block mb-1">Caption style</label>
                         <select 
                           value={newAction.caption_style}
                           onChange={(e) => setNewAction({ ...newAction, caption_style: e.target.value })}
-                          className="w-full bg-[#111827] border border-[#1F2937] text-xs text-white p-2 rounded"
+                          className="w-full bg-paper border border-rule text-xs text-ink p-2 rounded-control"
                         >
                           <option value="BOLD_PUNCH">BOLD_PUNCH</option>
                           <option value="CLEAN_SUBTITLE">CLEAN_SUBTITLE</option>
@@ -809,29 +824,30 @@ export default function AutomationsPage() {
                       </div>
                     ) : (
                       <div className="opacity-40">
-                        <label className="text-[9px] text-gray-400 uppercase">Additional params</label>
-                        <input type="text" disabled placeholder="N/A" className="w-full bg-[#111827] border border-[#1F2937] text-xs text-white p-2 rounded" />
+                        <label className="text-xs font-medium text-muted block mb-1">Additional params</label>
+                        <input type="text" disabled placeholder="N/A" className="w-full bg-paper border border-rule text-xs text-ink p-2 rounded-control" />
                       </div>
                     )}
                   </div>
                   <button 
+                    type="button"
                     onClick={addAction}
-                    className="w-full py-2 bg-indigo-600 hover:bg-indigo-700 text-xs font-semibold rounded text-white"
+                    className="w-full py-2 bg-primary-fill hover:bg-primary-fill-hover text-xs font-semibold rounded-control text-primary-ink transition-colors duration-150"
                   >
                     Add Action to Flow
                   </button>
                 </div>
 
                 <div className="space-y-2">
-                  <div className="text-[10px] text-gray-400 uppercase tracking-wider">Configured Actions Flow:</div>
+                  <div className="text-xs font-medium text-muted">Configured Actions Flow:</div>
                   {wizardData.actions.length === 0 ? (
-                    <div className="text-xs text-gray-500 italic">Please add at least one action to proceed.</div>
+                    <div className="text-xs text-muted italic">Please add at least one action to proceed.</div>
                   ) : (
                     <div className="space-y-2">
                       {wizardData.actions.map((a, idx) => (
-                        <div key={idx} className="flex justify-between items-center text-xs bg-[#0B0D12] p-2 rounded border border-[#1F2937]">
-                          <span className="font-semibold text-white">{a.type}</span>
-                          <button onClick={() => removeAction(idx)} className="text-red-400 hover:text-red-300">Remove</button>
+                        <div key={idx} className="flex justify-between items-center text-xs bg-paper-2 p-2 rounded-control border border-rule">
+                          <span className="font-semibold text-ink">{a.type}</span>
+                          <button type="button" onClick={() => removeAction(idx)} className="text-error hover:underline">Remove</button>
                         </div>
                       ))}
                     </div>
@@ -842,27 +858,27 @@ export default function AutomationsPage() {
 
             {wizardStep === 4 && (
               <div className="space-y-4">
-                <div className="font-bold text-sm text-gray-200">Step 4: Configure approval gates</div>
+                <div className="font-semibold text-sm text-ink-2">Step 4: Configure approval gates</div>
                 <div className="space-y-3">
-                  <label className="text-[10px] text-gray-400 uppercase tracking-wider block">Approval Mode</label>
+                  <label className="text-xs font-medium text-muted block">Approval Mode</label>
                   <div className="grid grid-cols-2 gap-4">
                     <div 
                       onClick={() => setWizardData({ ...wizardData, scope: 'AUTO_APPROVE' })}
-                      className={`p-4 border rounded-lg cursor-pointer text-center ${
-                        wizardData.scope === 'AUTO_APPROVE' ? 'border-indigo-500 bg-indigo-950/20' : 'border-[#1F2937] hover:border-gray-800'
+                      className={`p-4 border rounded-card cursor-pointer text-center transition-colors duration-150 ${
+                        wizardData.scope === 'AUTO_APPROVE' ? 'border-accent-border bg-accent-soft' : 'border-rule hover:border-rule-2 bg-paper-2'
                       }`}
                     >
-                      <div className="font-bold text-xs text-white">Auto Approve</div>
-                      <div className="text-[10px] text-gray-400 mt-1">Actions publish automatically without human intervention.</div>
+                      <div className="font-semibold text-xs text-ink">Auto Approve</div>
+                      <div className="text-[11px] text-muted mt-1">Actions publish automatically without human intervention.</div>
                     </div>
                     <div 
                       onClick={() => setWizardData({ ...wizardData, scope: 'REQUIRE_APPROVAL' })}
-                      className={`p-4 border rounded-lg cursor-pointer text-center ${
-                        wizardData.scope === 'REQUIRE_APPROVAL' ? 'border-indigo-500 bg-indigo-950/20' : 'border-[#1F2937] hover:border-gray-800'
+                      className={`p-4 border rounded-card cursor-pointer text-center transition-colors duration-150 ${
+                        wizardData.scope === 'REQUIRE_APPROVAL' ? 'border-accent-border bg-accent-soft' : 'border-rule hover:border-rule-2 bg-paper-2'
                       }`}
                     >
-                      <div className="font-bold text-xs text-white">Require Approval</div>
-                      <div className="text-[10px] text-gray-400 mt-1">All generated copies/publications must be manually approved.</div>
+                      <div className="font-semibold text-xs text-ink">Require Approval</div>
+                      <div className="text-[11px] text-muted mt-1">All generated copies/publications must be manually approved.</div>
                     </div>
                   </div>
                 </div>
@@ -871,46 +887,46 @@ export default function AutomationsPage() {
 
             {wizardStep === 5 && (
               <div className="space-y-4">
-                <div className="font-bold text-sm text-gray-200">Step 5: Configure safety limits</div>
+                <div className="font-semibold text-sm text-ink-2">Step 5: Configure safety limits</div>
                 <div className="grid grid-cols-2 gap-4">
                   <div className="space-y-1.5">
-                    <label className="text-[10px] text-gray-400 uppercase block">Cooldown Time (Minutes)</label>
+                    <label className="text-xs font-medium text-muted block">Cooldown Time (Minutes)</label>
                     <input 
                       type="number"
                       value={wizardData.cooldown_minutes}
                       onChange={(e) => setWizardData({ ...wizardData, cooldown_minutes: parseInt(e.target.value) })}
-                      className="w-full bg-[#0B0D12] border border-[#1F2937] text-sm text-white p-2.5 rounded-lg"
+                      className="w-full bg-paper-2 border border-rule text-xs text-ink p-2.5 rounded-control tabular-nums"
                     />
                   </div>
                   <div className="space-y-1.5">
-                    <label className="text-[10px] text-gray-400 uppercase block">Max Runs per Day</label>
+                    <label className="text-xs font-medium text-muted block">Max Runs per Day</label>
                     <input 
                       type="number"
                       value={wizardData.max_runs_per_day}
                       onChange={(e) => setWizardData({ ...wizardData, max_runs_per_day: parseInt(e.target.value) })}
-                      className="w-full bg-[#0B0D12] border border-[#1F2937] text-sm text-white p-2.5 rounded-lg"
+                      className="w-full bg-paper-2 border border-rule text-xs text-ink p-2.5 rounded-control tabular-nums"
                     />
                   </div>
                 </div>
-                <p className="text-[10px] text-gray-400 mt-2">These parameters protect the platform from runaway API calls or duplicate scheduling loops.</p>
+                <p className="text-xs text-muted mt-2">These parameters protect the platform from runaway API calls or duplicate scheduling loops.</p>
               </div>
             )}
 
             {wizardStep === 6 && (
               <div className="space-y-4">
-                <div className="font-bold text-sm text-gray-200">Step 6: Review & Enable</div>
-                <div className="bg-[#0B0D12] p-4 border border-[#1F2937] rounded-xl text-xs space-y-3">
+                <div className="font-semibold text-sm text-ink-2">Step 6: Review & Enable</div>
+                <div className="bg-paper-2 p-4 border border-rule rounded-card text-xs space-y-3">
                   <div>
-                    <span className="text-gray-400 block font-semibold">Name:</span>
-                    <span className="text-white text-sm font-bold">{wizardData.name}</span>
+                    <span className="text-muted block font-medium">Name:</span>
+                    <span className="text-ink text-sm font-semibold">{wizardData.name}</span>
                   </div>
                   <div>
-                    <span className="text-gray-400 block font-semibold">Trigger:</span>
-                    <span className="text-white font-mono text-indigo-400 uppercase">{wizardData.trigger_type}</span>
+                    <span className="text-muted block font-medium">Trigger:</span>
+                    <span className="font-mono text-accent">{wizardData.trigger_type}</span>
                   </div>
                   <div>
-                    <span className="text-gray-400 block font-semibold">Behavior preview statement:</span>
-                    <span className="text-white font-medium italic block mt-1">
+                    <span className="text-muted block font-medium">Behavior preview statement:</span>
+                    <span className="text-ink-2 font-medium italic block mt-1 tabular-nums">
                       "This automation will execute {wizardData.actions.length} action(s) with {
                         wizardData.scope === 'REQUIRE_APPROVAL' ? 'REQUIRED HUMAN APPROVAL' : 'AUTOMATIC PUBLISHING'
                       } whenever {wizardData.trigger_type} occurs, capped at {wizardData.max_runs_per_day} times/day."
@@ -921,34 +937,38 @@ export default function AutomationsPage() {
             )}
 
             {/* Modal Controls */}
-            <div className="flex justify-between items-center border-t border-[#1F2937] pt-4">
+            <div className="flex justify-between items-center border-t border-rule pt-4">
               <button 
+                type="button"
                 onClick={() => setShowWizard(false)}
-                className="px-4 py-2 text-xs font-semibold text-gray-400 hover:text-gray-200"
+                className="px-4 py-2 text-xs font-medium text-muted hover:text-ink transition-colors duration-150"
               >
                 Cancel
               </button>
               <div className="flex gap-2">
                 {wizardStep > 1 && (
                   <button 
+                    type="button"
                     onClick={() => setWizardStep(wizardStep - 1)}
-                    className="px-4 py-2 bg-gray-800 hover:bg-gray-700 text-gray-300 text-xs font-semibold rounded-lg"
+                    className="px-4 py-2 bg-paper-2 hover:bg-paper-3 border border-rule text-ink-2 text-xs font-medium rounded-control transition-colors duration-150"
                   >
                     Back
                   </button>
                 )}
                 {wizardStep < 6 ? (
                   <button 
+                    type="button"
                     onClick={() => setWizardStep(wizardStep + 1)}
                     disabled={wizardStep === 3 && wizardData.actions.length === 0}
-                    className="px-4 py-2 bg-indigo-600 hover:bg-indigo-700 disabled:opacity-40 text-white text-xs font-semibold rounded-lg"
+                    className="px-4 py-2 bg-primary-fill hover:bg-primary-fill-hover disabled:opacity-40 text-primary-ink text-xs font-semibold rounded-control transition-colors duration-150"
                   >
                     Next
                   </button>
                 ) : (
                   <button 
+                    type="button"
                     onClick={handleSaveWizard}
-                    className="px-4 py-2 bg-green-600 hover:bg-green-700 text-white text-xs font-semibold rounded-lg"
+                    className="px-4 py-2 bg-primary-fill hover:bg-primary-fill-hover text-primary-ink text-xs font-semibold rounded-control transition-colors duration-150"
                   >
                     Enable Automation
                   </button>

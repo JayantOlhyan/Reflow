@@ -1,30 +1,28 @@
 "use client";
 
-import React, { useState, useEffect } from 'react';
-import { 
-  Key, 
-  HardDrive, 
-  Save, 
-  ShieldCheck, 
-  Check, 
-  Sparkles
-} from 'lucide-react';
-import { api } from '@/lib/api';
+import React, { useState, useEffect } from "react";
+import { HardDrive, Save, Check } from "lucide-react";
+import { api } from "@/lib/api";
+import {
+  GeminiIcon,
+  OpenAIIcon,
+  AnthropicIcon,
+} from "@/components/ui/SocialIcons";
 
 export default function SettingsPage() {
   const [saved, setSaved] = useState(false);
   const [loading, setLoading] = useState(true);
   const [apiKeys, setApiKeys] = useState({
-    gemini: '',
-    openai: '',
-    anthropic: '',
-    storageProvider: 'local',
-    storagePath: '/app/storage'
+    gemini: "",
+    openai: "",
+    anthropic: "",
+    storageProvider: "local",
+    storagePath: "/app/storage",
   });
   const [statusFlags, setStatusFlags] = useState({
     geminiConfigured: false,
     openaiConfigured: false,
-    anthropicConfigured: false
+    anthropicConfigured: false,
   });
 
   useEffect(() => {
@@ -36,12 +34,12 @@ export default function SettingsPage() {
           setStatusFlags({
             geminiConfigured: res.settings.gemini_configured,
             openaiConfigured: res.settings.openai_configured,
-            anthropicConfigured: res.settings.anthropic_configured
+            anthropicConfigured: res.settings.anthropic_configured,
           });
-          setApiKeys(prev => ({
+          setApiKeys((prev) => ({
             ...prev,
-            storageProvider: res.settings.storage_provider || 'local',
-            storagePath: res.settings.storage_dir || '/app/storage'
+            storageProvider: res.settings.storage_provider || "local",
+            storagePath: res.settings.storage_dir || "/app/storage",
           }));
         }
       } catch (err) {
@@ -60,11 +58,13 @@ export default function SettingsPage() {
         gemini_api_key: apiKeys.gemini,
         openai_api_key: apiKeys.openai,
         anthropic_api_key: apiKeys.anthropic,
-        storage_provider: apiKeys.storageProvider
+        storage_provider: apiKeys.storageProvider,
       });
       setSaved(true);
-      if (apiKeys.gemini) setStatusFlags(p => ({ ...p, geminiConfigured: true }));
-      if (apiKeys.openai) setStatusFlags(p => ({ ...p, openaiConfigured: true }));
+      if (apiKeys.gemini)
+        setStatusFlags((p) => ({ ...p, geminiConfigured: true }));
+      if (apiKeys.openai)
+        setStatusFlags((p) => ({ ...p, openaiConfigured: true }));
       setTimeout(() => setSaved(false), 2500);
     } catch (err: any) {
       alert("Failed to save settings: " + (err.message || err));
@@ -72,86 +72,180 @@ export default function SettingsPage() {
   };
 
   return (
-    <div className="space-y-6 animate-fadeIn pb-12 max-w-4xl">
+    <div className="space-y-6 pb-12 max-w-4xl">
       {/* Header */}
-      <div className="flex items-center justify-between">
-        <div>
-          <h1 className="text-2xl font-bold text-white tracking-tight flex items-center gap-2">
-            <ShieldCheck className="w-6 h-6 text-indigo-400" />
-            <span>Settings & Credentials</span>
-          </h1>
-          <p className="text-xs text-gray-400 mt-0.5">
-            Configure your AI keys, storage provider, and self-hosted environment settings.
-          </p>
-        </div>
+      <div className="border-b border-rule pb-5">
+        <h1 className="text-2xl font-medium text-ink tracking-[-0.02em]">
+          Settings &amp; credentials
+        </h1>
+        <p className="text-sm text-muted mt-1">
+          Configure AI provider keys, media storage, and self-hosted
+          environment settings.
+        </p>
       </div>
 
       <form onSubmit={handleSave} className="space-y-6">
         {/* AI Provider Section */}
-        <div className="bg-[#111827] border border-[#1F2937] rounded-2xl p-6 space-y-4">
-          <div className="flex items-center justify-between">
-            <div className="flex items-center gap-2.5">
-              <Sparkles className="w-4 h-4 text-indigo-400" />
-              <h2 className="text-sm font-bold text-white">Bring Your Own Key (BYOK)</h2>
+        <div className="bg-paper-2 border border-rule rounded-card p-6 space-y-5">
+          <div className="flex items-center justify-between gap-3">
+            <div>
+              <h2 className="text-sm font-medium text-ink">
+                AI providers (BYOK)
+              </h2>
+              <p className="text-xs text-muted mt-0.5">
+                Keys are encrypted at rest and never routed through external SaaS
+                proxies.
+              </p>
             </div>
-            <span className="text-[11px] text-emerald-400 font-medium bg-emerald-500/10 px-2.5 py-0.5 rounded border border-emerald-500/20">
-              Zero SaaS Markup
+            <span className="text-xs text-success font-medium bg-success-soft px-2.5 py-1 rounded-control border border-success-border shrink-0">
+              {loading ? "Checking…" : "Zero SaaS markup"}
             </span>
           </div>
 
-          <div className="space-y-3 pt-2">
+          <div className="space-y-4 pt-1">
             <div>
-              <div className="flex items-center justify-between mb-1">
-                <label className="text-xs font-semibold text-gray-300">Google Gemini API Key</label>
-                <span className={`text-[10px] font-bold px-2 py-0.2 rounded ${
-                  statusFlags.geminiConfigured ? 'text-emerald-400 bg-emerald-500/10 border border-emerald-500/20' : 'text-gray-500 bg-gray-800'
-                }`}>
-                  {statusFlags.geminiConfigured ? 'Configured' : 'Not Configured'}
+              <div className="flex items-center justify-between mb-1.5">
+                <label
+                  htmlFor="gemini-key-input"
+                  className="text-xs font-medium text-ink-2 inline-flex items-center gap-2"
+                >
+                  <span className="w-5 h-5 rounded-[5px] bg-paper-3 border border-rule inline-flex items-center justify-center text-info">
+                    <GeminiIcon className="w-3.5 h-3.5" />
+                  </span>
+                  <span>Google Gemini API key</span>
+                </label>
+                <span
+                  className={`text-xs font-medium px-2 py-0.5 rounded-keycap border ${
+                    statusFlags.geminiConfigured
+                      ? "text-success bg-success-soft border-success-border"
+                      : "text-muted bg-paper-3 border-rule"
+                  }`}
+                >
+                  {statusFlags.geminiConfigured
+                    ? "Configured"
+                    : "Not configured"}
                 </span>
               </div>
               <input
+                id="gemini-key-input"
                 type="password"
                 value={apiKeys.gemini}
-                onChange={(e) => setApiKeys({ ...apiKeys, gemini: e.target.value })}
-                placeholder={statusFlags.geminiConfigured ? "•••••••••••••••• (Leave blank to keep current)" : "Enter Gemini API Key..."}
-                className="w-full bg-[#161B26] border border-[#1F2937] rounded-xl px-3 py-2 text-xs text-white placeholder-gray-500 focus:outline-none focus:border-indigo-500 font-mono"
+                onChange={(e) =>
+                  setApiKeys({ ...apiKeys, gemini: e.target.value })
+                }
+                placeholder={
+                  statusFlags.geminiConfigured
+                    ? "•••••••••••••••• (Leave blank to keep current)"
+                    : "Enter Gemini API key"
+                }
+                className="w-full h-10 bg-paper-3 border border-rule-2 rounded-control px-3 text-xs text-ink placeholder-muted focus:outline-none font-mono"
               />
             </div>
 
             <div>
-              <div className="flex items-center justify-between mb-1">
-                <label className="text-xs font-semibold text-gray-300">OpenAI API Key</label>
-                <span className={`text-[10px] font-bold px-2 py-0.2 rounded ${
-                  statusFlags.openaiConfigured ? 'text-emerald-400 bg-emerald-500/10 border border-emerald-500/20' : 'text-gray-500 bg-gray-800'
-                }`}>
-                  {statusFlags.openaiConfigured ? 'Configured' : 'Not Configured'}
+              <div className="flex items-center justify-between mb-1.5">
+                <label
+                  htmlFor="openai-key-input"
+                  className="text-xs font-medium text-ink-2 inline-flex items-center gap-2"
+                >
+                  <span className="w-5 h-5 rounded-[5px] bg-paper-3 border border-rule inline-flex items-center justify-center text-ink">
+                    <OpenAIIcon className="w-3.5 h-3.5" />
+                  </span>
+                  <span>OpenAI API key</span>
+                </label>
+                <span
+                  className={`text-xs font-medium px-2 py-0.5 rounded-keycap border ${
+                    statusFlags.openaiConfigured
+                      ? "text-success bg-success-soft border-success-border"
+                      : "text-muted bg-paper-3 border-rule"
+                  }`}
+                >
+                  {statusFlags.openaiConfigured
+                    ? "Configured"
+                    : "Not configured"}
                 </span>
               </div>
               <input
+                id="openai-key-input"
                 type="password"
                 value={apiKeys.openai}
-                onChange={(e) => setApiKeys({ ...apiKeys, openai: e.target.value })}
-                placeholder={statusFlags.openaiConfigured ? "•••••••••••••••• (Leave blank to keep current)" : "Enter OpenAI API Key..."}
-                className="w-full bg-[#161B26] border border-[#1F2937] rounded-xl px-3 py-2 text-xs text-white placeholder-gray-500 focus:outline-none focus:border-indigo-500 font-mono"
+                onChange={(e) =>
+                  setApiKeys({ ...apiKeys, openai: e.target.value })
+                }
+                placeholder={
+                  statusFlags.openaiConfigured
+                    ? "•••••••••••••••• (Leave blank to keep current)"
+                    : "Enter OpenAI API key"
+                }
+                className="w-full h-10 bg-paper-3 border border-rule-2 rounded-control px-3 text-xs text-ink placeholder-muted focus:outline-none font-mono"
+              />
+            </div>
+
+            <div>
+              <div className="flex items-center justify-between mb-1.5">
+                <label
+                  htmlFor="anthropic-key-input"
+                  className="text-xs font-medium text-ink-2 inline-flex items-center gap-2"
+                >
+                  <span className="w-5 h-5 rounded-[5px] bg-paper-3 border border-rule inline-flex items-center justify-center text-accent">
+                    <AnthropicIcon className="w-3.5 h-3.5" />
+                  </span>
+                  <span>Anthropic API key</span>
+                </label>
+                <span
+                  className={`text-xs font-medium px-2 py-0.5 rounded-keycap border ${
+                    statusFlags.anthropicConfigured
+                      ? "text-success bg-success-soft border-success-border"
+                      : "text-muted bg-paper-3 border-rule"
+                  }`}
+                >
+                  {statusFlags.anthropicConfigured
+                    ? "Configured"
+                    : "Not configured"}
+                </span>
+              </div>
+              <input
+                id="anthropic-key-input"
+                type="password"
+                value={apiKeys.anthropic}
+                onChange={(e) =>
+                  setApiKeys({ ...apiKeys, anthropic: e.target.value })
+                }
+                placeholder={
+                  statusFlags.anthropicConfigured
+                    ? "•••••••••••••••• (Leave blank to keep current)"
+                    : "Enter Anthropic API key"
+                }
+                className="w-full h-10 bg-paper-3 border border-rule-2 rounded-control px-3 text-xs text-ink placeholder-muted focus:outline-none font-mono"
               />
             </div>
           </div>
         </div>
 
         {/* Media Storage Provider */}
-        <div className="bg-[#111827] border border-[#1F2937] rounded-2xl p-6 space-y-4">
+        <div className="bg-paper-2 border border-rule rounded-card p-6 space-y-4">
           <div className="flex items-center gap-2.5">
-            <HardDrive className="w-4 h-4 text-indigo-400" />
-            <h2 className="text-sm font-bold text-white">Media Storage Engine</h2>
+            <HardDrive className="w-4 h-4 text-muted" strokeWidth={1.6} />
+            <h2 className="text-sm font-medium text-ink">
+              Media storage engine
+            </h2>
           </div>
 
-          <div className="space-y-3 pt-2">
+          <div className="space-y-3 pt-1">
             <div>
-              <label className="text-xs font-semibold text-gray-300 block mb-1">Storage Type</label>
+              <label
+                htmlFor="storage-type-select"
+                className="text-xs font-medium text-ink-2 block mb-1.5"
+              >
+                Storage type
+              </label>
               <select
+                id="storage-type-select"
                 value={apiKeys.storageProvider}
-                onChange={(e) => setApiKeys({ ...apiKeys, storageProvider: e.target.value })}
-                className="w-full bg-[#161B26] border border-[#1F2937] rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-indigo-500"
+                onChange={(e) =>
+                  setApiKeys({ ...apiKeys, storageProvider: e.target.value })
+                }
+                className="w-full h-10 bg-paper-3 border border-rule-2 rounded-control px-3 text-xs text-ink focus:outline-none"
               >
                 <option value="local">Local Filesystem (Zero Config)</option>
                 <option value="s3">AWS S3 Compatible</option>
@@ -160,25 +254,35 @@ export default function SettingsPage() {
             </div>
 
             <div>
-              <label className="text-xs font-semibold text-gray-300 block mb-1">Storage Volume Path</label>
+              <label
+                htmlFor="storage-path-input"
+                className="text-xs font-medium text-ink-2 block mb-1.5"
+              >
+                Storage volume path
+              </label>
               <input
+                id="storage-path-input"
                 type="text"
                 disabled
                 value={apiKeys.storagePath}
-                className="w-full bg-[#161B26]/50 border border-[#1F2937] rounded-xl px-3 py-2 text-xs text-gray-400 font-mono cursor-not-allowed"
+                className="w-full h-10 bg-paper border border-rule rounded-control px-3 text-xs text-muted font-mono"
               />
             </div>
           </div>
         </div>
 
         {/* Save Button */}
-        <div className="flex items-center justify-end gap-3">
+        <div className="flex items-center justify-end">
           <button
             type="submit"
-            className="flex items-center gap-2 px-5 py-2.5 rounded-xl bg-gradient-to-r from-indigo-600 to-purple-600 hover:from-indigo-500 hover:to-purple-500 text-white text-xs font-bold shadow-lg shadow-indigo-500/20 transition-all"
+            className="h-9 inline-flex items-center gap-2 px-5 rounded-control bg-primary-fill hover:bg-primary-fill-hover text-primary-ink text-xs font-medium transition-colors duration-150"
           >
-            {saved ? <Check className="w-4 h-4" /> : <Save className="w-4 h-4" />}
-            <span>{saved ? "Settings Saved!" : "Save Changes"}</span>
+            {saved ? (
+              <Check className="w-3.5 h-3.5" />
+            ) : (
+              <Save className="w-3.5 h-3.5" />
+            )}
+            <span>{saved ? "Settings saved" : "Save changes"}</span>
           </button>
         </div>
       </form>

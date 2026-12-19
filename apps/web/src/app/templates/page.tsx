@@ -206,12 +206,24 @@ export default function TemplatesPage() {
       ctx.lineWidth = 1.5;
       ctx.stroke();
 
-      // Audio Icon in Avatar
+      // Geometric microphone icon in Avatar
+      const micX = width / 2;
+      const micY = avatarY - 2;
       ctx.fillStyle = waveformColor;
-      ctx.font = 'bold 24px system-ui';
-      ctx.textAlign = 'center';
-      ctx.textBaseline = 'middle';
-      ctx.fillText('🎙️', width / 2, avatarY);
+      ctx.strokeStyle = waveformColor;
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.roundRect(micX - 5, micY - 11, 10, 16, 5);
+      ctx.fill();
+      ctx.beginPath();
+      ctx.arc(micX, micY, 9, 0, Math.PI, false);
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.moveTo(micX, micY + 9);
+      ctx.lineTo(micX, micY + 14);
+      ctx.moveTo(micX - 5, micY + 14);
+      ctx.lineTo(micX + 5, micY + 14);
+      ctx.stroke();
 
       // Episode Title Text Overlay
       ctx.fillStyle = '#FFFFFF';
@@ -356,36 +368,38 @@ export default function TemplatesPage() {
   });
 
   return (
-    <div className="space-y-8 animate-fadeIn pb-20">
+    <div className="space-y-8 pb-20">
       {/* Editorial Header */}
-      <div className="flex flex-col md:flex-row md:items-end md:justify-between gap-5 border-b border-white/[0.06] pb-6">
+      <div className="flex flex-col md:flex-row md:items-end md:justify-between gap-5 border-b border-rule pb-6">
         <div className="space-y-1.5">
           <div className="flex items-center gap-2">
-            <span className="px-2.5 py-0.5 rounded-full text-[10px] font-mono uppercase tracking-widest bg-purple-500/10 text-purple-400 border border-purple-500/20 font-semibold">
+            <span className="px-2.5 py-0.5 rounded-control text-[11px] font-mono bg-accent-soft text-accent border border-accent-border font-medium">
               Creative Studio
             </span>
-            <span className="text-xs text-gray-500 font-mono">•</span>
-            <span className="text-xs text-gray-400 font-medium">Repurpose.io Template Engine</span>
+            <span className="text-xs text-muted font-mono">•</span>
+            <span className="text-xs text-muted font-medium">Repurpose.io Template Engine</span>
           </div>
-          <h1 className="text-3xl font-bold font-display text-white tracking-tight">
+          <h1 className="text-3xl font-bold font-display text-ink tracking-tight">
             Creative Templates Studio
           </h1>
-          <p className="text-sm text-gray-400 max-w-2xl leading-relaxed">
+          <p className="text-sm text-muted max-w-2xl leading-relaxed">
             Craft reusable visual audiograms and vertical video frames with kinetic soundwaves, progress timers, and subtitle typography presets.
           </p>
         </div>
 
         <div className="flex items-center gap-3 shrink-0">
           <button
+            type="button"
             onClick={loadTemplates}
-            className="flex items-center gap-2 px-3.5 py-2.5 rounded-xl bg-white/[0.03] hover:bg-white/[0.08] border border-white/[0.08] text-gray-300 text-xs font-medium transition-all shadow-sm"
+            className="flex items-center gap-2 px-3.5 py-2.5 rounded-control bg-paper-2 hover:bg-paper-3 border border-rule text-ink-2 hover:text-ink text-xs font-medium transition-colors duration-150"
           >
             <RefreshCw className={`w-3.5 h-3.5 ${isLoading ? 'animate-spin' : ''}`} />
             <span>Refresh</span>
           </button>
           <button
+            type="button"
             onClick={() => setIsModalOpen(true)}
-            className="flex items-center gap-2 px-5 py-2.5 rounded-xl bg-gradient-to-r from-purple-500 via-purple-600 to-indigo-600 hover:from-purple-400 hover:to-indigo-500 text-white text-xs font-semibold shadow-lg shadow-purple-500/25 transition-all transform hover:-translate-y-0.5"
+            className="flex items-center gap-2 px-5 py-2.5 rounded-control bg-primary-fill hover:bg-primary-fill-hover text-primary-ink text-xs font-semibold transition-colors duration-150"
           >
             <Plus className="w-4 h-4" />
             <span>Create Preset</span>
@@ -394,16 +408,17 @@ export default function TemplatesPage() {
       </div>
 
       {/* Tabs Filter Bar */}
-      <div className="flex items-center justify-between border-b border-white/[0.06] pb-3">
-        <div className="flex items-center gap-1.5 p-1 rounded-xl bg-white/[0.03] border border-white/[0.06]">
+      <div className="flex items-center justify-between border-b border-rule pb-3">
+        <div className="flex items-center gap-1.5 p-1 rounded-card bg-paper-2 border border-rule">
           {(['all', 'audiograms', 'video'] as const).map(tab => (
             <button
+              type="button"
               key={tab}
               onClick={() => setActiveTab(tab)}
-              className={`px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-all ${
+              className={`px-3.5 py-1.5 rounded-control text-xs font-semibold transition-colors duration-150 tabular-nums ${
                 activeTab === tab
-                  ? 'bg-purple-600 text-white shadow-sm'
-                  : 'text-gray-400 hover:text-white'
+                  ? 'bg-paper-3 border border-rule-2 text-ink'
+                  : 'text-muted hover:text-ink'
               }`}
             >
               {tab === 'all' && `All Presets (${templates.length})`}
@@ -415,7 +430,7 @@ export default function TemplatesPage() {
 
         <Link
           href="/workflows"
-          className="flex items-center gap-1.5 text-xs text-indigo-400 hover:text-indigo-300 font-medium"
+          className="flex items-center gap-1.5 text-xs text-accent hover:text-ink font-medium transition-colors duration-150"
         >
           <span>Use in Automated Workflows</span>
           <ArrowRight className="w-3.5 h-3.5" />
@@ -424,19 +439,20 @@ export default function TemplatesPage() {
 
       {/* Templates Grid with Visual Cards */}
       {filteredTemplates.length === 0 ? (
-        <div className="surface-card rounded-3xl p-12 text-center space-y-4 border-dashed">
-          <div className="w-14 h-14 rounded-2xl bg-purple-500/10 border border-purple-500/20 flex items-center justify-center mx-auto text-purple-400">
+        <div className="bg-paper border border-dashed border-rule-2 rounded-panel p-12 text-center space-y-4">
+          <div className="w-14 h-14 rounded-panel bg-accent-soft border border-accent-border flex items-center justify-center mx-auto text-accent">
             <LayoutTemplate className="w-7 h-7" />
           </div>
           <div className="max-w-md mx-auto space-y-1">
-            <h3 className="text-lg font-bold font-display text-white">No custom templates saved</h3>
-            <p className="text-xs text-gray-400 leading-relaxed">
+            <h3 className="text-lg font-bold font-display text-ink">No custom templates saved</h3>
+            <p className="text-xs text-muted leading-relaxed">
               Design your first custom Audiogram or video preset with tailored soundwave frequencies, typography, and aspect ratios.
             </p>
           </div>
           <button
+            type="button"
             onClick={() => setIsModalOpen(true)}
-            className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-purple-600 hover:bg-purple-500 text-white text-xs font-semibold shadow-md transition-all"
+            className="inline-flex items-center gap-2 px-5 py-2.5 rounded-control bg-primary-fill hover:bg-primary-fill-hover text-primary-ink text-xs font-semibold transition-colors duration-150"
           >
             <Plus className="w-4 h-4" />
             <span>Launch Template Studio</span>
@@ -447,27 +463,19 @@ export default function TemplatesPage() {
           {filteredTemplates.map(tmpl => (
             <div
               key={tmpl.id}
-              className="surface-card surface-card-hover rounded-2xl p-4 flex flex-col justify-between space-y-4 shadow-md group relative overflow-hidden"
+              className="bg-paper border border-rule hover:border-rule-2 rounded-panel p-4 flex flex-col justify-between space-y-4 group relative overflow-hidden transition-colors duration-150"
             >
               {/* Studio Canvas Preview Box */}
               <div 
-                className="w-full h-48 rounded-xl flex flex-col items-center justify-center relative overflow-hidden border border-white/10 shadow-inner"
+                className="w-full h-48 rounded-card flex flex-col items-center justify-center relative overflow-hidden border border-rule"
                 style={{ backgroundColor: tmpl.background_color || '#080B14' }}
               >
-                {/* Ambient glow in card */}
-                <div 
-                  className="absolute inset-0 opacity-20 pointer-events-none"
-                  style={{
-                    background: `radial-gradient(circle at center, ${tmpl.waveform_color || '#6366F1'} 0%, transparent 70%)`
-                  }}
-                />
-
                 {/* Simulated Audio Spectrum Visualizer */}
                 <div className="flex items-center justify-center gap-1.5 h-16 w-3/4 z-10">
                   {[22, 45, 28, 65, 85, 42, 70, 35, 55, 26, 75, 38, 60, 30].map((h, i) => (
                     <div
                       key={i}
-                      className="w-1 rounded-full transition-all duration-300"
+                      className="w-1 rounded-full transition-colors duration-150"
                       style={{
                         height: `${h}%`,
                         backgroundColor: tmpl.waveform_color || '#6366F1'
@@ -478,19 +486,19 @@ export default function TemplatesPage() {
 
                 {/* Title badge in card */}
                 <div className="absolute top-3 inset-x-3 text-center z-10">
-                  <span className="text-[11px] font-bold font-display text-white truncate block px-2 drop-shadow-md">
+                  <span className="text-[11px] font-bold font-display text-ink truncate block px-2">
                     {tmpl.title_template || tmpl.name}
                   </span>
                 </div>
 
                 {/* Aspect ratio badge */}
-                <div className="absolute bottom-3 left-3 flex items-center gap-1.5 bg-black/75 backdrop-blur-md px-2 py-0.5 rounded-md border border-white/10 text-[10px] font-mono text-gray-300 font-semibold z-10">
-                  <Maximize2 className="w-3 h-3 text-purple-400" />
+                <div className="absolute bottom-3 left-3 flex items-center gap-1.5 bg-canvas/85 backdrop-blur-md px-2 py-0.5 rounded-keycap border border-rule text-[10px] font-mono text-ink-2 font-semibold z-10 tabular-nums">
+                  <Maximize2 className="w-3 h-3 text-accent" />
                   <span>{tmpl.aspect_ratio}</span>
                 </div>
 
                 {/* Style badge */}
-                <div className="absolute bottom-3 right-3 bg-black/75 backdrop-blur-md px-2 py-0.5 rounded-md border border-white/10 text-[10px] font-mono text-gray-300 font-semibold z-10">
+                <div className="absolute bottom-3 right-3 bg-canvas/85 backdrop-blur-md px-2 py-0.5 rounded-keycap border border-rule text-[10px] font-mono text-ink-2 font-semibold z-10">
                   <span>{tmpl.waveform_style}</span>
                 </div>
               </div>
@@ -499,34 +507,35 @@ export default function TemplatesPage() {
               <div className="space-y-3">
                 <div className="flex items-center justify-between">
                   <div>
-                    <h3 className="text-sm font-bold font-display text-white tracking-tight">{tmpl.name}</h3>
-                    <div className="flex items-center gap-2 mt-1 font-mono text-[11px] text-gray-400">
-                      <span className="w-2.5 h-2.5 rounded-full border border-white/20 shadow-sm" style={{ backgroundColor: tmpl.waveform_color }} />
+                    <h3 className="text-sm font-bold font-display text-ink tracking-tight">{tmpl.name}</h3>
+                    <div className="flex items-center gap-2 mt-1 font-mono text-[11px] text-muted">
+                      <span className="w-2.5 h-2.5 rounded-full border border-rule-2" style={{ backgroundColor: tmpl.waveform_color }} />
                       <span>{tmpl.waveform_color}</span>
-                      <span className="text-gray-600">•</span>
+                      <span className="text-muted">•</span>
                       <span className="capitalize">{tmpl.caption_style.toLowerCase().replace('_', ' ')}</span>
                     </div>
                   </div>
 
                   <button
+                    type="button"
                     onClick={() => handleDeleteTemplate(tmpl.id)}
-                    className="p-1.5 rounded-xl text-gray-500 hover:text-red-400 hover:bg-white/[0.04] transition-all opacity-0 group-hover:opacity-100"
+                    className="p-1.5 rounded-control text-muted hover:text-error hover:bg-paper-2 transition-colors duration-150 opacity-0 group-hover:opacity-100"
                     title="Delete template preset"
                   >
                     <Trash2 className="w-4 h-4" />
                   </button>
                 </div>
 
-                <div className="flex items-center justify-between pt-2 border-t border-white/[0.06] text-xs">
+                <div className="flex items-center justify-between pt-2 border-t border-rule text-xs">
                   <Link
                     href={`/workflows`}
-                    className="flex items-center gap-1.5 text-xs text-indigo-400 hover:text-indigo-300 font-medium"
+                    className="flex items-center gap-1.5 text-xs text-accent hover:text-ink font-medium transition-colors duration-150"
                   >
                     <span>Use in Workflow</span>
                     <ArrowRight className="w-3.5 h-3.5" />
                   </Link>
 
-                  <span className="text-[10px] font-mono text-gray-500 uppercase tracking-wider font-semibold">
+                  <span className="text-[11px] font-mono text-muted font-medium">
                     Studio Ready
                   </span>
                 </div>
@@ -540,34 +549,35 @@ export default function TemplatesPage() {
       {/* INTERACTIVE HIGH-END TEMPLATE DESIGNER STUDIO MODAL                       */}
       {/* ========================================================================= */}
       {isModalOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-6 bg-black/85 backdrop-blur-xl animate-fadeIn">
-          <div className="surface-elevated rounded-3xl w-full max-w-4xl max-h-[92vh] flex flex-col shadow-2xl overflow-hidden border border-white/10">
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-6 bg-black/80 backdrop-blur-sm">
+          <div className="bg-paper rounded-panel w-full max-w-4xl max-h-[92vh] flex flex-col overflow-hidden border border-rule-2">
             {/* Modal Header */}
-            <div className="p-5 border-b border-white/[0.08] flex items-center justify-between bg-[#080B11]">
+            <div className="p-5 border-b border-rule flex items-center justify-between bg-canvas">
               <div className="flex items-center gap-3">
-                <div className="w-8 h-8 rounded-xl bg-purple-500/20 border border-purple-500/30 flex items-center justify-center text-purple-400">
+                <div className="w-8 h-8 rounded-control bg-accent-soft border border-accent-border flex items-center justify-center text-accent">
                   <Palette className="w-4 h-4" />
                 </div>
                 <div>
-                  <h3 className="text-lg font-bold font-display text-white">Audiogram & Video Frame Studio</h3>
-                  <p className="text-xs text-gray-400">Real-time acoustic visualizer with phone device simulation and safe-zone guides.</p>
+                  <h3 className="text-lg font-bold font-display text-ink">Audiogram & Video Frame Studio</h3>
+                  <p className="text-xs text-muted">Real-time acoustic visualizer with phone device simulation and safe-zone guides.</p>
                 </div>
               </div>
               <button
+                type="button"
                 onClick={() => setIsModalOpen(false)}
-                className="p-1.5 rounded-xl text-gray-400 hover:text-white hover:bg-white/[0.08]"
+                className="p-1.5 rounded-control text-muted hover:text-ink hover:bg-paper-2 transition-colors duration-150"
               >
                 <X className="w-5 h-5" />
               </button>
             </div>
 
             {/* Split Layout: Device Canvas Preview on Left, Studio Controls on Right */}
-            <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 p-6 overflow-y-auto flex-1 bg-[#0B0E17]">
+            <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 p-6 overflow-y-auto flex-1 bg-paper">
               {/* Left Column: Device Mockup Preview (5 cols) */}
-              <div className="lg:col-span-5 flex flex-col items-center justify-center bg-[#07090F] border border-white/[0.08] rounded-2xl p-4 space-y-3">
+              <div className="lg:col-span-5 flex flex-col items-center justify-center bg-canvas border border-rule rounded-panel p-4 space-y-3">
                 <div className="flex items-center justify-between w-full px-1">
-                  <span className="text-[11px] font-mono uppercase font-bold text-gray-400 tracking-wider flex items-center gap-1.5">
-                    <Eye className="w-3.5 h-3.5 text-purple-400" />
+                  <span className="text-xs font-medium text-muted flex items-center gap-1.5">
+                    <Eye className="w-3.5 h-3.5 text-accent" />
                     Live Canvas Preview
                   </span>
 
@@ -577,10 +587,10 @@ export default function TemplatesPage() {
                       <button
                         type="button"
                         onClick={() => setShowSafeZoneOverlay(!showSafeZoneOverlay)}
-                        className={`px-2 py-0.5 rounded text-[10px] font-mono font-medium transition-all ${
+                        className={`px-2 py-0.5 rounded-keycap text-[10px] font-mono font-medium transition-colors duration-150 ${
                           showSafeZoneOverlay 
-                            ? 'bg-purple-600 text-white' 
-                            : 'bg-white/[0.04] text-gray-400 hover:text-white'
+                            ? 'bg-accent text-accent-ink' 
+                            : 'bg-paper-2 text-muted hover:text-ink'
                         }`}
                         title="Display TikTok / Reels safe-zones overlay"
                       >
@@ -589,17 +599,18 @@ export default function TemplatesPage() {
                     )}
 
                     <button
+                      type="button"
                       onClick={() => setIsPlayingAudio(!isPlayingAudio)}
-                      className="flex items-center gap-1 px-2 py-0.5 rounded-lg bg-white/[0.04] text-gray-300 text-[10px] font-mono font-semibold hover:text-white"
+                      className="flex items-center gap-1 px-2 py-0.5 rounded-control bg-paper-2 text-ink-2 text-[10px] font-mono font-semibold hover:text-ink transition-colors duration-150"
                     >
                       {isPlayingAudio ? (
                         <>
-                          <Pause className="w-3 h-3 text-amber-400" />
+                          <Pause className="w-3 h-3 text-warning" />
                           <span>Pause</span>
                         </>
                       ) : (
                         <>
-                          <Play className="w-3 h-3 text-emerald-400" />
+                          <Play className="w-3 h-3 text-success" />
                           <span>Play</span>
                         </>
                       )}
@@ -610,7 +621,7 @@ export default function TemplatesPage() {
                 {/* Smartphone Device Frame for 9:16 vertical */}
                 <div className="relative flex items-center justify-center w-full min-h-[380px]">
                   {aspectRatio === '9:16' ? (
-                    <div className="relative rounded-[36px] p-2 bg-[#1C1F2B] border-2 border-[#2E344A] shadow-2xl overflow-hidden">
+                    <div className="relative rounded-[36px] p-2 bg-paper-3 border-2 border-rule-2 overflow-hidden">
                       {/* Dynamic Island Pill */}
                       <div className="absolute top-3 inset-x-0 mx-auto w-16 h-3 bg-black rounded-full z-30" />
 
@@ -626,18 +637,18 @@ export default function TemplatesPage() {
                         {/* TikTok / Reels Overlay Guide */}
                         {showSafeZoneOverlay && (
                           <div className="absolute inset-0 pointer-events-none flex flex-col justify-between p-3 z-20 text-[9px] font-mono">
-                            <div className="w-full text-center text-amber-400/80 bg-black/40 py-0.5 rounded border border-amber-400/30">
+                            <div className="w-full text-center text-warning bg-black/50 py-0.5 rounded-keycap border border-warning-border">
                               Header Safe Area
                             </div>
                             <div className="flex justify-end gap-1">
-                              <div className="space-y-2 text-right text-gray-400 pr-1 flex flex-col items-center">
-                                <Heart className="w-4 h-4 text-white/70" />
-                                <MessageCircle className="w-4 h-4 text-white/70" />
-                                <Bookmark className="w-4 h-4 text-white/70" />
-                                <Share className="w-4 h-4 text-white/70" />
+                              <div className="space-y-2 text-right text-muted pr-1 flex flex-col items-center">
+                                <Heart className="w-4 h-4 text-ink/70" />
+                                <MessageCircle className="w-4 h-4 text-ink/70" />
+                                <Bookmark className="w-4 h-4 text-ink/70" />
+                                <Share className="w-4 h-4 text-ink/70" />
                               </div>
                             </div>
-                            <div className="w-full text-amber-400/80 bg-black/40 py-1 px-2 rounded border border-amber-400/30">
+                            <div className="w-full text-warning bg-black/50 py-1 px-2 rounded-keycap border border-warning-border">
                               Caption & Sound Title Safe Zone
                             </div>
                           </div>
@@ -645,18 +656,18 @@ export default function TemplatesPage() {
                       </div>
                     </div>
                   ) : (
-                    <div className="rounded-2xl p-2 bg-black/40 border border-white/10 shadow-2xl">
+                    <div className="rounded-panel p-2 bg-paper-2 border border-rule">
                       <canvas
                         ref={canvasRef}
                         width={aspectRatio === '1:1' ? 290 : 330}
                         height={aspectRatio === '1:1' ? 290 : 190}
-                        className="rounded-xl shadow-lg"
+                        className="rounded-card"
                       />
                     </div>
                   )}
                 </div>
 
-                <div className="text-[10px] text-gray-500 font-mono text-center">
+                <div className="text-[10px] text-muted font-mono text-center tabular-nums">
                   Live acoustic rendering at 60 FPS • {aspectRatio}
                 </div>
               </div>
@@ -665,20 +676,20 @@ export default function TemplatesPage() {
               <form onSubmit={handleCreateTemplate} className="lg:col-span-7 space-y-4">
                 {/* Template Name */}
                 <div className="space-y-1.5">
-                  <label className="text-xs font-semibold text-gray-300">Preset Title</label>
+                  <label className="text-xs font-medium text-ink-2">Preset Title</label>
                   <input
                     type="text"
                     required
                     placeholder="e.g. Electric Cyan Vertical Hook (9:16)"
                     value={name}
                     onChange={e => setName(e.target.value)}
-                    className="w-full px-3.5 py-2 rounded-xl bg-black/40 border border-white/[0.08] text-white text-xs focus:outline-none focus:border-purple-500"
+                    className="w-full px-3.5 py-2 rounded-control bg-paper-2 border border-rule text-ink placeholder:text-muted text-xs focus:outline-none focus:border-accent"
                   />
                 </div>
 
                 {/* Aspect Ratio Selector */}
                 <div className="space-y-1.5">
-                  <label className="text-xs font-semibold text-gray-300">Canvas Dimensions</label>
+                  <label className="text-xs font-medium text-ink-2">Canvas Dimensions</label>
                   <div className="grid grid-cols-3 gap-2">
                     {[
                       { id: '9:16', label: '9:16 Vertical', icon: Smartphone, sub: 'Shorts & Reels' },
@@ -691,15 +702,15 @@ export default function TemplatesPage() {
                           type="button"
                           key={ar.id}
                           onClick={() => setAspectRatio(ar.id as any)}
-                          className={`p-2.5 rounded-xl border text-center transition-all ${
+                          className={`p-2.5 rounded-card border text-center transition-colors duration-150 ${
                             aspectRatio === ar.id
-                              ? 'bg-purple-600/25 border-purple-500 text-white font-semibold shadow-sm'
-                              : 'bg-white/[0.02] border-white/[0.06] text-gray-400 hover:text-white'
+                              ? 'bg-paper-3 border-accent-border text-ink font-semibold'
+                              : 'bg-paper-2 border-rule text-muted hover:text-ink'
                           }`}
                         >
-                          <Icon className="w-4 h-4 mx-auto mb-1 text-purple-400" />
-                          <div className="text-xs font-bold font-display">{ar.label}</div>
-                          <div className="text-[10px] text-gray-500 font-mono mt-0.5">{ar.sub}</div>
+                          <Icon className="w-4 h-4 mx-auto mb-1 text-accent" />
+                          <div className="text-xs font-bold font-display tabular-nums">{ar.label}</div>
+                          <div className="text-[10px] text-muted font-mono mt-0.5">{ar.sub}</div>
                         </button>
                       );
                     })}
@@ -708,7 +719,7 @@ export default function TemplatesPage() {
 
                 {/* Soundwave Style Selector */}
                 <div className="space-y-1.5">
-                  <label className="text-xs font-semibold text-gray-300">Waveform Engine</label>
+                  <label className="text-xs font-medium text-ink-2">Waveform Engine</label>
                   <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
                     {[
                       { id: 'BARS', label: 'Equalizer Bars' },
@@ -720,10 +731,10 @@ export default function TemplatesPage() {
                         type="button"
                         key={style.id}
                         onClick={() => setWaveformStyle(style.id as any)}
-                        className={`px-3 py-2 rounded-xl border text-xs font-medium text-center transition-all ${
+                        className={`px-3 py-2 rounded-control border text-xs font-medium text-center transition-colors duration-150 ${
                           waveformStyle === style.id
-                            ? 'bg-purple-600/25 border-purple-500 text-white font-semibold'
-                            : 'bg-white/[0.02] border-white/[0.06] text-gray-400 hover:text-white'
+                            ? 'bg-paper-3 border-accent-border text-ink font-semibold'
+                            : 'bg-paper-2 border-rule text-muted hover:text-ink'
                         }`}
                       >
                         {style.label}
@@ -735,8 +746,8 @@ export default function TemplatesPage() {
                 {/* Curated Color Palettes */}
                 <div className="space-y-1.5">
                   <div className="flex items-center justify-between">
-                    <label className="text-xs font-semibold text-gray-300">Curated Creator Palettes</label>
-                    <span className="text-[10px] font-mono text-gray-500">1-Click Apply</span>
+                    <label className="text-xs font-medium text-ink-2">Curated Creator Palettes</label>
+                    <span className="text-[10px] font-mono text-muted">1-Click Apply</span>
                   </div>
                   <div className="flex flex-wrap gap-2">
                     {CURATED_PALETTES.map(p => (
@@ -744,10 +755,10 @@ export default function TemplatesPage() {
                         type="button"
                         key={p.name}
                         onClick={() => applyPalette(p.wave, p.bg)}
-                        className={`flex items-center gap-1.5 px-2.5 py-1 rounded-lg border text-xs transition-all ${
+                        className={`flex items-center gap-1.5 px-2.5 py-1 rounded-control border text-xs transition-colors duration-150 ${
                           waveformColor === p.wave
-                            ? 'border-purple-400 bg-purple-500/10 text-white font-semibold'
-                            : 'border-white/[0.08] bg-black/40 text-gray-400 hover:text-white'
+                            ? 'border-accent-border bg-accent-soft text-ink font-semibold'
+                            : 'border-rule bg-paper-2 text-muted hover:text-ink'
                         }`}
                       >
                         <span className="w-2.5 h-2.5 rounded-full" style={{ backgroundColor: p.wave }} />
@@ -759,7 +770,7 @@ export default function TemplatesPage() {
 
                 {/* Subtitle / Caption Typography Preset */}
                 <div className="space-y-1.5">
-                  <label className="text-xs font-semibold text-gray-300">Subtitle Typography Preset</label>
+                  <label className="text-xs font-medium text-ink-2">Subtitle Typography Preset</label>
                   <div className="grid grid-cols-3 gap-2">
                     {[
                       { id: 'BOLD_PUNCH', label: 'Bold Punch', desc: 'Yellow Hormozi Punch' },
@@ -770,14 +781,14 @@ export default function TemplatesPage() {
                         type="button"
                         key={cap.id}
                         onClick={() => setCaptionStyle(cap.id as any)}
-                        className={`p-2 rounded-xl border text-left transition-all ${
+                        className={`p-2 rounded-card border text-left transition-colors duration-150 ${
                           captionStyle === cap.id
-                            ? 'bg-purple-600/25 border-purple-500 text-white font-semibold'
-                            : 'bg-white/[0.02] border-white/[0.06] text-gray-400 hover:text-white'
+                            ? 'bg-paper-3 border-accent-border text-ink font-semibold'
+                            : 'bg-paper-2 border-rule text-muted hover:text-ink'
                         }`}
                       >
                         <div className="text-xs font-bold">{cap.label}</div>
-                        <div className="text-[10px] text-gray-500 mt-0.5">{cap.desc}</div>
+                        <div className="text-[10px] text-muted mt-0.5">{cap.desc}</div>
                       </button>
                     ))}
                   </div>
@@ -785,27 +796,27 @@ export default function TemplatesPage() {
 
                 {/* Title Overlay Template */}
                 <div className="space-y-1.5">
-                  <label className="text-xs font-semibold text-gray-300">Episode Title Template</label>
+                  <label className="text-xs font-medium text-ink-2">Episode Title Template</label>
                   <input
                     type="text"
                     value={titleTemplate}
                     onChange={e => setTitleTemplate(e.target.value)}
                     placeholder="Episode {{title}} — Insights"
-                    className="w-full px-3.5 py-2 rounded-xl bg-black/40 border border-white/[0.08] text-white text-xs focus:outline-none focus:border-purple-500 font-sans"
+                    className="w-full px-3.5 py-2 rounded-control bg-paper-2 border border-rule text-ink placeholder:text-muted text-xs focus:outline-none focus:border-accent font-sans"
                   />
                 </div>
 
                 {/* Progress Bar Toggle */}
-                <div className="flex items-center justify-between p-3 rounded-xl bg-white/[0.02] border border-white/[0.06]">
+                <div className="flex items-center justify-between p-3 rounded-card bg-paper-2 border border-rule">
                   <div className="flex items-center gap-2">
                     <input
                       type="checkbox"
                       id="show_pb"
                       checked={showProgressBar}
                       onChange={e => setShowProgressBar(e.target.checked)}
-                      className="rounded bg-black border-gray-700 text-purple-600 focus:ring-0"
+                      className="rounded bg-canvas border-rule-2 text-accent focus:ring-0"
                     />
-                    <label htmlFor="show_pb" className="text-xs text-gray-300 cursor-pointer font-medium">
+                    <label htmlFor="show_pb" className="text-xs text-ink-2 cursor-pointer font-medium">
                       Show Animated Audio Scrubber Progress Bar
                     </label>
                   </div>
@@ -820,18 +831,18 @@ export default function TemplatesPage() {
                 </div>
 
                 {/* Action Footer */}
-                <div className="flex items-center justify-end gap-3 pt-3 border-t border-white/[0.08]">
+                <div className="flex items-center justify-end gap-3 pt-3 border-t border-rule">
                   <button
                     type="button"
                     onClick={() => setIsModalOpen(false)}
-                    className="px-4 py-2 rounded-xl bg-white/[0.04] hover:bg-white/[0.08] text-gray-300 text-xs font-semibold transition-all"
+                    className="px-4 py-2 rounded-control bg-paper-2 hover:bg-paper-3 border border-rule text-ink-2 hover:text-ink text-xs font-semibold transition-colors duration-150"
                   >
                     Cancel
                   </button>
                   <button
                     type="submit"
                     disabled={isSubmitting}
-                    className="px-5 py-2 rounded-xl bg-gradient-to-r from-purple-500 to-indigo-600 hover:from-purple-400 hover:to-indigo-500 text-white text-xs font-semibold shadow-lg shadow-purple-500/25 transition-all disabled:opacity-50"
+                    className="px-5 py-2 rounded-control bg-primary-fill hover:bg-primary-fill-hover text-primary-ink text-xs font-semibold transition-colors duration-150 disabled:opacity-50"
                   >
                     {isSubmitting ? "Saving Preset..." : "Save Template Preset"}
                   </button>

@@ -1,14 +1,18 @@
 "use client";
 
-import React, { useState, useEffect } from 'react';
-import { Search, Bell, Plus, Sparkles } from 'lucide-react';
-import Link from 'next/link';
-import NotificationDrawer from '@/components/ui/NotificationDrawer';
-import CommandPalette from '@/components/ui/CommandPalette';
-import QuickCreateModal from '@/components/ui/QuickCreateModal';
-import { api } from '@/lib/api';
+import React, { useState, useEffect } from "react";
+import { Search, Bell, Plus, Scissors, Menu } from "lucide-react";
+import Link from "next/link";
+import NotificationDrawer from "@/components/ui/NotificationDrawer";
+import CommandPalette from "@/components/ui/CommandPalette";
+import QuickCreateModal from "@/components/ui/QuickCreateModal";
+import { api } from "@/lib/api";
 
-export const Header: React.FC = () => {
+interface HeaderProps {
+  onOpenMobileNav?: () => void;
+}
+
+export const Header: React.FC<HeaderProps> = ({ onOpenMobileNav }) => {
   const [isNotificationOpen, setIsNotificationOpen] = useState(false);
   const [isCommandOpen, setIsCommandOpen] = useState(false);
   const [isQuickCreateOpen, setIsQuickCreateOpen] = useState(false);
@@ -22,13 +26,13 @@ export const Header: React.FC = () => {
 
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
-      if ((e.metaKey || e.ctrlKey) && e.key === 'k') {
+      if ((e.metaKey || e.ctrlKey) && e.key === "k") {
         e.preventDefault();
-        setIsCommandOpen(prev => !prev);
+        setIsCommandOpen((prev) => !prev);
       }
     };
-    window.addEventListener('keydown', handleKeyDown);
-    return () => window.removeEventListener('keydown', handleKeyDown);
+    window.addEventListener("keydown", handleKeyDown);
+    return () => window.removeEventListener("keydown", handleKeyDown);
   }, []);
 
   const fetchUnread = async () => {
@@ -42,56 +46,86 @@ export const Header: React.FC = () => {
 
   return (
     <>
-      <header className="h-16 border-b border-[#1F2937]/70 bg-[#0B0D12]/90 backdrop-blur-md px-6 flex items-center justify-between sticky top-0 z-20">
-        {/* Search Command Palette Trigger */}
-        <button
-          onClick={() => setIsCommandOpen(true)}
-          className="relative w-80 sm:w-96 bg-[#161B26] border border-[#1F2937] hover:border-indigo-500/50 rounded-xl pl-9 pr-4 py-1.5 text-xs text-left text-gray-400 hover:text-gray-300 flex items-center justify-between transition-all"
-        >
-          <Search className="w-4 h-4 text-gray-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
-          <span>Search workspace...</span>
-          <kbd className="px-2 py-0.5 text-[10px] bg-slate-800 border border-slate-700 rounded font-mono text-slate-400">
-            ⌘K
-          </kbd>
-        </button>
+      <header className="h-14 border-b border-rule bg-canvas/90 backdrop-blur-md px-4 sm:px-6 flex items-center justify-between gap-3 sticky top-0 z-20">
+        <div className="flex items-center gap-2.5 min-w-0 flex-1">
+          {onOpenMobileNav && (
+            <button
+              type="button"
+              onClick={onOpenMobileNav}
+              aria-label="Open navigation"
+              className="lg:hidden h-9 w-9 shrink-0 inline-flex items-center justify-center rounded-control bg-paper-2 border border-rule text-ink-2 hover:text-ink hover:border-rule-2 transition-colors duration-150"
+            >
+              <Menu className="w-4 h-4" strokeWidth={1.6} />
+            </button>
+          )}
+
+          {/* Search Command Palette Trigger */}
+          <button
+            type="button"
+            onClick={() => setIsCommandOpen(true)}
+            className="relative flex-1 min-w-0 max-w-44 sm:max-w-80 md:max-w-96 h-9 bg-paper-2 border border-rule hover:border-rule-2 rounded-control pl-9 pr-3 text-[13px] text-left text-muted hover:text-ink-2 flex items-center justify-between transition-colors duration-150"
+          >
+            <Search
+              className="w-4 h-4 text-muted absolute left-3 top-1/2 -translate-y-1/2"
+              strokeWidth={1.6}
+            />
+            <span className="truncate">Search</span>
+            <kbd className="hidden sm:inline-flex items-center px-1.5 py-0.5 text-[11px] bg-paper-3 border border-rule rounded-keycap font-mono text-muted">
+              ⌘K
+            </kbd>
+          </button>
+        </div>
 
         {/* Action Controls */}
-        <div className="flex items-center gap-3">
+        <div className="flex items-center gap-2 shrink-0">
           <button
+            type="button"
             onClick={() => setIsNotificationOpen(true)}
-            className="p-2 text-gray-400 hover:text-white rounded-xl hover:bg-[#161B26] transition-colors relative"
+            aria-label="Notifications"
             title="Notifications"
+            className="h-9 w-9 inline-flex items-center justify-center text-ink-2 hover:text-ink rounded-control hover:bg-paper-2 border border-transparent hover:border-rule transition-colors duration-150 relative"
           >
-            <Bell className="w-4 h-4" />
+            <Bell className="w-4 h-4" strokeWidth={1.6} />
             {unreadCount > 0 && (
-              <span className="absolute top-1 right-1 px-1.5 py-0.5 text-[9px] font-bold rounded-full bg-indigo-500 text-white min-w-[16px] text-center">
-                {unreadCount > 9 ? '9+' : unreadCount}
+              <span className="absolute -top-0.5 -right-0.5 px-1 min-w-[16px] h-4 inline-flex items-center justify-center text-[10px] font-medium tabular-nums rounded-full bg-accent text-accent-ink">
+                {unreadCount > 9 ? "9+" : unreadCount}
               </span>
             )}
           </button>
 
           <button
+            type="button"
             onClick={() => setIsQuickCreateOpen(true)}
-            className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-indigo-600/20 hover:bg-indigo-600/30 text-indigo-300 border border-indigo-500/30 text-xs font-medium transition"
+            className="h-9 inline-flex items-center gap-1.5 px-3 rounded-control bg-paper-3 hover:bg-paper-4 text-ink border border-rule-2 text-[13px] font-medium transition-colors duration-150"
           >
-            <Plus className="w-3.5 h-3.5" />
+            <Plus className="w-3.5 h-3.5 text-ink-2" strokeWidth={1.75} />
             <span>Create</span>
           </button>
 
           <Link
             href="/repurpose"
-            className="flex items-center gap-2 px-3.5 py-1.5 rounded-xl bg-gradient-to-r from-indigo-600 to-purple-600 hover:from-indigo-500 hover:to-purple-500 text-white text-xs font-medium shadow-md shadow-indigo-600/20 transition-all active:scale-95"
+            className="h-9 inline-flex items-center gap-1.5 px-3.5 rounded-control bg-primary-fill hover:bg-primary-fill-hover text-primary-ink text-[13px] font-medium transition-[background-color,transform] duration-150 active:scale-[0.98]"
           >
-            <Sparkles className="w-3.5 h-3.5" />
-            <span>Repurpose Studio</span>
+            <Scissors className="w-3.5 h-3.5" strokeWidth={1.75} />
+            <span className="hidden sm:inline">Repurpose Studio</span>
+            <span className="sm:hidden">Studio</span>
           </Link>
         </div>
       </header>
 
       {/* Modals & Drawers */}
-      <NotificationDrawer isOpen={isNotificationOpen} onClose={() => setIsNotificationOpen(false)} />
-      <CommandPalette isOpen={isCommandOpen} onClose={() => setIsCommandOpen(false)} />
-      <QuickCreateModal isOpen={isQuickCreateOpen} onClose={() => setIsQuickCreateOpen(false)} />
+      <NotificationDrawer
+        isOpen={isNotificationOpen}
+        onClose={() => setIsNotificationOpen(false)}
+      />
+      <CommandPalette
+        isOpen={isCommandOpen}
+        onClose={() => setIsCommandOpen(false)}
+      />
+      <QuickCreateModal
+        isOpen={isQuickCreateOpen}
+        onClose={() => setIsQuickCreateOpen(false)}
+      />
     </>
   );
 };

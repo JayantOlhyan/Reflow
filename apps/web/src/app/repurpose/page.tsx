@@ -530,38 +530,38 @@ function RepurposeContent() {
   const getCaptionOverlayClass = (style: string) => {
     switch (style) {
       case 'BOLD_PUNCH':
-        return 'bg-black/85 border border-yellow-400 text-yellow-300 font-black tracking-wide text-sm sm:text-base px-4 py-2 rounded-xl shadow-2xl';
+        return 'bg-black/85 border border-warning-border text-warning font-black tracking-wide text-sm sm:text-base px-4 py-2 rounded-card';
       case 'CLEAN_SUBTITLE':
-        return 'bg-slate-900/85 border border-indigo-500/50 text-white font-bold text-xs sm:text-sm px-4 py-1.5 rounded-lg shadow-lg';
+        return 'bg-paper/90 border border-accent-border text-ink font-bold text-xs sm:text-sm px-4 py-1.5 rounded-control';
       case 'KINETIC_HIGHLIGHT':
-        return 'bg-purple-950/90 border border-cyan-400 text-white font-black text-sm sm:text-base px-4 py-2 rounded-xl shadow-2xl';
+        return 'bg-canvas/90 border border-info-border text-ink font-black text-sm sm:text-base px-4 py-2 rounded-card';
       case 'MINIMAL_WHITE':
-        return 'bg-black/60 border border-white/20 text-gray-100 font-medium text-xs sm:text-sm px-3 py-1 rounded shadow';
+        return 'bg-black/60 border border-rule-2 text-ink font-medium text-xs sm:text-sm px-3 py-1 rounded-keycap';
       default:
-        return 'bg-black/80 text-yellow-400 font-bold px-3 py-1.5 rounded-lg';
+        return 'bg-black/80 text-warning font-bold px-3 py-1.5 rounded-control';
     }
   };
 
   return (
-    <div className="space-y-6 animate-fadeIn pb-16">
+    <div className="space-y-6 pb-16">
       {/* Step-by-Step Creation Wizard Indicator */}
-      <div className="bg-[#11141D] border border-[#1F2937] rounded-2xl p-4 flex items-center justify-between overflow-x-auto text-xs font-semibold">
-        <div className={`flex items-center gap-2 ${content ? 'text-emerald-400' : 'text-indigo-400'}`}>
+      <div className="bg-paper border border-rule rounded-panel p-4 flex items-center justify-between overflow-x-auto text-xs font-semibold tabular-nums">
+        <div className={`flex items-center gap-2 ${content ? 'text-success' : 'text-accent'}`}>
           <CheckCircle2 className="w-4 h-4" />
           <span>1. Select Source ({content ? content.title : 'None Selected'})</span>
         </div>
-        <ChevronRight className="w-4 h-4 text-gray-600" />
-        <div className={`flex items-center gap-2 ${mainStudioTab ? 'text-emerald-400' : 'text-gray-500'}`}>
+        <ChevronRight className="w-4 h-4 text-muted" />
+        <div className={`flex items-center gap-2 ${mainStudioTab ? 'text-success' : 'text-muted'}`}>
           <CheckCircle2 className="w-4 h-4" />
           <span>2. Choose Format ({mainStudioTab === 'copy' ? 'Platform Copy' : 'Vertical Clips'})</span>
         </div>
-        <ChevronRight className="w-4 h-4 text-gray-600" />
-        <div className={`flex items-center gap-2 ${brief ? 'text-emerald-400' : 'text-gray-500'}`}>
+        <ChevronRight className="w-4 h-4 text-muted" />
+        <div className={`flex items-center gap-2 ${brief ? 'text-success' : 'text-muted'}`}>
           {brief ? <CheckCircle2 className="w-4 h-4" /> : <Clock className="w-4 h-4" />}
           <span>3. Review AI Suggestions ({clipsList.length} Candidates)</span>
         </div>
-        <ChevronRight className="w-4 h-4 text-gray-600" />
-        <div className="flex items-center gap-2 text-indigo-400">
+        <ChevronRight className="w-4 h-4 text-muted" />
+        <div className="flex items-center gap-2 text-accent">
           <Send className="w-4 h-4" />
           <span>4. Render & Schedule</span>
         </div>
@@ -570,42 +570,45 @@ function RepurposeContent() {
       {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div>
-          <div className="flex items-center gap-2">
-            <h1 className="text-2xl font-bold text-white tracking-tight">Repurpose Studio</h1>
-            <span className="text-xs bg-indigo-500/10 text-indigo-400 px-2 py-0.5 rounded-full border border-indigo-500/20 font-mono">
+          <div className="flex items-center gap-2.5 flex-wrap">
+            <h1 className="text-2xl font-medium text-ink tracking-[-0.02em] whitespace-nowrap">Repurpose Studio</h1>
+            <span className="text-xs bg-accent-soft text-accent px-2 py-0.5 rounded-control border border-accent-border font-mono tabular-nums whitespace-nowrap shrink-0">
               v1.0 Ready
             </span>
           </div>
-          <p className="text-xs text-gray-400 mt-0.5">
+          <p className="text-xs text-muted mt-0.5">
             {content ? `Reflowing: "${content.title}"` : 'Select an asset from the Content Library to repurpose'}
           </p>
         </div>
 
-        <div className="flex items-center gap-2.5">
+        <div className="flex items-center gap-2.5 flex-wrap">
           {/* Main Studio Mode Toggle */}
-          <div className="bg-[#111827] border border-[#1F2937] p-1 rounded-xl flex items-center gap-1">
+          <div className="bg-paper-2 border border-rule p-1 rounded-card flex items-center gap-1">
             <button
+              type="button"
               onClick={() => setMainStudioTab('copy')}
-              className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold transition-all ${
-                mainStudioTab === 'copy' ? 'bg-indigo-600 text-white shadow' : 'text-gray-400 hover:text-white'
+              className={`flex items-center gap-1.5 px-3 py-1.5 rounded-control text-xs font-semibold transition-colors duration-150 ${
+                mainStudioTab === 'copy' ? 'bg-paper-3 border border-rule-2 text-ink' : 'text-muted hover:text-ink'
               }`}
             >
               <Type className="w-3.5 h-3.5" />
               <span>Native Copy</span>
             </button>
             <button
+              type="button"
               onClick={() => setMainStudioTab('clips')}
-              className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold transition-all ${
-                mainStudioTab === 'clips' ? 'bg-purple-600 text-white shadow' : 'text-gray-400 hover:text-white'
+              className={`flex items-center gap-1.5 px-3 py-1.5 rounded-control text-xs font-semibold transition-colors duration-150 ${
+                mainStudioTab === 'clips' ? 'bg-paper-3 border border-rule-2 text-ink' : 'text-muted hover:text-ink'
               }`}
             >
               <Film className="w-3.5 h-3.5" />
               <span>Clips & Captions</span>
             </button>
             <button
+              type="button"
               onClick={() => setMainStudioTab('audiogram')}
-              className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold transition-all ${
-                mainStudioTab === 'audiogram' ? 'bg-pink-600 text-white shadow' : 'text-gray-400 hover:text-white'
+              className={`flex items-center gap-1.5 px-3 py-1.5 rounded-control text-xs font-semibold transition-colors duration-150 ${
+                mainStudioTab === 'audiogram' ? 'bg-paper-3 border border-rule-2 text-ink' : 'text-muted hover:text-ink'
               }`}
             >
               <Radio className="w-3.5 h-3.5" />
@@ -615,36 +618,40 @@ function RepurposeContent() {
 
           {/* Publish Action Button */}
           <button
+            type="button"
             onClick={() => handleOpenPublishModal()}
-            className="flex items-center gap-1.5 px-4 py-2 rounded-xl bg-red-600 hover:bg-red-500 text-white text-xs font-bold shadow-md shadow-red-600/20 transition-all"
+            className="flex items-center gap-1.5 px-4 py-2 rounded-control bg-paper-2 hover:bg-paper-3 border border-rule-2 text-ink text-xs font-semibold transition-colors duration-150"
           >
-            <UploadCloud className="w-4 h-4" />
+            <UploadCloud className="w-4 h-4 text-accent" />
             <span>Publish to Social</span>
           </button>
 
           {mainStudioTab === 'audiogram' ? (
             <button
+              type="button"
               onClick={handleGenerateAudiogram}
               disabled={isGeneratingAudiogram || !contentId}
-              className="flex items-center gap-2 px-4 py-2 rounded-xl bg-gradient-to-r from-pink-600 to-rose-600 hover:from-pink-500 hover:to-rose-500 text-white text-xs font-bold shadow-md shadow-pink-600/20 transition-all disabled:opacity-50"
+              className="flex items-center gap-2 px-4 py-2 rounded-control bg-primary-fill hover:bg-primary-fill-hover text-primary-ink text-xs font-semibold transition-colors duration-150 disabled:opacity-50"
             >
               <Music className={`w-3.5 h-3.5 ${isGeneratingAudiogram ? 'animate-spin' : ''}`} />
               <span>{isGeneratingAudiogram ? "Rendering Waveforms..." : "Synthesize Audiogram"}</span>
             </button>
           ) : mainStudioTab === 'copy' ? (
             <button
+              type="button"
               onClick={handleGenerateAll}
               disabled={isGenerating || !contentId}
-              className="flex items-center gap-2 px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-bold shadow-md shadow-indigo-500/20 transition-all disabled:opacity-50"
+              className="flex items-center gap-2 px-4 py-2 rounded-control bg-primary-fill hover:bg-primary-fill-hover text-primary-ink text-xs font-semibold transition-colors duration-150 disabled:opacity-50"
             >
               <Sparkles className={`w-3.5 h-3.5 ${isGenerating ? 'animate-spin' : ''}`} />
               <span>{isGenerating ? "Synthesizing AI Intelligence..." : "Synthesize AI Intelligence"}</span>
             </button>
           ) : (
             <button
+              type="button"
               onClick={handleDiscoverClips}
               disabled={isDiscoveringClips || !contentId}
-              className="flex items-center gap-2 px-4 py-2 rounded-xl bg-purple-600 hover:bg-purple-500 text-white text-xs font-bold shadow-md shadow-purple-500/20 transition-all disabled:opacity-50"
+              className="flex items-center gap-2 px-4 py-2 rounded-control bg-primary-fill hover:bg-primary-fill-hover text-primary-ink text-xs font-semibold transition-colors duration-150 disabled:opacity-50"
             >
               <Scissors className={`w-3.5 h-3.5 ${isDiscoveringClips ? 'animate-spin' : ''}`} />
               <span>{isDiscoveringClips ? "Discovering Moments..." : "Discover AI Clips"}</span>
@@ -655,12 +662,14 @@ function RepurposeContent() {
 
       {/* Feedback Banner */}
       {actionFeedback && (
-        <div className="p-3 bg-indigo-500/10 border border-indigo-500/30 rounded-xl flex items-center justify-between text-xs text-indigo-300 animate-fadeIn">
+        <div className="p-3 bg-accent-soft border border-accent-border rounded-card flex items-center justify-between text-xs text-ink">
           <div className="flex items-center gap-2">
-            <Info className="w-4 h-4 text-indigo-400" />
+            <Info className="w-4 h-4 text-accent" />
             <span>{actionFeedback}</span>
           </div>
-          <button onClick={() => setActionFeedback(null)} className="text-gray-400 hover:text-white">✕</button>
+          <button type="button" onClick={() => setActionFeedback(null)} className="text-muted hover:text-ink">
+            <X className="w-3.5 h-3.5" />
+          </button>
         </div>
       )}
 
@@ -669,11 +678,11 @@ function RepurposeContent() {
         
         {/* Left Column (5 cols): Media Player, Live Preview, & Timing Controls */}
         <div className="lg:col-span-5 space-y-4">
-          <div className="bg-[#111827] border border-[#1F2937] rounded-2xl p-5 space-y-4">
+          <div className="bg-paper border border-rule rounded-panel p-5 space-y-4">
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-2">
-                <Layers className="w-4 h-4 text-indigo-400" />
-                <span className="text-xs font-bold text-white uppercase tracking-wider">
+                <Layers className="w-4 h-4 text-accent" />
+                <span className="text-xs font-semibold text-ink">
                   {mainStudioTab === 'audiogram'
                     ? 'Audiogram Synthesis Canvas'
                     : mainStudioTab === 'clips'
@@ -681,7 +690,7 @@ function RepurposeContent() {
                     : 'Original Media Canvas'}
                 </span>
               </div>
-              <span className="text-xs text-gray-500 font-mono">
+              <span className="text-xs text-muted font-mono tabular-nums">
                 {mainStudioTab === 'audiogram' ? audiogramAspect : mainStudioTab === 'clips' ? selectedClipRatio : selectedFormat}
               </span>
             </div>
@@ -690,26 +699,27 @@ function RepurposeContent() {
             {mainStudioTab === 'audiogram' ? (
               <div className="space-y-3">
                 <div className="flex items-center justify-between pb-1">
-                  <span className="text-[11px] font-semibold text-gray-400">
+                  <span className="text-[11px] font-medium text-muted">
                     {generatedAudiogramUrl ? "Synthesized Audiogram Video" : "Live Visual Waveform Canvas"}
                   </span>
                   <div className="flex items-center gap-1.5">
                     {generatedAudiogramUrl && (
                       <button
+                        type="button"
                         onClick={() => setGeneratedAudiogramUrl(null)}
-                        className="text-[10px] text-pink-400 hover:text-pink-300 underline font-mono"
+                        className="text-[10px] text-accent hover:text-ink underline font-mono"
                       >
                         Reset Canvas
                       </button>
                     )}
-                    <span className="text-[10px] bg-pink-500/20 text-pink-300 font-mono px-2 py-0.5 rounded">
+                    <span className="text-[10px] bg-accent-soft text-accent font-mono px-2 py-0.5 rounded-keycap tabular-nums">
                       {audiogramAspect} • {audiogramWaveform}
                     </span>
                   </div>
                 </div>
 
                 {generatedAudiogramUrl ? (
-                  <div className={`relative rounded-xl overflow-hidden border border-[#1F2937] shadow-xl bg-black ${
+                  <div className={`relative rounded-card overflow-hidden border border-rule bg-black ${
                     audiogramAspect === '9:16' ? 'aspect-[9/16] max-w-[270px] mx-auto' :
                     audiogramAspect === '1:1' ? 'aspect-square max-w-[320px] mx-auto' :
                     'aspect-video w-full'
@@ -719,7 +729,7 @@ function RepurposeContent() {
                 ) : (
                   <div
                     style={{ backgroundColor: audiogramBgColor }}
-                    className={`relative rounded-2xl overflow-hidden border border-white/10 shadow-2xl p-6 flex flex-col justify-between transition-all select-none ${
+                    className={`relative rounded-panel overflow-hidden border border-rule-2 p-6 flex flex-col justify-between transition-colors duration-150 select-none ${
                       audiogramAspect === '9:16' ? 'aspect-[9/16] max-w-[270px] mx-auto min-h-[380px]' :
                       audiogramAspect === '1:1' ? 'aspect-square max-w-[320px] mx-auto min-h-[320px]' :
                       'aspect-video w-full min-h-[220px]'
@@ -728,15 +738,15 @@ function RepurposeContent() {
                     {/* Top Header Card */}
                     <div className="space-y-1 z-10">
                       <div className="flex items-center gap-1.5">
-                        <span className="w-2 h-2 rounded-full bg-pink-500 animate-ping" />
-                        <span className="text-[9px] font-bold uppercase tracking-wider text-white/80">Reflow Studio Highlight</span>
+                        <span className="w-2 h-2 rounded-full bg-accent" />
+                        <span className="text-[10px] font-medium text-white/80">Reflow Studio Highlight</span>
                       </div>
-                      <h4 className="text-xs font-bold text-white line-clamp-2 leading-snug drop-shadow-md">
+                      <h4 className="text-xs font-bold text-white line-clamp-2 leading-snug">
                         {content?.title || "Episode Highlight & Core Takeaways"}
                       </h4>
                     </div>
 
-                    {/* Center Animated Simulated Waveform */}
+                    {/* Center Simulated Waveform */}
                     <div className="my-auto py-4 flex flex-col items-center justify-center space-y-2 z-10">
                       {audiogramWaveform === 'BARS' ? (
                         <div className="flex items-end justify-center gap-1 h-14 w-full px-2">
@@ -745,10 +755,9 @@ function RepurposeContent() {
                               key={i}
                               style={{
                                 height: `${h}%`,
-                                backgroundColor: audiogramWaveColor,
-                                animationDuration: `${0.6 + (i % 5) * 0.15}s`
+                                backgroundColor: audiogramWaveColor
                               }}
-                              className="w-1.5 rounded-full animate-pulse transition-all shadow-sm"
+                              className="w-1.5 rounded-full transition-colors duration-150"
                             />
                           ))}
                         </div>
@@ -761,12 +770,11 @@ function RepurposeContent() {
                               stroke={audiogramWaveColor}
                               strokeWidth="3.5"
                               strokeLinecap="round"
-                              className="animate-pulse"
                             />
                           </svg>
                         </div>
                       )}
-                      <span className="text-[10px] font-mono text-white/70 tracking-wider">
+                      <span className="text-[10px] font-mono text-white/70 tabular-nums">
                         {audiogramDuration}s Audio Window
                       </span>
                     </div>
@@ -776,7 +784,7 @@ function RepurposeContent() {
                       <div className="w-full h-1.5 rounded-full bg-white/20 overflow-hidden">
                         <div style={{ backgroundColor: audiogramWaveColor }} className="h-full w-2/3 rounded-full" />
                       </div>
-                      <div className="flex justify-between text-[9px] font-mono text-white/60">
+                      <div className="flex justify-between text-[9px] font-mono text-white/60 tabular-nums">
                         <span>00:00</span>
                         <span>00:{audiogramDuration < 10 ? `0${audiogramDuration}` : audiogramDuration}</span>
                       </div>
@@ -786,7 +794,7 @@ function RepurposeContent() {
               </div>
             ) : (
               /* Video Container with Synchronized Live Caption Overlay */
-              <div className="relative aspect-video rounded-xl bg-black overflow-hidden border border-[#1F2937] flex items-center justify-center group shadow-inner">
+              <div className="relative aspect-video rounded-card bg-black overflow-hidden border border-rule flex items-center justify-center group">
                 {activeMediaUrl ? (
                   <video
                     ref={videoRef}
@@ -797,14 +805,14 @@ function RepurposeContent() {
                   />
                 ) : (
                   <div className="text-center p-6 space-y-2">
-                    <Play className="w-8 h-8 text-gray-600 mx-auto" />
-                    <p className="text-xs text-gray-500">No media available to preview</p>
+                    <Play className="w-8 h-8 text-muted mx-auto" />
+                    <p className="text-xs text-muted">No media available to preview</p>
                   </div>
                 )}
 
                 {/* Synchronized Real-time Subtitle Overlay on Video */}
                 {mainStudioTab === 'clips' && activeCaptionCue && (
-                  <div className="absolute inset-x-0 bottom-12 flex justify-center px-4 pointer-events-none z-20 animate-fadeIn">
+                  <div className="absolute inset-x-0 bottom-12 flex justify-center px-4 pointer-events-none z-20">
                     <div className={getCaptionOverlayClass(selectedCaptionStyle)}>
                       <span>{activeCaptionCue.text}</span>
                     </div>
@@ -817,46 +825,47 @@ function RepurposeContent() {
             {mainStudioTab === 'clips' && selectedClip && (
               <div className="space-y-4 pt-1">
                 {/* 1. Timing Fine-Tuning Slider Controls */}
-                <div className="bg-[#161B26] border border-[#1F2937] rounded-xl p-4 space-y-3">
-                  <div className="flex items-center justify-between text-xs font-bold text-white">
+                <div className="bg-paper-2 border border-rule rounded-card p-4 space-y-3">
+                  <div className="flex items-center justify-between text-xs font-semibold text-ink">
                     <span className="flex items-center gap-1.5">
-                      <Sliders className="w-3.5 h-3.5 text-purple-400" />
+                      <Sliders className="w-3.5 h-3.5 text-accent" />
                       <span>Timeline Fine-Tuning</span>
                     </span>
-                    <span className="font-mono text-indigo-400">
+                    <span className="font-mono text-accent tabular-nums">
                       Duration: {(editedEndTime - editedStartTime).toFixed(1)}s
                     </span>
                   </div>
 
                   <div className="grid grid-cols-2 gap-3 text-xs">
                     <div>
-                      <label className="text-[10px] text-gray-400 block mb-1 font-mono">Start (sec)</label>
+                      <label className="text-[10px] text-muted block mb-1 font-mono">Start (sec)</label>
                       <input
                         type="number"
                         step="0.5"
                         min="0"
                         value={editedStartTime}
                         onChange={(e) => setEditedStartTime(parseFloat(e.target.value) || 0)}
-                        className="w-full bg-[#111827] border border-[#1F2937] rounded-lg px-2.5 py-1 text-white font-mono"
+                        className="w-full bg-paper border border-rule rounded-control px-2.5 py-1 text-ink font-mono tabular-nums focus:outline-none focus:border-accent"
                       />
                     </div>
                     <div>
-                      <label className="text-[10px] text-gray-400 block mb-1 font-mono">End (sec)</label>
+                      <label className="text-[10px] text-muted block mb-1 font-mono">End (sec)</label>
                       <input
                         type="number"
                         step="0.5"
                         min="0"
                         value={editedEndTime}
                         onChange={(e) => setEditedEndTime(parseFloat(e.target.value) || 0)}
-                        className="w-full bg-[#111827] border border-[#1F2937] rounded-lg px-2.5 py-1 text-white font-mono"
+                        className="w-full bg-paper border border-rule rounded-control px-2.5 py-1 text-ink font-mono tabular-nums focus:outline-none focus:border-accent"
                       />
                     </div>
                   </div>
 
                   <div className="flex items-center justify-between pt-1">
                     <button
+                      type="button"
                       onClick={handleUpdateClipTiming}
-                      className="px-3 py-1 rounded-lg bg-gray-800 hover:bg-gray-700 text-white text-xs font-semibold transition"
+                      className="px-3 py-1 rounded-control bg-paper-3 hover:bg-paper-4 border border-rule text-ink text-xs font-semibold transition-colors duration-150"
                     >
                       Save Timing
                     </button>
@@ -865,7 +874,7 @@ function RepurposeContent() {
                       <select
                         value={selectedClipRatio}
                         onChange={(e) => setSelectedClipRatio(e.target.value)}
-                        className="bg-[#111827] border border-[#1F2937] text-gray-300 text-xs rounded-lg px-2 py-1.5 font-mono focus:outline-none"
+                        className="bg-paper border border-rule text-ink-2 text-xs rounded-control px-2 py-1.5 font-mono focus:outline-none focus:border-accent"
                       >
                         <option value="9:16">9:16 (Vertical Reel)</option>
                         <option value="1:1">1:1 (Square)</option>
@@ -874,9 +883,10 @@ function RepurposeContent() {
                       </select>
 
                       <button
+                        type="button"
                         onClick={() => handleGenerateSingleClip(selectedClip.id, false)}
                         disabled={generatingClipId === selectedClip.id}
-                        className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-bold transition-all disabled:opacity-50"
+                        className="flex items-center gap-1.5 px-3 py-1.5 rounded-control bg-primary-fill hover:bg-primary-fill-hover text-primary-ink text-xs font-semibold transition-colors duration-150 disabled:opacity-50"
                       >
                         {generatingClipId === selectedClip.id ? <RefreshCw className="w-3.5 h-3.5 animate-spin" /> : <Film className="w-3.5 h-3.5" />}
                         <span>Clean Clip</span>
@@ -886,37 +896,38 @@ function RepurposeContent() {
                 </div>
 
                 {/* 2. Captions & Subtitles Styling Studio */}
-                <div className="bg-[#161B26] border border-[#1F2937] rounded-xl p-4 space-y-3.5">
+                <div className="bg-paper-2 border border-rule rounded-card p-4 space-y-3.5">
                   <div className="flex items-center justify-between">
-                    <div className="flex items-center gap-1.5 text-xs font-bold text-white">
-                      <Subtitles className="w-3.5 h-3.5 text-yellow-400" />
+                    <div className="flex items-center gap-1.5 text-xs font-semibold text-ink">
+                      <Subtitles className="w-3.5 h-3.5 text-warning" />
                       <span>Captions & Subtitle Styling</span>
                     </div>
                     <label className="flex items-center gap-2 cursor-pointer">
-                      <span className="text-[11px] text-gray-400">Live Overlay</span>
+                      <span className="text-[11px] text-muted">Live Overlay</span>
                       <input
                         type="checkbox"
                         checked={captionsEnabled}
                         onChange={(e) => setCaptionsEnabled(e.target.checked)}
-                        className="rounded border-gray-700 bg-gray-900 text-yellow-400 focus:ring-0"
+                        className="rounded border-rule-2 bg-paper text-accent focus:ring-0"
                       />
                     </label>
                   </div>
 
                   <div className="grid grid-cols-2 gap-2">
                     {[
-                      { id: 'BOLD_PUNCH', name: 'Bold Punch', desc: 'Viral Yellow/Dark', color: 'text-yellow-400 border-yellow-500/40 bg-yellow-500/10' },
-                      { id: 'CLEAN_SUBTITLE', name: 'Clean Subtitle', desc: 'Minimal Slate', color: 'text-indigo-300 border-indigo-500/40 bg-indigo-500/10' },
-                      { id: 'KINETIC_HIGHLIGHT', name: 'Kinetic', desc: 'Neon Cyan Highlights', color: 'text-cyan-300 border-cyan-500/40 bg-cyan-500/10' },
-                      { id: 'MINIMAL_WHITE', name: 'Minimal White', desc: 'Translucent Subtitle', color: 'text-gray-300 border-gray-600 bg-gray-800/40' },
+                      { id: 'BOLD_PUNCH', name: 'Bold Punch', desc: 'Viral Yellow/Dark', color: 'text-warning border-warning-border bg-warning-soft' },
+                      { id: 'CLEAN_SUBTITLE', name: 'Clean Subtitle', desc: 'Minimal Slate', color: 'text-accent border-accent-border bg-accent-soft' },
+                      { id: 'KINETIC_HIGHLIGHT', name: 'Kinetic', desc: 'Neon Cyan Highlights', color: 'text-info border-info-border bg-info-soft' },
+                      { id: 'MINIMAL_WHITE', name: 'Minimal White', desc: 'Translucent Subtitle', color: 'text-ink border-rule-2 bg-paper-3' },
                     ].map((style) => (
                       <button
+                        type="button"
                         key={style.id}
                         onClick={() => setSelectedCaptionStyle(style.id)}
-                        className={`p-2.5 rounded-lg border text-left transition-all ${
+                        className={`p-2.5 rounded-control border text-left transition-colors duration-150 ${
                           selectedCaptionStyle === style.id
-                            ? `${style.color} ring-1 ring-white/20 shadow-md`
-                            : 'bg-[#111827] border-[#1F2937] text-gray-400 hover:text-white'
+                            ? style.color
+                            : 'bg-paper border-rule text-muted hover:text-ink'
                         }`}
                       >
                         <div className="text-xs font-bold">{style.name}</div>
@@ -926,7 +937,7 @@ function RepurposeContent() {
                   </div>
 
                   <div>
-                    <label className="text-[10px] text-gray-400 font-mono block mb-1">
+                    <label className="text-[10px] text-muted font-mono block mb-1">
                       Keyword Highlights (comma separated)
                     </label>
                     <div className="flex gap-2">
@@ -935,11 +946,12 @@ function RepurposeContent() {
                         placeholder="e.g. content, repurposing, growth, AI"
                         value={highlightKeywordsInput}
                         onChange={(e) => setHighlightKeywordsInput(e.target.value)}
-                        className="w-full bg-[#111827] border border-[#1F2937] rounded-lg px-3 py-1.5 text-xs text-white placeholder-gray-600 focus:outline-none focus:border-yellow-400 font-mono"
+                        className="w-full bg-paper border border-rule rounded-control px-3 py-1.5 text-xs text-ink placeholder:text-muted focus:outline-none focus:border-accent font-mono"
                       />
                       <button
+                        type="button"
                         onClick={handleUpdateCaptionSettings}
-                        className="px-3 py-1.5 rounded-lg bg-gray-800 hover:bg-gray-700 text-white text-xs font-semibold flex-shrink-0 transition-colors"
+                        className="px-3 py-1.5 rounded-control bg-paper-3 hover:bg-paper-4 border border-rule text-ink text-xs font-semibold flex-shrink-0 transition-colors duration-150"
                       >
                         Apply
                       </button>
@@ -947,32 +959,33 @@ function RepurposeContent() {
                   </div>
 
                   {/* Caption Action Buttons */}
-                  <div className="flex items-center justify-between pt-1 border-t border-[#1F2937] text-[11px]">
+                  <div className="flex items-center justify-between pt-1 border-t border-rule text-[11px]">
                     <div className="flex items-center gap-2">
                       <a
                         href={api.getClipSrtUrl(selectedClip.id)}
                         target="_blank"
                         rel="noreferrer"
-                        className="px-2.5 py-1 rounded bg-[#111827] hover:bg-gray-800 text-gray-300 border border-[#1F2937] font-mono flex items-center gap-1"
+                        className="px-2.5 py-1 rounded-keycap bg-paper hover:bg-paper-3 text-ink-2 border border-rule font-mono flex items-center gap-1 transition-colors duration-150"
                       >
-                        <Download className="w-3 h-3 text-gray-400" />
+                        <Download className="w-3 h-3 text-muted" />
                         <span>.SRT</span>
                       </a>
                       <a
                         href={api.getClipVttUrl(selectedClip.id)}
                         target="_blank"
                         rel="noreferrer"
-                        className="px-2.5 py-1 rounded bg-[#111827] hover:bg-gray-800 text-gray-300 border border-[#1F2937] font-mono flex items-center gap-1"
+                        className="px-2.5 py-1 rounded-keycap bg-paper hover:bg-paper-3 text-ink-2 border border-rule font-mono flex items-center gap-1 transition-colors duration-150"
                       >
-                        <Download className="w-3 h-3 text-gray-400" />
+                        <Download className="w-3 h-3 text-muted" />
                         <span>.VTT</span>
                       </a>
                     </div>
 
                     <button
+                      type="button"
                       onClick={handleRenderCaptions}
                       disabled={isRenderingCaptions}
-                      className="flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg bg-gradient-to-r from-yellow-500 to-amber-600 hover:opacity-90 text-black text-xs font-black shadow-md shadow-yellow-500/20 transition-all disabled:opacity-50"
+                      className="flex items-center gap-1.5 px-3.5 py-1.5 rounded-control bg-primary-fill hover:bg-primary-fill-hover text-primary-ink text-xs font-semibold transition-colors duration-150 disabled:opacity-50"
                     >
                       {isRenderingCaptions ? <RefreshCw className="w-3.5 h-3.5 animate-spin" /> : <Sparkle className="w-3.5 h-3.5" />}
                       <span>{isRenderingCaptions ? "Burning..." : "Burn Captions MP4"}</span>
@@ -989,17 +1002,18 @@ function RepurposeContent() {
                   const hasVar = content?.variants?.some(v => v.variant_type === fmt.variantType);
                   return (
                     <button
+                      type="button"
                       key={fmt.id}
                       onClick={() => setSelectedFormat(fmt.id)}
-                      className={`px-3 py-2 rounded-xl text-xs font-semibold border transition-all text-center flex flex-col items-center gap-0.5 ${
+                      className={`px-3 py-2 rounded-card text-xs font-semibold border transition-colors duration-150 text-center flex flex-col items-center gap-0.5 ${
                         selectedFormat === fmt.id
-                          ? 'bg-indigo-600/25 border-indigo-500 text-white shadow-md shadow-indigo-500/10'
-                          : 'bg-[#161B26] border-[#1F2937] text-gray-400 hover:text-gray-200'
+                          ? 'bg-paper-3 border-accent-border text-ink'
+                          : 'bg-paper-2 border-rule text-muted hover:text-ink'
                       }`}
                     >
                       <span>{fmt.label}</span>
-                      <span className={`text-[10px] ${hasVar ? 'text-emerald-400' : 'text-gray-500'}`}>
-                        {hasVar ? '✓ Ready' : 'Auto-Crop'}
+                      <span className={`text-[10px] ${hasVar ? 'text-success' : 'text-muted'}`}>
+                        {hasVar ? 'Ready' : 'Auto-Crop'}
                       </span>
                     </button>
                   );
@@ -1009,21 +1023,22 @@ function RepurposeContent() {
           </div>
 
           {/* Collapsible Transcript Section */}
-          <div className="bg-[#111827] border border-[#1F2937] rounded-2xl p-5 space-y-3">
+          <div className="bg-paper border border-rule rounded-panel p-5 space-y-3">
             <button
+              type="button"
               onClick={() => setIsTranscriptExpanded(!isTranscriptExpanded)}
               className="w-full flex items-center justify-between text-left"
             >
               <div className="flex items-center gap-2">
-                <FileText className="w-4 h-4 text-indigo-400" />
-                <span className="text-xs font-bold text-white uppercase tracking-wider">Source Transcript</span>
+                <FileText className="w-4 h-4 text-accent" />
+                <span className="text-xs font-semibold text-ink">Source Transcript</span>
                 {transcript && (
-                  <span className="text-[10px] bg-indigo-500/20 text-indigo-300 px-2 py-0.5 rounded font-mono">
+                  <span className="text-[10px] bg-accent-soft text-accent px-2 py-0.5 rounded-keycap font-mono tabular-nums">
                     {transcript.segments.length} segments
                   </span>
                 )}
               </div>
-              {isTranscriptExpanded ? <ChevronUp className="w-4 h-4 text-gray-400" /> : <ChevronDown className="w-4 h-4 text-gray-400" />}
+              {isTranscriptExpanded ? <ChevronUp className="w-4 h-4 text-muted" /> : <ChevronDown className="w-4 h-4 text-muted" />}
             </button>
 
             {isTranscriptExpanded && (
@@ -1038,16 +1053,16 @@ function RepurposeContent() {
                           videoRef.current.play().catch(() => {});
                         }
                       }}
-                      className="p-2 rounded bg-[#161B26] hover:bg-[#1E2536] cursor-pointer transition-colors border border-[#1F2937] flex gap-2"
+                      className="p-2 rounded-control bg-paper-2 hover:bg-paper-3 cursor-pointer transition-colors duration-150 border border-rule flex gap-2"
                     >
-                      <span className="text-indigo-400 font-semibold flex-shrink-0">
+                      <span className="text-accent font-semibold flex-shrink-0 tabular-nums">
                         [{formatSeconds(seg.start_time)} - {formatSeconds(seg.end_time)}]
                       </span>
-                      <span className="text-gray-300">{seg.text}</span>
+                      <span className="text-ink-2">{seg.text}</span>
                     </div>
                   ))
                 ) : (
-                  <p className="text-xs text-gray-500 italic">No timestamped transcript generated yet.</p>
+                  <p className="text-xs text-muted italic">No timestamped transcript generated yet.</p>
                 )}
               </div>
             )}
@@ -1059,23 +1074,23 @@ function RepurposeContent() {
           {mainStudioTab === 'audiogram' ? (
             /* Audiogram Synthesis & Customization Studio */
             <div className="space-y-4">
-              <div className="bg-[#111827] border border-[#1F2937] rounded-2xl p-5 space-y-5">
+              <div className="bg-paper border border-rule rounded-panel p-5 space-y-5">
                 {/* Header */}
-                <div className="flex items-center justify-between border-b border-[#1F2937] pb-3">
+                <div className="flex items-center justify-between border-b border-rule pb-3">
                   <div className="flex items-center gap-2">
-                    <Radio className="w-4 h-4 text-pink-400" />
-                    <span className="text-xs font-bold text-white uppercase tracking-wider">
+                    <Radio className="w-4 h-4 text-accent" />
+                    <span className="text-xs font-semibold text-ink">
                       Audiogram Style Studio
                     </span>
                   </div>
-                  <span className="text-[10px] bg-pink-500/10 text-pink-300 border border-pink-500/20 px-2 py-0.5 rounded font-mono">
+                  <span className="text-[10px] bg-accent-soft text-accent border border-accent-border px-2 py-0.5 rounded-keycap font-mono">
                     Local FFmpeg Engine
                   </span>
                 </div>
 
                 {/* Preset Templates Quick-Select */}
                 <div className="space-y-2">
-                  <span className="text-[10px] font-bold text-gray-400 uppercase tracking-wider block">
+                  <span className="text-xs font-medium text-muted block">
                     1. Choose Preset Template
                   </span>
                   <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
@@ -1117,6 +1132,7 @@ function RepurposeContent() {
                         audiogramWaveColor === tpl.waveColor;
                       return (
                         <button
+                          type="button"
                           key={tpl.id}
                           onClick={() => {
                             setAudiogramAspect(tpl.aspect);
@@ -1125,19 +1141,19 @@ function RepurposeContent() {
                             setAudiogramBgColor(tpl.bgColor);
                             setAudiogramDuration(tpl.duration);
                           }}
-                          className={`p-3 rounded-xl border text-left transition-all space-y-1 ${
+                          className={`p-3 rounded-card border text-left transition-colors duration-150 space-y-1 ${
                             isSelected
-                              ? 'bg-pink-600/15 border-pink-500 shadow-md shadow-pink-500/10'
-                              : 'bg-[#161B26] border-[#1F2937] hover:border-gray-700'
+                              ? 'bg-paper-3 border-accent-border'
+                              : 'bg-paper-2 border-rule hover:border-rule-2'
                           }`}
                         >
                           <div className="flex items-center justify-between">
-                            <span className="text-xs font-bold text-white">{tpl.title}</span>
-                            <span className="text-[9px] font-mono text-pink-400 bg-pink-500/10 px-1.5 py-0.5 rounded">
+                            <span className="text-xs font-bold text-ink">{tpl.title}</span>
+                            <span className="text-[10px] font-mono text-accent bg-accent-soft px-1.5 py-0.5 rounded-keycap tabular-nums">
                               {tpl.aspect}
                             </span>
                           </div>
-                          <p className="text-[10px] text-gray-400">{tpl.subtitle}</p>
+                          <p className="text-[10px] text-muted">{tpl.subtitle}</p>
                         </button>
                       );
                     })}
@@ -1146,7 +1162,7 @@ function RepurposeContent() {
 
                 {/* Aspect Ratio Selector */}
                 <div className="space-y-2">
-                  <span className="text-[10px] font-bold text-gray-400 uppercase tracking-wider block">
+                  <span className="text-xs font-medium text-muted block">
                     2. Aspect Ratio
                   </span>
                   <div className="grid grid-cols-3 gap-2">
@@ -1156,12 +1172,13 @@ function RepurposeContent() {
                       { id: '16:9' as const, label: '16:9 Landscape (YouTube)' }
                     ].map((ratio) => (
                       <button
+                        type="button"
                         key={ratio.id}
                         onClick={() => setAudiogramAspect(ratio.id)}
-                        className={`py-2 px-3 rounded-xl text-xs font-semibold border transition-all text-center ${
+                        className={`py-2 px-3 rounded-card text-xs font-semibold border transition-colors duration-150 text-center tabular-nums ${
                           audiogramAspect === ratio.id
-                            ? 'bg-pink-600/20 border-pink-500 text-white shadow'
-                            : 'bg-[#161B26] border-[#1F2937] text-gray-400 hover:text-white'
+                            ? 'bg-paper-3 border-accent-border text-ink'
+                            : 'bg-paper-2 border-rule text-muted hover:text-ink'
                         }`}
                       >
                         {ratio.label}
@@ -1173,26 +1190,28 @@ function RepurposeContent() {
                 {/* Waveform Style & Duration */}
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                   <div className="space-y-2">
-                    <span className="text-[10px] font-bold text-gray-400 uppercase tracking-wider block">
+                    <span className="text-xs font-medium text-muted block">
                       3. Waveform Style
                     </span>
                     <div className="grid grid-cols-2 gap-2">
                       <button
+                        type="button"
                         onClick={() => setAudiogramWaveform('BARS')}
-                        className={`py-2 px-3 rounded-xl text-xs font-semibold border transition-all ${
+                        className={`py-2 px-3 rounded-card text-xs font-semibold border transition-colors duration-150 ${
                           audiogramWaveform === 'BARS'
-                            ? 'bg-pink-600/20 border-pink-500 text-white'
-                            : 'bg-[#161B26] border-[#1F2937] text-gray-400 hover:text-white'
+                            ? 'bg-paper-3 border-accent-border text-ink'
+                            : 'bg-paper-2 border-rule text-muted hover:text-ink'
                         }`}
                       >
                         Equalizer Bars
                       </button>
                       <button
+                        type="button"
                         onClick={() => setAudiogramWaveform('LINE')}
-                        className={`py-2 px-3 rounded-xl text-xs font-semibold border transition-all ${
+                        className={`py-2 px-3 rounded-card text-xs font-semibold border transition-colors duration-150 ${
                           audiogramWaveform === 'LINE'
-                            ? 'bg-pink-600/20 border-pink-500 text-white'
-                            : 'bg-[#161B26] border-[#1F2937] text-gray-400 hover:text-white'
+                            ? 'bg-paper-3 border-accent-border text-ink'
+                            : 'bg-paper-2 border-rule text-muted hover:text-ink'
                         }`}
                       >
                         Oscilloscope Wave
@@ -1202,10 +1221,10 @@ function RepurposeContent() {
 
                   <div className="space-y-2">
                     <div className="flex items-center justify-between">
-                      <span className="text-[10px] font-bold text-gray-400 uppercase tracking-wider">
+                      <span className="text-xs font-medium text-muted">
                         4. Clip Duration
                       </span>
-                      <span className="text-xs font-mono text-pink-400 font-bold">
+                      <span className="text-xs font-mono text-accent font-bold tabular-nums">
                         {audiogramDuration}s
                       </span>
                     </div>
@@ -1217,7 +1236,7 @@ function RepurposeContent() {
                         step="5"
                         value={audiogramDuration}
                         onChange={(e) => setAudiogramDuration(parseInt(e.target.value))}
-                        className="w-full accent-pink-500 bg-[#161B26] h-1.5 rounded-lg cursor-pointer"
+                        className="w-full accent-accent bg-paper-2 h-1.5 rounded-lg cursor-pointer"
                       />
                     </div>
                   </div>
@@ -1226,7 +1245,7 @@ function RepurposeContent() {
                 {/* Color Customization */}
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                   <div className="space-y-2">
-                    <span className="text-[10px] font-bold text-gray-400 uppercase tracking-wider block">
+                    <span className="text-xs font-medium text-muted block">
                       5. Waveform Accent Color
                     </span>
                     <div className="flex items-center gap-2 flex-wrap">
@@ -1239,12 +1258,13 @@ function RepurposeContent() {
                         { hex: '#8B5CF6', label: 'Purple' }
                       ].map((c) => (
                         <button
+                          type="button"
                           key={c.hex}
                           onClick={() => setAudiogramWaveColor(c.hex)}
                           style={{ backgroundColor: c.hex }}
-                          className={`w-6 h-6 rounded-full border-2 transition-transform ${
+                          className={`w-6 h-6 rounded-full border-2 transition-transform duration-150 ${
                             audiogramWaveColor === c.hex
-                              ? 'border-white scale-110 shadow-md'
+                              ? 'border-ink scale-110'
                               : 'border-transparent hover:scale-105'
                           }`}
                           title={c.label}
@@ -1254,13 +1274,13 @@ function RepurposeContent() {
                         type="text"
                         value={audiogramWaveColor}
                         onChange={(e) => setAudiogramWaveColor(e.target.value)}
-                        className="w-20 px-2 py-1 bg-[#161B26] border border-[#1F2937] rounded text-[11px] font-mono text-white text-center ml-auto"
+                        className="w-20 px-2 py-1 bg-paper-2 border border-rule rounded-keycap text-[11px] font-mono text-ink text-center ml-auto"
                       />
                     </div>
                   </div>
 
                   <div className="space-y-2">
-                    <span className="text-[10px] font-bold text-gray-400 uppercase tracking-wider block">
+                    <span className="text-xs font-medium text-muted block">
                       6. Canvas Background
                     </span>
                     <div className="flex items-center gap-2 flex-wrap">
@@ -1271,13 +1291,14 @@ function RepurposeContent() {
                         { hex: '#1E1B4B', label: 'Deep Indigo' }
                       ].map((c) => (
                         <button
+                          type="button"
                           key={c.hex}
                           onClick={() => setAudiogramBgColor(c.hex)}
                           style={{ backgroundColor: c.hex }}
-                          className={`w-6 h-6 rounded-full border-2 transition-transform ${
+                          className={`w-6 h-6 rounded-full border-2 transition-transform duration-150 ${
                             audiogramBgColor === c.hex
-                              ? 'border-white scale-110 shadow-md'
-                              : 'border-gray-700 hover:scale-105'
+                              ? 'border-ink scale-110'
+                              : 'border-rule-2 hover:scale-105'
                           }`}
                           title={c.label}
                         />
@@ -1286,7 +1307,7 @@ function RepurposeContent() {
                         type="text"
                         value={audiogramBgColor}
                         onChange={(e) => setAudiogramBgColor(e.target.value)}
-                        className="w-20 px-2 py-1 bg-[#161B26] border border-[#1F2937] rounded text-[11px] font-mono text-white text-center ml-auto"
+                        className="w-20 px-2 py-1 bg-paper-2 border border-rule rounded-keycap text-[11px] font-mono text-ink text-center ml-auto"
                       />
                     </div>
                   </div>
@@ -1295,9 +1316,10 @@ function RepurposeContent() {
                 {/* Synthesis Trigger Button */}
                 <div className="pt-2">
                   <button
+                    type="button"
                     onClick={handleGenerateAudiogram}
                     disabled={isGeneratingAudiogram || !contentId}
-                    className="w-full flex items-center justify-center gap-2 py-3 px-4 rounded-xl bg-gradient-to-r from-pink-600 via-rose-600 to-pink-500 hover:opacity-95 text-white text-xs font-black shadow-lg shadow-pink-500/20 transition-all disabled:opacity-50"
+                    className="w-full flex items-center justify-center gap-2 py-3 px-4 rounded-control bg-primary-fill hover:bg-primary-fill-hover text-primary-ink text-xs font-semibold transition-colors duration-150 disabled:opacity-50"
                   >
                     {isGeneratingAudiogram ? (
                       <>
@@ -1307,11 +1329,11 @@ function RepurposeContent() {
                     ) : (
                       <>
                         <Music className="w-4 h-4" />
-                        <span>Synthesize Audiogram MP4 ({audiogramAspect})</span>
+                        <span className="tabular-nums">Synthesize Audiogram MP4 ({audiogramAspect})</span>
                       </>
                     )}
                   </button>
-                  <p className="text-[10px] text-gray-500 text-center mt-2 font-mono">
+                  <p className="text-[10px] text-muted text-center mt-2 font-mono">
                     Safe local processing: bounded to 2 CPU threads • No external cloud dependencies
                   </p>
                 </div>
@@ -1319,29 +1341,29 @@ function RepurposeContent() {
 
               {/* Rendered Audiograms History Card */}
               {audiogramHistory.length > 0 && (
-                <div className="bg-[#111827] border border-[#1F2937] rounded-2xl p-5 space-y-3">
+                <div className="bg-paper border border-rule rounded-panel p-5 space-y-3">
                   <div className="flex items-center justify-between">
-                    <span className="text-xs font-bold text-white uppercase tracking-wider">
+                    <span className="text-xs font-semibold text-ink tabular-nums">
                       Rendered Audiograms ({audiogramHistory.length})
                     </span>
-                    <span className="text-[10px] text-emerald-400 font-mono">Ready for Dispatch</span>
+                    <span className="text-[10px] text-success font-mono">Ready for Dispatch</span>
                   </div>
 
                   <div className="space-y-2">
                     {audiogramHistory.map((item, idx) => (
                       <div
                         key={item.id || idx}
-                        className="p-3 bg-[#161B26] border border-[#1F2937] rounded-xl flex items-center justify-between gap-3 text-xs"
+                        className="p-3 bg-paper-2 border border-rule rounded-card flex items-center justify-between gap-3 text-xs"
                       >
                         <div className="flex items-center gap-2.5">
-                          <div className="w-8 h-8 rounded-lg bg-pink-500/10 border border-pink-500/20 flex items-center justify-center text-pink-400">
+                          <div className="w-8 h-8 rounded-control bg-accent-soft border border-accent-border flex items-center justify-center text-accent">
                             <Music className="w-4 h-4" />
                           </div>
                           <div>
-                            <span className="font-semibold text-white block">
+                            <span className="font-semibold text-ink block tabular-nums">
                               Audiogram ({item.aspect})
                             </span>
-                            <span className="text-[10px] text-gray-400 font-mono">
+                            <span className="text-[10px] text-muted font-mono tabular-nums">
                               {(item.size / (1024 * 1024)).toFixed(2)} MB • MP4 Video
                             </span>
                           </div>
@@ -1349,8 +1371,9 @@ function RepurposeContent() {
 
                         <div className="flex items-center gap-2">
                           <button
+                            type="button"
                             onClick={() => setGeneratedAudiogramUrl(item.url)}
-                            className="px-2.5 py-1 rounded bg-[#1F2937] hover:bg-[#374151] text-gray-300 text-xs font-medium transition"
+                            className="px-2.5 py-1 rounded-keycap bg-paper-3 hover:bg-paper-4 border border-rule text-ink-2 hover:text-ink text-xs font-medium transition-colors duration-150"
                           >
                             Preview
                           </button>
@@ -1358,14 +1381,15 @@ function RepurposeContent() {
                             href={item.url}
                             target="_blank"
                             rel="noreferrer"
-                            className="flex items-center gap-1 px-2.5 py-1 rounded bg-pink-500/10 hover:bg-pink-500/20 text-pink-300 border border-pink-500/30 text-xs font-semibold transition"
+                            className="flex items-center gap-1 px-2.5 py-1 rounded-keycap bg-accent-soft hover:bg-accent/20 text-accent border border-accent-border text-xs font-semibold transition-colors duration-150"
                           >
                             <Download className="w-3 h-3" />
                             <span>Download</span>
                           </a>
                           <button
+                            type="button"
                             onClick={() => handleOpenPublishModal()}
-                            className="flex items-center gap-1 px-3 py-1 rounded bg-red-600 hover:bg-red-500 text-white text-xs font-bold transition shadow-sm"
+                            className="flex items-center gap-1 px-3 py-1 rounded-keycap bg-primary-fill hover:bg-primary-fill-hover text-primary-ink text-xs font-semibold transition-colors duration-150"
                           >
                             <UploadCloud className="w-3 h-3" />
                             <span>Publish</span>
@@ -1380,28 +1404,29 @@ function RepurposeContent() {
           ) : mainStudioTab === 'clips' ? (
             /* Clips & Captions Mode */
             <div className="space-y-4">
-              <div className="bg-[#111827] border border-[#1F2937] rounded-2xl p-5 space-y-4">
+              <div className="bg-paper border border-rule rounded-panel p-5 space-y-4">
                 <div className="flex items-center justify-between">
                   <div className="flex items-center gap-2">
-                    <Film className="w-4 h-4 text-purple-400" />
-                    <span className="text-xs font-bold text-white uppercase tracking-wider">Discovered Clip Candidates</span>
+                    <Film className="w-4 h-4 text-accent" />
+                    <span className="text-xs font-semibold text-ink">Discovered Clip Candidates</span>
                   </div>
-                  <span className="text-xs text-gray-400">
+                  <span className="text-xs text-muted tabular-nums">
                     {clipsList.length} moments found
                   </span>
                 </div>
 
                 {clipsList.length === 0 ? (
-                  <div className="text-center py-12 px-4 border border-dashed border-[#1F2937] rounded-xl space-y-3 bg-[#161B26]/50">
-                    <Sparkles className="w-8 h-8 text-purple-400 mx-auto" />
-                    <p className="text-sm font-semibold text-white">No clip candidates discovered yet</p>
-                    <p className="text-xs text-gray-400 max-w-sm mx-auto">
+                  <div className="text-center py-12 px-4 border border-dashed border-rule-2 rounded-card space-y-3 bg-paper-2">
+                    <Sparkles className="w-8 h-8 text-accent mx-auto" />
+                    <p className="text-sm font-semibold text-ink">No clip candidates discovered yet</p>
+                    <p className="text-xs text-muted max-w-sm mx-auto">
                       Click &quot;Discover AI Clips&quot; to analyze transcript timestamps and extract high-value short-form hooks.
                     </p>
                     <button
+                      type="button"
                       onClick={handleDiscoverClips}
                       disabled={isDiscoveringClips}
-                      className="px-4 py-2 rounded-xl bg-purple-600 hover:bg-purple-500 text-white text-xs font-bold shadow-md transition-all"
+                      className="px-4 py-2 rounded-control bg-primary-fill hover:bg-primary-fill-hover text-primary-ink text-xs font-semibold transition-colors duration-150"
                     >
                       Discover AI Clips Now
                     </button>
@@ -1417,58 +1442,60 @@ function RepurposeContent() {
                         <div
                           key={clip.id}
                           onClick={() => handleSelectClip(clip)}
-                          className={`p-4 rounded-xl border transition-all cursor-pointer space-y-2.5 ${
+                          className={`p-4 rounded-card border transition-colors duration-150 cursor-pointer space-y-2.5 ${
                             isSelected
-                              ? 'bg-[#161B26] border-purple-500/80 shadow-lg shadow-purple-500/10'
-                              : 'bg-[#161B26]/60 border-[#1F2937] hover:border-gray-600'
+                              ? 'bg-paper-3 border-accent-border'
+                              : 'bg-paper-2 border-rule hover:border-rule-2'
                           }`}
                         >
                           <div className="flex items-start justify-between gap-3">
                             <div className="space-y-1">
                               <div className="flex items-center gap-2">
-                                <span className="text-xs font-bold text-white tracking-tight">{clip.title}</span>
-                                <span className={`text-[10px] px-2 py-0.5 rounded font-mono font-bold ${
-                                  clip.status === 'READY' ? 'bg-emerald-500/20 text-emerald-300' :
-                                  clip.status === 'PROCESSING' ? 'bg-amber-500/20 text-amber-300 animate-pulse' :
-                                  'bg-purple-500/20 text-purple-300'
+                                <span className="text-xs font-bold text-ink tracking-tight">{clip.title}</span>
+                                <span className={`text-[10px] px-2 py-0.5 rounded-keycap font-mono font-semibold ${
+                                  clip.status === 'READY' ? 'bg-success-soft text-success' :
+                                  clip.status === 'PROCESSING' ? 'bg-warning-soft text-warning' :
+                                  'bg-accent-soft text-accent'
                                 }`}>
                                   {clip.status}
                                 </span>
                                 {clip.quality_score && (
-                                  <span className="text-[10px] bg-indigo-500/20 text-indigo-300 px-2 py-0.5 rounded font-mono">
+                                  <span className="text-[10px] bg-accent-soft text-accent px-2 py-0.5 rounded-keycap font-mono tabular-nums">
                                     Score: {clip.quality_score}
                                   </span>
                                 )}
                               </div>
-                              <p className="text-xs text-gray-300 italic">&ldquo;{clip.hook}&rdquo;</p>
+                              <p className="text-xs text-ink-2 italic">&ldquo;{clip.hook}&rdquo;</p>
                             </div>
 
                             <div className="flex items-center gap-2 flex-shrink-0">
                               <button
+                                type="button"
                                 onClick={(e) => {
                                   e.stopPropagation();
                                   handleOpenPublishModal(clip);
                                 }}
-                                className="px-2.5 py-1 rounded bg-red-600/20 hover:bg-red-600/30 text-red-300 border border-red-500/30 text-xs font-bold flex items-center gap-1 transition"
+                                className="px-2.5 py-1 rounded-keycap bg-paper hover:bg-paper-3 text-ink border border-rule-2 text-xs font-semibold flex items-center gap-1 transition-colors duration-150"
                               >
-                                <UploadCloud className="w-3 h-3" />
+                                <UploadCloud className="w-3 h-3 text-accent" />
                                 <span>Publish</span>
                               </button>
 
                               <button
+                                type="button"
                                 onClick={(e) => {
                                   e.stopPropagation();
                                   handleDeleteClip(clip.id);
                                 }}
-                                className="p-1 rounded text-gray-500 hover:text-red-400 hover:bg-red-500/10 transition"
+                                className="p-1 rounded-keycap text-muted hover:text-error hover:bg-error-soft transition-colors duration-150"
                               >
                                 <Trash2 className="w-3.5 h-3.5" />
                               </button>
                             </div>
                           </div>
 
-                          <div className="flex items-center justify-between text-[11px] font-mono text-gray-400 pt-1 border-t border-[#1F2937]/70">
-                            <span>
+                          <div className="flex items-center justify-between text-[11px] font-mono text-muted pt-1 border-t border-rule">
+                            <span className="tabular-nums">
                               [{formatSeconds(clip.start_time)} - {formatSeconds(clip.end_time)}] ({(clip.end_time - clip.start_time).toFixed(1)}s)
                             </span>
 
@@ -1481,7 +1508,7 @@ function RepurposeContent() {
                                     target="_blank"
                                     rel="noreferrer"
                                     onClick={(e) => e.stopPropagation()}
-                                    className="flex items-center gap-1 text-xs text-yellow-400 hover:text-yellow-300 font-bold bg-yellow-500/10 px-2.5 py-1 rounded border border-yellow-500/30 transition-colors"
+                                    className="flex items-center gap-1 text-xs text-warning hover:text-ink font-semibold bg-warning-soft px-2.5 py-1 rounded-keycap border border-warning-border transition-colors duration-150"
                                   >
                                     <Download className="w-3.5 h-3.5" />
                                     <span>Captioned MP4</span>
@@ -1493,7 +1520,7 @@ function RepurposeContent() {
                                     target="_blank"
                                     rel="noreferrer"
                                     onClick={(e) => e.stopPropagation()}
-                                    className="flex items-center gap-1 text-xs text-emerald-400 hover:text-emerald-300 font-bold bg-emerald-500/10 px-2.5 py-1 rounded border border-emerald-500/20 transition-colors"
+                                    className="flex items-center gap-1 text-xs text-success hover:text-ink font-semibold bg-success-soft px-2.5 py-1 rounded-keycap border border-success-border transition-colors duration-150"
                                   >
                                     <Download className="w-3.5 h-3.5" />
                                     <span>Clean MP4</span>
@@ -1513,36 +1540,36 @@ function RepurposeContent() {
             /* Native Copy Mode */
             <>
               {brief && (
-                <div className="bg-[#111827] border border-[#1F2937] rounded-2xl p-5 space-y-3">
+                <div className="bg-paper border border-rule rounded-panel p-5 space-y-3">
                   <div className="flex items-center justify-between">
-                    <div className="flex items-center gap-2 text-white font-bold text-xs uppercase tracking-wider">
-                      <Quote className="w-4 h-4 text-indigo-400" />
+                    <div className="flex items-center gap-2 text-ink font-semibold text-xs">
+                      <Quote className="w-4 h-4 text-accent" />
                       <span>Executive Content Brief</span>
                     </div>
-                    <span className="text-[10px] text-gray-500 font-mono">Phase 3 AI Analysis</span>
+                    <span className="text-[10px] text-muted font-mono">Phase 3 AI Analysis</span>
                   </div>
 
-                  <p className="text-xs text-gray-300 leading-relaxed italic bg-[#161B26] p-3.5 rounded-xl border border-[#1F2937]">
+                  <p className="text-xs text-ink-2 leading-relaxed italic bg-paper-2 p-3.5 rounded-card border border-rule">
                     &ldquo;{brief.summary}&rdquo;
                   </p>
 
                   <div className="grid grid-cols-2 gap-4 pt-1 text-xs">
                     <div>
-                      <span className="text-[10px] font-bold text-gray-400 uppercase tracking-wider block mb-1.5">Key Insights</span>
+                      <span className="text-xs font-medium text-muted block mb-1.5">Key Insights</span>
                       <ul className="space-y-1">
                         {brief.key_points.map((pt, idx) => (
-                          <li key={idx} className="flex items-start gap-1.5 text-gray-300 text-[11px]">
-                            <span className="text-indigo-400">•</span>
+                          <li key={idx} className="flex items-start gap-1.5 text-ink-2 text-[11px]">
+                            <span className="text-accent">•</span>
                             <span>{pt}</span>
                           </li>
                         ))}
                       </ul>
                     </div>
                     <div>
-                      <span className="text-[10px] font-bold text-gray-400 uppercase tracking-wider block mb-1.5">Themes & Topics</span>
+                      <span className="text-xs font-medium text-muted block mb-1.5">Themes & Topics</span>
                       <div className="flex flex-wrap gap-1.5">
                         {brief.topics.map((t, idx) => (
-                          <span key={idx} className="text-[10px] bg-indigo-500/10 text-indigo-300 px-2 py-0.5 rounded-md border border-indigo-500/20 font-medium">
+                          <span key={idx} className="text-[10px] bg-accent-soft text-accent px-2 py-0.5 rounded-keycap border border-accent-border font-medium">
                             #{t}
                           </span>
                         ))}
@@ -1553,9 +1580,9 @@ function RepurposeContent() {
               )}
 
               {/* Native Platform Copy Cards */}
-              <div className="bg-[#111827] border border-[#1F2937] rounded-2xl p-5 space-y-4">
-                <div className="flex items-center justify-between border-b border-[#1F2937] pb-3">
-                  <div className="flex items-center gap-1 bg-[#161B26] p-1 rounded-xl border border-[#1F2937]">
+              <div className="bg-paper border border-rule rounded-panel p-5 space-y-4">
+                <div className="flex items-center justify-between border-b border-rule pb-3">
+                  <div className="flex items-center gap-1 bg-paper-2 p-1 rounded-card border border-rule">
                     {[
                       { id: 'linkedin', label: 'LinkedIn', icon: LinkedinIcon },
                       { id: 'instagram', label: 'Instagram', icon: InstagramIcon },
@@ -1566,38 +1593,40 @@ function RepurposeContent() {
                       const hasData = generatedList.some(g => g.platform.toLowerCase() === tab.id);
                       return (
                         <button
+                          type="button"
                           key={tab.id}
                           onClick={() => setActiveOutputTab(tab.id)}
-                          className={`flex items-center gap-2 px-3 py-1.5 rounded-lg text-xs font-semibold transition-all ${
+                          className={`flex items-center gap-2 px-3 py-1.5 rounded-control text-xs font-medium whitespace-nowrap transition-colors duration-150 ${
                             activeOutputTab === tab.id
-                              ? 'bg-indigo-600 text-white shadow-md shadow-indigo-500/20'
-                              : 'text-gray-400 hover:text-white'
+                              ? 'bg-paper-3 border border-rule-2 text-ink'
+                              : 'text-muted hover:text-ink'
                           }`}
                         >
                           <Icon className="w-3.5 h-3.5" />
                           <span>{tab.label}</span>
-                          {hasData && <span className="w-1.5 h-1.5 rounded-full bg-emerald-400" />}
+                          {hasData && <span className="w-1.5 h-1.5 rounded-full bg-success" />}
                         </button>
                       );
                     })}
                   </div>
 
                   <button
+                    type="button"
                     onClick={() => handleRegeneratePlatform(activeOutputTab)}
                     disabled={isRegenerating}
-                    className="flex items-center gap-1.5 text-xs text-gray-400 hover:text-white px-2.5 py-1.5 rounded-lg bg-[#161B26] border border-[#1F2937] transition-all disabled:opacity-50"
+                    className="flex items-center gap-1.5 text-xs text-muted hover:text-ink px-2.5 py-1.5 rounded-control bg-paper-2 border border-rule transition-colors duration-150 disabled:opacity-50"
                   >
-                    <RotateCcw className={`w-3.5 h-3.5 ${isRegenerating ? 'animate-spin text-indigo-400' : ''}`} />
+                    <RotateCcw className={`w-3.5 h-3.5 ${isRegenerating ? 'animate-spin text-accent' : ''}`} />
                     <span>Regenerate</span>
                   </button>
                 </div>
 
                 {activeGenItem ? (
-                  <div className="space-y-4 animate-fadeIn">
+                  <div className="space-y-4">
                     {activePayload.hook && (
                       <div className="space-y-1">
-                        <span className="text-[10px] font-bold text-purple-400 uppercase tracking-wider">Hook / Angle</span>
-                        <div className="p-3 bg-[#161B26] rounded-xl border border-[#1F2937] text-xs text-purple-200 font-semibold leading-relaxed">
+                        <span className="text-xs font-medium text-accent">Hook / Angle</span>
+                        <div className="p-3 bg-paper-2 rounded-card border border-rule text-xs text-ink font-semibold leading-relaxed">
                           {activePayload.hook}
                         </div>
                       </div>
@@ -1606,16 +1635,17 @@ function RepurposeContent() {
                     {activePayload.caption && (
                       <div className="space-y-1">
                         <div className="flex items-center justify-between">
-                          <span className="text-[10px] font-bold text-gray-400 uppercase tracking-wider">Post Caption</span>
+                          <span className="text-xs font-medium text-muted">Post Caption</span>
                           <button
+                            type="button"
                             onClick={() => handleCopy(activePayload.caption, 'caption')}
-                            className="flex items-center gap-1 text-[11px] text-indigo-400 hover:text-indigo-300 transition-colors"
+                            className="flex items-center gap-1 text-[11px] text-accent hover:text-ink transition-colors duration-150"
                           >
                             {copiedKey === 'caption' ? <CheckCheck className="w-3 h-3" /> : <Copy className="w-3 h-3" />}
                             <span>{copiedKey === 'caption' ? 'Copied' : 'Copy'}</span>
                           </button>
                         </div>
-                        <div className="p-3.5 bg-[#161B26] rounded-xl border border-[#1F2937] text-xs text-gray-200 whitespace-pre-wrap leading-relaxed">
+                        <div className="p-3.5 bg-paper-2 rounded-card border border-rule text-xs text-ink-2 whitespace-pre-wrap leading-relaxed">
                           {activePayload.caption}
                         </div>
                       </div>
@@ -1623,10 +1653,10 @@ function RepurposeContent() {
 
                     {activePayload.hashtags && activePayload.hashtags.length > 0 && (
                       <div className="space-y-1.5">
-                        <span className="text-[10px] font-bold text-gray-400 uppercase tracking-wider">Optimized Hashtags</span>
+                        <span className="text-xs font-medium text-muted">Optimized Hashtags</span>
                         <div className="flex flex-wrap gap-1.5">
                           {activePayload.hashtags.map((h: string, idx: number) => (
-                            <span key={idx} className="text-xs bg-indigo-500/10 text-indigo-300 px-2 py-0.5 rounded-lg border border-indigo-500/20 font-mono">
+                            <span key={idx} className="text-xs bg-accent-soft text-accent px-2 py-0.5 rounded-control border border-accent-border font-mono">
                               #{h}
                             </span>
                           ))}
@@ -1635,13 +1665,14 @@ function RepurposeContent() {
                     )}
                   </div>
                 ) : (
-                  <div className="text-center py-12 border border-dashed border-[#1F2937] rounded-xl space-y-3 bg-[#161B26]/30">
-                    <Sparkles className="w-8 h-8 text-indigo-400 mx-auto opacity-50" />
-                    <p className="text-xs text-gray-400">No content generated for {activeOutputTab.toUpperCase()} yet.</p>
+                  <div className="text-center py-12 border border-dashed border-rule-2 rounded-card space-y-3 bg-paper-2">
+                    <Sparkles className="w-8 h-8 text-accent mx-auto opacity-60" />
+                    <p className="text-xs text-muted">No content generated for {activeOutputTab.toUpperCase()} yet.</p>
                     <button
+                      type="button"
                       onClick={() => handleRegeneratePlatform(activeOutputTab)}
                       disabled={isRegenerating}
-                      className="px-3.5 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-bold shadow transition-all"
+                      className="px-3.5 py-1.5 rounded-control bg-primary-fill hover:bg-primary-fill-hover text-primary-ink text-xs font-semibold transition-colors duration-150"
                     >
                       Generate for {activeOutputTab.toUpperCase()}
                     </button>
@@ -1652,39 +1683,39 @@ function RepurposeContent() {
           )}
 
           {/* Phase 7: Real Publication History Section */}
-          <div className="bg-[#111827] border border-[#1F2937] rounded-2xl p-5 space-y-3.5">
+          <div className="bg-paper border border-rule rounded-panel p-5 space-y-3.5">
             <div className="flex items-center justify-between">
-              <div className="flex items-center gap-2 text-white font-bold text-xs uppercase tracking-wider">
-                <Globe className="w-4 h-4 text-emerald-400" />
+              <div className="flex items-center gap-2 text-ink font-semibold text-xs">
+                <Globe className="w-4 h-4 text-success" />
                 <span>Publication History</span>
               </div>
-              <span className="text-xs text-gray-400">{publications.length} records</span>
+              <span className="text-xs text-muted tabular-nums">{publications.length} records</span>
             </div>
 
             {publications.length === 0 ? (
-              <div className="text-center py-6 border border-dashed border-[#1F2937] rounded-xl text-xs text-gray-500">
+              <div className="text-center py-6 border border-dashed border-rule-2 rounded-card text-xs text-muted">
                 No publications sent to external platforms yet.
               </div>
             ) : (
               <div className="space-y-2.5">
                 {publications.map((pub) => (
-                  <div key={pub.id} className="p-3.5 rounded-xl bg-[#161B26] border border-[#1F2937] flex items-center justify-between gap-3 text-xs">
+                  <div key={pub.id} className="p-3.5 rounded-card bg-paper-2 border border-rule flex items-center justify-between gap-3 text-xs">
                     <div className="space-y-1 min-w-0">
                       <div className="flex items-center gap-2">
-                        <span className="font-bold text-white truncate max-w-[240px]">{pub.title}</span>
-                        <span className={`text-[10px] font-mono px-2 py-0.5 rounded font-bold ${
-                          pub.status === 'PUBLISHED' ? 'bg-emerald-500/20 text-emerald-300' :
-                          pub.status === 'UPLOADING' || pub.status === 'QUEUED' ? 'bg-amber-500/20 text-amber-300 animate-pulse' :
-                          'bg-red-500/20 text-red-300'
+                        <span className="font-bold text-ink truncate max-w-[240px]">{pub.title}</span>
+                        <span className={`text-[10px] font-mono px-2 py-0.5 rounded-keycap font-semibold ${
+                          pub.status === 'PUBLISHED' ? 'bg-success-soft text-success' :
+                          pub.status === 'UPLOADING' || pub.status === 'QUEUED' ? 'bg-warning-soft text-warning' :
+                          'bg-error-soft text-error'
                         }`}>
                           {pub.status}
                         </span>
-                        <span className="text-[10px] text-gray-500 uppercase font-mono">
+                        <span className="text-[10px] text-muted font-mono">
                           {pub.platform} • {pub.privacy}
                         </span>
                       </div>
                       {pub.error_message && (
-                        <p className="text-[11px] text-red-400 font-mono">{pub.error_message}</p>
+                        <p className="text-[11px] text-error font-mono">{pub.error_message}</p>
                       )}
                     </div>
 
@@ -1694,7 +1725,7 @@ function RepurposeContent() {
                           href={pub.external_url}
                           target="_blank"
                           rel="noreferrer"
-                          className="flex items-center gap-1 px-3 py-1 rounded-lg bg-red-600/20 hover:bg-red-600/30 text-red-400 border border-red-500/30 font-bold transition"
+                          className="flex items-center gap-1 px-3 py-1 rounded-control bg-error-soft hover:bg-error/20 text-error border border-error-border font-semibold transition-colors duration-150"
                         >
                           <ExternalLink className="w-3.5 h-3.5" />
                           <span>View on YouTube</span>
@@ -1703,9 +1734,10 @@ function RepurposeContent() {
 
                       {pub.status === 'FAILED' && (
                         <button
+                          type="button"
                           onClick={() => handleRetryPublication(pub.id)}
                           disabled={retryingPubId === pub.id}
-                          className="flex items-center gap-1 px-2.5 py-1 rounded-lg bg-indigo-600/20 hover:bg-indigo-600/30 text-indigo-300 border border-indigo-500/30 font-bold transition"
+                          className="flex items-center gap-1 px-2.5 py-1 rounded-control bg-accent-soft hover:bg-accent/20 text-accent border border-accent-border font-semibold transition-colors duration-150"
                         >
                           <RefreshCw className={`w-3 h-3 ${retryingPubId === pub.id ? 'animate-spin' : ''}`} />
                           <span>Retry</span>
@@ -1722,27 +1754,27 @@ function RepurposeContent() {
 
       {/* Phase 7 & 8: Real Multi-Platform Social Publication Studio Modal */}
       {isPublishModalOpen && (
-        <div className="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4 animate-fadeIn">
-          <div className="bg-[#111827] border border-[#1F2937] rounded-2xl w-full max-w-2xl p-6 space-y-5 shadow-2xl">
-            <div className="flex items-center justify-between border-b border-[#1F2937] pb-3">
-              <div className="flex items-center gap-2 text-white font-bold text-base">
-                <Share2 className="w-5 h-5 text-indigo-400" />
+        <div className="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
+          <div className="bg-paper border border-rule-2 rounded-panel w-full max-w-2xl p-6 space-y-5">
+            <div className="flex items-center justify-between border-b border-rule pb-3">
+              <div className="flex items-center gap-2 text-ink font-bold text-base">
+                <Share2 className="w-5 h-5 text-accent" />
                 <span>Multi-Platform Publishing Studio</span>
               </div>
-              <button onClick={() => setIsPublishModalOpen(false)} className="text-gray-400 hover:text-white">
+              <button type="button" onClick={() => setIsPublishModalOpen(false)} className="text-muted hover:text-ink transition-colors duration-150">
                 <X className="w-5 h-5" />
               </button>
             </div>
 
             {publishFeedback && (
-              <div className="p-3 bg-red-500/10 border border-red-500/30 rounded-xl text-xs text-red-300">
+              <div className="p-3 bg-error-soft border border-error-border rounded-card text-xs text-error">
                 {publishFeedback}
               </div>
             )}
 
             {/* Platform Multi-Select Grid */}
             <div className="space-y-2">
-              <label className="text-xs font-bold text-gray-300 block">1. Select Target Social Destinations</label>
+              <label className="text-xs font-semibold text-ink-2 block">1. Select Target Social Destinations</label>
               <div className="grid grid-cols-3 sm:grid-cols-6 gap-2">
                 {[
                   { id: 'youtube', label: 'YouTube', icon: YoutubeIcon },
@@ -1787,26 +1819,26 @@ function RepurposeContent() {
                           setActiveModalPlatform(p.id);
                         }
                       }}
-                      className={`p-2.5 rounded-xl border flex flex-col items-center gap-1.5 transition-all text-xs font-semibold ${
+                      className={`p-2.5 rounded-card border flex flex-col items-center gap-1.5 transition-colors duration-150 text-xs font-semibold ${
                         isDisabled
-                          ? 'bg-[#161B26]/30 border-gray-800/60 text-gray-600 cursor-not-allowed opacity-60'
+                          ? 'bg-paper-2/40 border-rule text-muted cursor-not-allowed opacity-60'
                           : isSelected
-                          ? 'bg-indigo-600/20 border-indigo-500 text-white shadow-md'
+                          ? 'bg-paper-3 border-accent-border text-ink'
                           : isConnected
-                          ? 'bg-[#161B26] border-[#1F2937] text-gray-300 hover:border-gray-600'
-                          : 'bg-[#161B26]/50 border-dashed border-gray-800 text-gray-500'
+                          ? 'bg-paper-2 border-rule text-ink-2 hover:border-rule-2'
+                          : 'bg-paper-2/50 border-dashed border-rule text-muted'
                       }`}
                     >
                       <Icon className="w-4 h-4" />
                       <span className="text-[11px]">{p.label}</span>
                       {isDisabled ? (
-                        <span className="text-[8px] text-gray-500 font-mono">Unsupported</span>
+                        <span className="text-[9px] text-muted font-mono">Unsupported</span>
                       ) : isSelected ? (
-                        <CheckCircle2 className="w-3 h-3 text-indigo-400" />
+                        <CheckCircle2 className="w-3 h-3 text-accent" />
                       ) : isConnected ? (
-                        <span className="w-1.5 h-1.5 rounded-full bg-emerald-400" />
+                        <span className="w-1.5 h-1.5 rounded-full bg-success" />
                       ) : (
-                        <span className="text-[8px] text-amber-400 font-mono">Setup</span>
+                        <span className="text-[9px] text-warning font-mono">Setup</span>
                       )}
                     </button>
                   );
@@ -1815,21 +1847,21 @@ function RepurposeContent() {
             </div>
 
             {/* Destination Specific Editors */}
-            <div className="space-y-3 bg-[#161B26] border border-[#1F2937] rounded-xl p-4">
+            <div className="space-y-3 bg-paper-2 border border-rule rounded-card p-4">
               {/* Platform Editor Tabs */}
-              <div className="flex items-center justify-between border-b border-[#1F2937] pb-2">
+              <div className="flex items-center justify-between border-b border-rule pb-2">
                 <div className="flex items-center gap-2">
-                  <span className="text-xs font-bold text-gray-300">2. Customize Metadata:</span>
+                  <span className="text-xs font-semibold text-ink-2">2. Customize Metadata:</span>
                   <div className="flex items-center gap-1">
                     {selectedPlatforms.map(p => (
                       <button
                         key={p}
                         type="button"
                         onClick={() => setActiveModalPlatform(p)}
-                        className={`px-2.5 py-1 rounded-lg text-[11px] font-bold uppercase tracking-wider transition ${
+                        className={`px-2.5 py-1 rounded-control text-[11px] font-semibold capitalize transition-colors duration-150 ${
                           activeModalPlatform === p
-                            ? 'bg-indigo-600 text-white'
-                            : 'text-gray-400 hover:text-white bg-[#111827]'
+                            ? 'bg-paper-3 border border-rule-2 text-ink'
+                            : 'text-muted hover:text-ink bg-paper'
                         }`}
                       >
                         {p}
@@ -1838,7 +1870,7 @@ function RepurposeContent() {
                   </div>
                 </div>
 
-                <span className="text-[10px] text-emerald-400 font-mono bg-emerald-500/10 px-2 py-0.5 rounded border border-emerald-500/20">
+                <span className="text-[10px] text-success font-mono bg-success-soft px-2 py-0.5 rounded-keycap border border-success-border">
                   Pre-flight Verified
                 </span>
               </div>
@@ -1853,7 +1885,7 @@ function RepurposeContent() {
                   <div className="space-y-3 text-xs">
                     {/* Account Selector */}
                     <div>
-                      <label className="text-gray-400 font-medium block mb-1">Target Connected Account</label>
+                      <label className="text-muted font-medium block mb-1">Target Connected Account</label>
                       {matchingConns.length > 0 ? (
                         <select
                           value={meta.connectionId}
@@ -1864,7 +1896,7 @@ function RepurposeContent() {
                               [p]: { ...meta, connectionId: val }
                             }));
                           }}
-                          className="w-full bg-[#111827] border border-[#1F2937] rounded-xl px-3 py-2 text-white focus:outline-none focus:border-indigo-500 font-medium"
+                          className="w-full bg-paper border border-rule rounded-control px-3 py-2 text-ink focus:outline-none focus:border-accent font-medium"
                         >
                           {matchingConns.map((conn) => (
                             <option key={conn.id} value={conn.id}>
@@ -1873,12 +1905,12 @@ function RepurposeContent() {
                           ))}
                         </select>
                       ) : (
-                        <div className="p-2.5 bg-amber-500/10 border border-amber-500/30 rounded-xl flex items-center justify-between text-amber-300 text-[11px]">
+                        <div className="p-2.5 bg-warning-soft border border-warning-border rounded-control flex items-center justify-between text-warning text-[11px]">
                           <span className="flex items-center gap-1.5">
                             <AlertTriangle className="w-3.5 h-3.5" />
                             <span>No connected {p.toUpperCase()} account.</span>
                           </span>
-                          <a href="/connections" className="underline font-bold text-white hover:text-amber-200">
+                          <a href="/connections" className="underline font-bold text-ink hover:text-ink-2">
                             Connect in Settings
                           </a>
                         </div>
@@ -1889,8 +1921,8 @@ function RepurposeContent() {
                     {['youtube', 'linkedin', 'facebook', 'tiktok'].includes(p) && (
                       <div>
                         <div className="flex justify-between mb-1">
-                          <label className="text-gray-400 font-medium">Post Title / Hook</label>
-                          <span className="text-[10px] text-gray-500 font-mono">{meta.title.length}/100</span>
+                          <label className="text-muted font-medium">Post Title / Hook</label>
+                          <span className="text-[10px] text-muted font-mono tabular-nums">{meta.title.length}/100</span>
                         </div>
                         <input
                           type="text"
@@ -1903,7 +1935,7 @@ function RepurposeContent() {
                               [p]: { ...meta, title: val }
                             }));
                           }}
-                          className="w-full bg-[#111827] border border-[#1F2937] rounded-xl px-3 py-2 text-white placeholder-gray-600 focus:outline-none focus:border-indigo-500"
+                          className="w-full bg-paper border border-rule rounded-control px-3 py-2 text-ink placeholder:text-muted focus:outline-none focus:border-accent"
                           placeholder={`Enter title for ${p}...`}
                         />
                       </div>
@@ -1912,10 +1944,10 @@ function RepurposeContent() {
                     {/* Caption / Description / Text */}
                     <div>
                       <div className="flex justify-between mb-1">
-                        <label className="text-gray-400 font-medium">
+                        <label className="text-muted font-medium">
                           {p === 'x' ? 'Tweet Text (max 280)' : p === 'instagram' ? 'Instagram Caption' : 'Description / Copy'}
                         </label>
-                        <span className="text-[10px] text-gray-500 font-mono">
+                        <span className="text-[10px] text-muted font-mono tabular-nums">
                           {meta.description.length}/{p === 'x' ? '280' : p === 'instagram' ? '2200' : '5000'}
                         </span>
                       </div>
@@ -1930,7 +1962,7 @@ function RepurposeContent() {
                             [p]: { ...meta, description: val }
                           }));
                         }}
-                        className="w-full bg-[#111827] border border-[#1F2937] rounded-xl p-2.5 text-white placeholder-gray-600 focus:outline-none focus:border-indigo-500 resize-none font-mono text-[11px]"
+                        className="w-full bg-paper border border-rule rounded-control p-2.5 text-ink placeholder:text-muted focus:outline-none focus:border-accent resize-none font-mono text-[11px]"
                         placeholder={`Customized ${p} caption & copy...`}
                       />
                     </div>
@@ -1938,7 +1970,7 @@ function RepurposeContent() {
                     {/* Tags & Privacy */}
                     <div className="grid grid-cols-2 gap-3">
                       <div>
-                        <label className="text-gray-400 font-medium block mb-1">Hashtags / Tags</label>
+                        <label className="text-muted font-medium block mb-1">Hashtags / Tags</label>
                         <input
                           type="text"
                           value={meta.tags}
@@ -1949,13 +1981,13 @@ function RepurposeContent() {
                               [p]: { ...meta, tags: val }
                             }));
                           }}
-                          className="w-full bg-[#111827] border border-[#1F2937] rounded-xl px-3 py-2 text-white placeholder-gray-600 focus:outline-none focus:border-indigo-500 font-mono text-[11px]"
+                          className="w-full bg-paper border border-rule rounded-control px-3 py-2 text-ink placeholder:text-muted focus:outline-none focus:border-accent font-mono text-[11px]"
                           placeholder="tag1, tag2"
                         />
                       </div>
 
                       <div>
-                        <label className="text-gray-400 font-medium block mb-1">Privacy Level</label>
+                        <label className="text-muted font-medium block mb-1">Privacy Level</label>
                         <select
                           value={meta.privacy}
                           onChange={(e) => {
@@ -1965,11 +1997,11 @@ function RepurposeContent() {
                               [p]: { ...meta, privacy: val }
                             }));
                           }}
-                          className="w-full bg-[#111827] border border-[#1F2937] rounded-xl px-3 py-2 text-white focus:outline-none focus:border-indigo-500 font-bold"
+                          className="w-full bg-paper border border-rule rounded-control px-3 py-2 text-ink focus:outline-none focus:border-accent font-semibold"
                         >
-                          <option value="PRIVATE">🔒 Private / Self-Only</option>
-                          <option value="UNLISTED">🔗 Unlisted</option>
-                          <option value="PUBLIC">🌐 Public</option>
+                          <option value="PRIVATE">Private / Self-Only</option>
+                          <option value="UNLISTED">Unlisted</option>
+                          <option value="PUBLIC">Public</option>
                         </select>
                       </div>
                     </div>
@@ -1979,27 +2011,29 @@ function RepurposeContent() {
             </div>
 
             {/* Modal Actions */}
-            <div className="flex items-center justify-between pt-3 border-t border-[#1F2937]">
-              <span className="text-[11px] text-gray-500 flex items-center gap-1">
-                <Lock className="w-3 h-3 text-emerald-400" />
+            <div className="flex items-center justify-between pt-3 border-t border-rule">
+              <span className="text-[11px] text-muted flex items-center gap-1">
+                <Lock className="w-3 h-3 text-success" />
                 <span>Zero Plaintext Token Storage</span>
               </span>
 
               <div className="flex items-center gap-2">
                 <button
+                  type="button"
                   onClick={() => setIsPublishModalOpen(false)}
-                  className="px-3.5 py-1.5 rounded-xl bg-gray-800 hover:bg-gray-700 text-gray-300 text-xs font-semibold transition"
+                  className="px-3.5 py-1.5 rounded-control bg-paper-2 hover:bg-paper-3 border border-rule text-ink-2 hover:text-ink text-xs font-semibold transition-colors duration-150"
                 >
                   Cancel
                 </button>
 
                 <button
+                  type="button"
                   onClick={handleConfirmPublish}
                   disabled={isPublishing || selectedPlatforms.length === 0}
-                  className="flex items-center gap-1.5 px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-bold shadow-md shadow-indigo-600/30 transition disabled:opacity-50"
+                  className="flex items-center gap-1.5 px-4 py-2 rounded-control bg-primary-fill hover:bg-primary-fill-hover text-primary-ink text-xs font-semibold transition-colors duration-150 disabled:opacity-50"
                 >
                   {isPublishing ? <RefreshCw className="w-3.5 h-3.5 animate-spin" /> : <UploadCloud className="w-3.5 h-3.5" />}
-                  <span>{isPublishing ? "Dispatching Jobs..." : `Publish to ${selectedPlatforms.length} Platform(s)`}</span>
+                  <span className="tabular-nums">{isPublishing ? "Dispatching Jobs..." : `Publish to ${selectedPlatforms.length} Platform(s)`}</span>
                 </button>
               </div>
             </div>
@@ -2012,7 +2046,7 @@ function RepurposeContent() {
 
 export default function RepurposePage() {
   return (
-    <Suspense fallback={<div className="p-8 text-xs text-gray-500 font-mono">Loading Repurpose Studio...</div>}>
+    <Suspense fallback={<div className="p-8 text-xs text-muted font-mono">Loading Repurpose Studio...</div>}>
       <RepurposeContent />
     </Suspense>
   );

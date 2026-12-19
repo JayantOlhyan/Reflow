@@ -46,8 +46,9 @@ User
 
 ### Frontend
 - **Framework:** Next.js 16.3.3 (React 19)
-- **Styling:** Tailwind CSS v4, Framer Motion
-- **Icons:** Lucide React
+- **Styling & Design System:** Tailwind CSS v4 (`tokens.css` / `base.css` OKLCH matte graphite studio tokens with Coral signal accent), Framer Motion (`reducedMotion="user"`), Geist & Geist Mono typography
+- **Icons & Brand Marks:** Lucide React, geometric Reflow SVG mark & favicon, unified social platform & AI provider vector icons (`PlatformBadge`)
+- **Responsive Shell:** Sticky desktop sidebar, mobile slide-over navigation drawer, accessible `:focus-visible` states
 - **Language:** TypeScript 5
 
 ### Backend

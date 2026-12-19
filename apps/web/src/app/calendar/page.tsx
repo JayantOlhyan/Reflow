@@ -18,7 +18,8 @@ import {
   CalendarDays, 
   SlidersHorizontal,
   Lock,
-  RotateCcw
+  RotateCcw,
+  ArrowRight
 } from 'lucide-react';
 import { 
   CalendarEventItem, 
@@ -328,30 +329,30 @@ export default function CalendarPage() {
 
   const getPlatformIcon = (platform: string) => {
     switch (platform.toLowerCase()) {
-      case 'youtube': return <YoutubeIcon className="w-4 h-4 text-red-400" />;
-      case 'instagram': return <InstagramIcon className="w-4 h-4 text-pink-400" />;
-      case 'linkedin': return <LinkedinIcon className="w-4 h-4 text-blue-400" />;
-      case 'x': return <XIcon className="w-3.5 h-3.5 text-gray-300" />;
-      case 'facebook': return <FacebookIcon className="w-4 h-4 text-blue-500" />;
-      case 'tiktok': return <TiktokIcon className="w-4 h-4 text-cyan-400" />;
-      default: return <Share2 className="w-4 h-4 text-gray-400" />;
+      case 'youtube': return <YoutubeIcon className="w-4 h-4 text-error" />;
+      case 'instagram': return <InstagramIcon className="w-4 h-4 text-accent" />;
+      case 'linkedin': return <LinkedinIcon className="w-4 h-4 text-info" />;
+      case 'x': return <XIcon className="w-3.5 h-3.5 text-ink-2" />;
+      case 'facebook': return <FacebookIcon className="w-4 h-4 text-info" />;
+      case 'tiktok': return <TiktokIcon className="w-4 h-4 text-info" />;
+      default: return <Share2 className="w-4 h-4 text-muted" />;
     }
   };
 
   const getStatusBadge = (status: string) => {
     switch (status) {
       case 'SCHEDULED':
-        return <span className="text-[10px] font-bold text-amber-400 bg-amber-500/10 px-2 py-0.5 rounded border border-amber-500/30">Scheduled</span>;
+        return <span className="text-[10px] font-semibold text-warning bg-warning-soft px-2 py-0.5 rounded-keycap border border-warning-border">Scheduled</span>;
       case 'QUEUED':
-        return <span className="text-[10px] font-bold text-cyan-400 bg-cyan-500/10 px-2 py-0.5 rounded border border-cyan-500/30">Queued</span>;
+        return <span className="text-[10px] font-semibold text-info bg-info-soft px-2 py-0.5 rounded-keycap border border-info-border">Queued</span>;
       case 'PUBLISHED':
-        return <span className="text-[10px] font-bold text-emerald-400 bg-emerald-500/10 px-2 py-0.5 rounded border border-emerald-500/30">Published</span>;
+        return <span className="text-[10px] font-semibold text-success bg-success-soft px-2 py-0.5 rounded-keycap border border-success-border">Published</span>;
       case 'FAILED':
-        return <span className="text-[10px] font-bold text-red-400 bg-red-500/10 px-2 py-0.5 rounded border border-red-500/30">Failed</span>;
+        return <span className="text-[10px] font-semibold text-error bg-error-soft px-2 py-0.5 rounded-keycap border border-error-border">Failed</span>;
       case 'CANCELLED':
-        return <span className="text-[10px] font-bold text-gray-400 bg-gray-500/10 px-2 py-0.5 rounded border border-gray-500/30">Cancelled</span>;
+        return <span className="text-[10px] font-semibold text-muted bg-paper-2 px-2 py-0.5 rounded-keycap border border-rule">Cancelled</span>;
       default:
-        return <span className="text-[10px] font-bold text-gray-400 bg-gray-500/10 px-2 py-0.5 rounded">{status}</span>;
+        return <span className="text-[10px] font-semibold text-muted bg-paper-2 px-2 py-0.5 rounded-keycap border border-rule">{status}</span>;
     }
   };
 
@@ -388,30 +389,30 @@ export default function CalendarPage() {
   }, [dateRange, events, currentDate]);
 
   return (
-    <div className="space-y-6 animate-fadeIn pb-16">
+    <div className="space-y-6 pb-12">
       {/* Top Header */}
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-bold text-white tracking-tight flex items-center gap-2.5">
-            <CalendarDays className="w-6 h-6 text-indigo-400" />
+          <h1 className="text-2xl font-semibold font-display text-ink tracking-tight flex items-center gap-2.5">
+            <CalendarDays className="w-6 h-6 text-accent" />
             <span>Content Scheduler & Calendar</span>
           </h1>
-          <p className="text-xs text-gray-400 mt-0.5">
+          <p className="text-xs text-muted mt-0.5">
             Real server-side scheduling engine. Publications persist in PostgreSQL and dispatch through Redis background workers.
           </p>
         </div>
 
         <div className="flex flex-wrap items-center gap-3">
           {/* Timezone Selector */}
-          <div className="flex items-center gap-1.5 bg-[#111827] border border-[#1F2937] px-3 py-1.5 rounded-xl text-xs text-gray-300">
-            <Clock className="w-3.5 h-3.5 text-indigo-400" />
+          <div className="flex items-center gap-1.5 bg-paper border border-rule px-3 py-1.5 rounded-control text-xs text-ink-2">
+            <Clock className="w-3.5 h-3.5 text-accent" />
             <select
               value={selectedTimezone}
               onChange={(e) => setSelectedTimezone(e.target.value)}
-              className="bg-transparent text-white font-medium focus:outline-none cursor-pointer"
+              className="bg-transparent text-ink font-medium focus:outline-none cursor-pointer"
             >
               {COMMON_TIMEZONES.map(tz => (
-                <option key={tz.value} value={tz.value} className="bg-[#111827] text-white">
+                <option key={tz.value} value={tz.value} className="bg-paper text-ink">
                   {tz.label}
                 </option>
               ))}
@@ -420,8 +421,9 @@ export default function CalendarPage() {
 
           {/* Schedule Post CTA */}
           <button
+            type="button"
             onClick={openScheduleModal}
-            className="flex items-center gap-2 px-4 py-2 rounded-xl bg-gradient-to-r from-indigo-600 to-purple-600 hover:from-indigo-500 hover:to-purple-500 text-white text-xs font-bold shadow-md shadow-indigo-600/30 transition-all cursor-pointer"
+            className="flex items-center gap-2 px-4 py-2 rounded-control bg-primary-fill hover:bg-primary-fill-hover text-primary-ink text-xs font-semibold transition-colors duration-150 cursor-pointer"
           >
             <Plus className="w-4 h-4" />
             <span>Schedule Post</span>
@@ -431,14 +433,14 @@ export default function CalendarPage() {
 
       {/* Notification */}
       {notification && (
-        <div className={`p-4 rounded-xl flex items-center justify-between border ${
-          notification.type === 'success' ? 'bg-emerald-500/10 border-emerald-500/30 text-emerald-300' : 'bg-red-500/10 border-red-500/30 text-red-300'
+        <div className={`p-4 rounded-card flex items-center justify-between border ${
+          notification.type === 'success' ? 'bg-success-soft border-success-border text-success' : 'bg-error-soft border-error-border text-error'
         }`}>
           <div className="flex items-center gap-2 text-xs">
             {notification.type === 'success' ? <CheckCircle2 className="w-4 h-4" /> : <AlertCircle className="w-4 h-4" />}
             <span>{notification.message}</span>
           </div>
-          <button onClick={() => setNotification(null)} className="text-xs hover:underline opacity-80">
+          <button type="button" onClick={() => setNotification(null)} className="text-xs hover:underline opacity-80">
             Dismiss
           </button>
         </div>
@@ -447,30 +449,33 @@ export default function CalendarPage() {
       {/* Main Calendar View Container */}
       <div className="grid grid-cols-1 lg:grid-cols-4 gap-6">
         {/* Calendar Grid (3 Columns) */}
-        <div className="lg:col-span-3 bg-[#111827] border border-[#1F2937] rounded-2xl overflow-hidden shadow-xl flex flex-col">
+        <div className="lg:col-span-3 bg-paper border border-rule rounded-panel overflow-hidden flex flex-col">
           {/* Calendar Toolbar */}
-          <div className="p-4 border-b border-[#1F2937] flex flex-wrap items-center justify-between gap-3 bg-[#161B26]">
+          <div className="p-4 border-b border-rule flex flex-wrap items-center justify-between gap-3 bg-paper-2">
             <div className="flex items-center gap-3">
-              <h2 className="text-base font-bold text-white">
+              <h2 className="text-base font-semibold text-ink">
                 {dateRange.displayMonth}
               </h2>
               <div className="flex items-center gap-1">
                 <button
+                  type="button"
                   onClick={() => navigateDate('prev')}
-                  className="p-1.5 rounded-lg bg-[#111827] hover:bg-[#1F2937] text-gray-400 hover:text-white border border-[#1F2937] transition"
+                  className="p-1.5 rounded-control bg-paper hover:bg-paper-3 text-muted hover:text-ink border border-rule transition-colors duration-150"
                   title="Previous"
                 >
                   <ChevronLeft className="w-4 h-4" />
                 </button>
                 <button
+                  type="button"
                   onClick={() => navigateDate('today')}
-                  className="px-2.5 py-1 text-xs font-semibold rounded-lg bg-[#111827] hover:bg-[#1F2937] text-gray-300 hover:text-white border border-[#1F2937] transition"
+                  className="px-2.5 py-1 text-xs font-medium rounded-control bg-paper hover:bg-paper-3 text-ink-2 hover:text-ink border border-rule transition-colors duration-150"
                 >
                   Today
                 </button>
                 <button
+                  type="button"
                   onClick={() => navigateDate('next')}
-                  className="p-1.5 rounded-lg bg-[#111827] hover:bg-[#1F2937] text-gray-400 hover:text-white border border-[#1F2937] transition"
+                  className="p-1.5 rounded-control bg-paper hover:bg-paper-3 text-muted hover:text-ink border border-rule transition-colors duration-150"
                   title="Next"
                 >
                   <ChevronRight className="w-4 h-4" />
@@ -479,15 +484,16 @@ export default function CalendarPage() {
             </div>
 
             {/* View Mode Switcher */}
-            <div className="flex items-center gap-1 bg-[#111827] p-1 rounded-xl border border-[#1F2937]">
+            <div className="flex items-center gap-1 bg-paper p-1 rounded-control border border-rule">
               {(['month', 'week', 'day'] as const).map((mode) => (
                 <button
+                  type="button"
                   key={mode}
                   onClick={() => setViewMode(mode)}
-                  className={`px-3 py-1 rounded-lg text-xs font-bold uppercase tracking-wider transition-all ${
+                  className={`px-3 py-1 rounded-keycap text-xs font-medium capitalize transition-colors duration-150 ${
                     viewMode === mode
-                      ? 'bg-indigo-600 text-white shadow-md shadow-indigo-600/30'
-                      : 'text-gray-400 hover:text-white'
+                      ? 'bg-paper-3 text-ink border border-rule-2'
+                      : 'text-muted hover:text-ink'
                   }`}
                 >
                   {mode}
@@ -497,35 +503,35 @@ export default function CalendarPage() {
           </div>
 
           {/* Weekday Headers */}
-          <div className="grid grid-cols-7 border-b border-[#1F2937] text-center bg-[#0F141E] text-xs font-bold text-gray-400 py-2">
+          <div className="grid grid-cols-7 border-b border-rule text-center bg-paper-2 text-xs font-medium text-muted py-2">
             {['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'].map(day => (
               <div key={day}>{day}</div>
             ))}
           </div>
 
           {/* Month / Week Grid Days */}
-          <div className="grid grid-cols-7 min-h-[560px] divide-x divide-y divide-[#1F2937] bg-[#0B0D12]">
+          <div className="grid grid-cols-7 min-h-[560px] divide-x divide-y divide-rule bg-canvas">
             {daysInGrid.map((cell) => (
               <div
                 key={cell.dateKey}
-                className={`p-2 min-h-[110px] space-y-1.5 transition-colors ${
-                  cell.isCurrentMonth ? 'bg-[#0B0D12]' : 'bg-[#08090C]/60 text-gray-600'
-                } ${cell.isToday ? 'ring-1 ring-inset ring-indigo-500/50 bg-indigo-950/10' : ''}`}
+                className={`p-2 min-h-[110px] space-y-1.5 transition-colors duration-150 ${
+                  cell.isCurrentMonth ? 'bg-canvas' : 'bg-paper/40 text-muted'
+                } ${cell.isToday ? 'ring-1 ring-inset ring-accent-border bg-accent-soft' : ''}`}
               >
                 <div className="flex items-center justify-between">
                   <span
-                    className={`text-xs font-mono font-bold rounded-full w-5 h-5 flex items-center justify-center ${
+                    className={`text-xs font-mono font-semibold tabular-nums rounded-full w-5 h-5 flex items-center justify-center ${
                       cell.isToday
-                        ? 'bg-indigo-600 text-white'
+                        ? 'bg-primary-fill text-primary-ink'
                         : cell.isCurrentMonth
-                        ? 'text-gray-300'
-                        : 'text-gray-600'
+                        ? 'text-ink-2'
+                        : 'text-muted'
                     }`}
                   >
                     {cell.dayNum}
                   </span>
                   {cell.events.length > 0 && (
-                    <span className="text-[10px] font-bold text-gray-500">
+                    <span className="text-[10px] font-medium text-muted tabular-nums">
                       {cell.events.length} post{cell.events.length > 1 ? 's' : ''}
                     </span>
                   )}
@@ -539,21 +545,21 @@ export default function CalendarPage() {
                       <div
                         key={ev.id}
                         onClick={() => handleOpenDetail(ev)}
-                        className="p-1.5 rounded-lg bg-[#161B26] hover:bg-[#1F2937] border border-[#1F2937] cursor-pointer text-xs space-y-1 transition shadow-sm"
+                        className="p-1.5 rounded-control bg-paper hover:bg-paper-2 border border-rule cursor-pointer text-xs space-y-1 transition-colors duration-150"
                       >
                         <div className="flex items-center justify-between gap-1">
                           <div className="flex items-center gap-1 truncate">
                             {getPlatformIcon(ev.platform)}
-                            <span className="text-[11px] font-bold text-white truncate">
+                            <span className="text-[11px] font-semibold text-ink truncate">
                               {ev.title || ev.content_title}
                             </span>
                           </div>
-                          <span className="text-[9px] font-mono text-gray-400 shrink-0">
+                          <span className="text-[9px] font-mono text-muted shrink-0 tabular-nums">
                             {timePart}
                           </span>
                         </div>
                         <div className="flex items-center justify-between">
-                          <span className="text-[9px] text-gray-400 truncate max-w-[80px]">
+                          <span className="text-[9px] text-muted truncate max-w-[80px]">
                             {ev.account_name || ev.handle || ev.platform}
                           </span>
                           {getStatusBadge(ev.status)}
@@ -569,26 +575,28 @@ export default function CalendarPage() {
 
         {/* Upcoming Posts Sidebar (1 Column) */}
         <div className="space-y-4">
-          <div className="bg-[#111827] border border-[#1F2937] rounded-2xl p-5 space-y-4 shadow-xl">
-            <div className="flex items-center justify-between border-b border-[#1F2937] pb-3">
-              <h3 className="text-sm font-bold text-white flex items-center gap-2">
-                <Clock className="w-4 h-4 text-indigo-400" />
+          <div className="bg-paper border border-rule rounded-panel p-5 space-y-4">
+            <div className="flex items-center justify-between border-b border-rule pb-3">
+              <h3 className="text-sm font-semibold text-ink flex items-center gap-2">
+                <Clock className="w-4 h-4 text-accent" />
                 <span>Upcoming Posts</span>
               </h3>
-              <span className="text-[10px] font-mono text-emerald-400 bg-emerald-500/10 px-2 py-0.5 rounded border border-emerald-500/20">
+              <span className="text-[10px] font-mono text-success bg-success-soft px-2 py-0.5 rounded-keycap border border-success-border">
                 Server-Side Active
               </span>
             </div>
 
             {upcomingEvents.length === 0 ? (
               <div className="py-8 text-center space-y-2">
-                <CalendarIcon className="w-8 h-8 text-gray-600 mx-auto" />
-                <p className="text-xs text-gray-400 font-medium">No upcoming scheduled posts.</p>
+                <CalendarIcon className="w-8 h-8 text-muted mx-auto" />
+                <p className="text-xs text-muted font-medium">No upcoming scheduled posts.</p>
                 <button
+                  type="button"
                   onClick={openScheduleModal}
-                  className="text-xs text-indigo-400 hover:text-indigo-300 font-bold hover:underline"
+                  className="text-xs text-accent hover:underline font-semibold inline-flex items-center gap-1"
                 >
-                  Schedule one now →
+                  <span>Schedule one now</span>
+                  <ArrowRight className="w-3.5 h-3.5" />
                 </button>
               </div>
             ) : (
@@ -597,21 +605,21 @@ export default function CalendarPage() {
                   <div
                     key={ev.id}
                     onClick={() => handleOpenDetail(ev)}
-                    className="p-3 bg-[#161B26] hover:bg-[#1F2937] border border-[#1F2937] rounded-xl cursor-pointer space-y-2 transition"
+                    className="p-3 bg-paper-2 hover:bg-paper-3 border border-rule rounded-card cursor-pointer space-y-2 transition-colors duration-150"
                   >
                     <div className="flex items-center justify-between">
                       <div className="flex items-center gap-1.5">
                         {getPlatformIcon(ev.platform)}
-                        <span className="text-xs font-bold text-white truncate max-w-[130px]">
+                        <span className="text-xs font-semibold text-ink truncate max-w-[130px]">
                           {ev.title || ev.content_title}
                         </span>
                       </div>
                       {getStatusBadge(ev.status)}
                     </div>
 
-                    <div className="flex items-center justify-between text-[11px] text-gray-400 font-mono">
+                    <div className="flex items-center justify-between text-[11px] text-muted font-mono tabular-nums">
                       <span>{ev.scheduled_at_local}</span>
-                      <span className="text-gray-500">{ev.timezone}</span>
+                      <span className="text-muted">{ev.timezone}</span>
                     </div>
                   </div>
                 ))}
@@ -623,20 +631,20 @@ export default function CalendarPage() {
 
       {/* Schedule Post Modal */}
       {isScheduleModalOpen && (
-        <div className="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4 animate-fadeIn">
-          <div className="bg-[#111827] border border-[#1F2937] rounded-2xl w-full max-w-2xl p-6 space-y-5 shadow-2xl">
-            <div className="flex items-center justify-between border-b border-[#1F2937] pb-3">
-              <div className="flex items-center gap-2 text-white font-bold text-base">
-                <CalendarDays className="w-5 h-5 text-indigo-400" />
+        <div className="fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
+          <div className="bg-paper border border-rule-2 rounded-panel w-full max-w-2xl p-6 space-y-5">
+            <div className="flex items-center justify-between border-b border-rule pb-3">
+              <div className="flex items-center gap-2 text-ink font-semibold text-base">
+                <CalendarDays className="w-5 h-5 text-accent" />
                 <span>Schedule Multi-Platform Post</span>
               </div>
-              <button onClick={() => setIsScheduleModalOpen(false)} className="text-gray-400 hover:text-white">
+              <button type="button" onClick={() => setIsScheduleModalOpen(false)} className="text-muted hover:text-ink transition-colors duration-150">
                 <X className="w-5 h-5" />
               </button>
             </div>
 
             {scheduleFeedback && (
-              <div className="p-3 bg-red-500/10 border border-red-500/30 rounded-xl text-xs text-red-300">
+              <div className="p-3 bg-error-soft border border-error-border rounded-control text-xs text-error">
                 {scheduleFeedback}
               </div>
             )}
@@ -645,7 +653,7 @@ export default function CalendarPage() {
               {/* 1. Content & Variant Picker */}
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <label className="text-gray-400 font-medium block mb-1">Source Content Asset</label>
+                  <label className="text-muted font-medium block mb-1">Source Content Asset</label>
                   <select
                     value={selectedContentId}
                     onChange={(e) => {
@@ -655,7 +663,7 @@ export default function CalendarPage() {
                         setSelectedVariantId(c.variants[0].id);
                       }
                     }}
-                    className="w-full bg-[#161B26] border border-[#1F2937] rounded-xl px-3 py-2 text-white font-medium focus:outline-none focus:border-indigo-500"
+                    className="w-full bg-paper-2 border border-rule rounded-control px-3 py-2 text-ink font-medium focus:outline-none focus:border-accent-border"
                   >
                     {contents.map((c) => (
                       <option key={c.id} value={c.id}>
@@ -666,19 +674,19 @@ export default function CalendarPage() {
                 </div>
 
                 <div>
-                  <label className="text-gray-400 font-medium block mb-1">Date & Timezone</label>
+                  <label className="text-muted font-medium block mb-1">Date & Timezone</label>
                   <div className="flex items-center gap-1.5">
                     <input
                       type="date"
                       value={scheduleDate}
                       onChange={(e) => setScheduleDate(e.target.value)}
-                      className="w-full bg-[#161B26] border border-[#1F2937] rounded-xl px-3 py-2 text-white font-medium focus:outline-none focus:border-indigo-500 font-mono text-xs"
+                      className="w-full bg-paper-2 border border-rule rounded-control px-3 py-2 text-ink font-medium focus:outline-none focus:border-accent-border font-mono text-xs tabular-nums"
                     />
                     <input
                       type="time"
                       value={scheduleTime}
                       onChange={(e) => setScheduleTime(e.target.value)}
-                      className="w-28 bg-[#161B26] border border-[#1F2937] rounded-xl px-3 py-2 text-white font-medium focus:outline-none focus:border-indigo-500 font-mono text-xs"
+                      className="w-28 bg-paper-2 border border-rule rounded-control px-3 py-2 text-ink font-medium focus:outline-none focus:border-accent-border font-mono text-xs tabular-nums"
                     />
                   </div>
                 </div>
@@ -686,7 +694,7 @@ export default function CalendarPage() {
 
               {/* 2. Platform Destination Selector */}
               <div className="space-y-1.5">
-                <label className="text-gray-400 font-medium block">Target Social Destinations</label>
+                <label className="text-muted font-medium block">Target Social Destinations</label>
                 <div className="grid grid-cols-3 sm:grid-cols-6 gap-2">
                   {[
                     { id: 'youtube', label: 'YouTube', icon: YoutubeIcon },
@@ -730,26 +738,26 @@ export default function CalendarPage() {
                             setActiveModalTab(p.id);
                           }
                         }}
-                        className={`p-2.5 rounded-xl border flex flex-col items-center gap-1.5 transition text-xs font-semibold ${
+                        className={`p-2.5 rounded-card border flex flex-col items-center gap-1.5 transition-colors duration-150 text-xs font-medium ${
                           isDisabled
-                            ? 'bg-[#161B26]/30 border-gray-800/60 text-gray-600 cursor-not-allowed opacity-60'
+                            ? 'bg-paper-2/40 border-rule text-muted cursor-not-allowed opacity-60'
                             : isSelected
-                            ? 'bg-indigo-600/20 border-indigo-500 text-white shadow-md'
+                            ? 'bg-accent-soft border-accent-border text-ink'
                             : isConnected
-                            ? 'bg-[#161B26] border-[#1F2937] text-gray-300'
-                            : 'bg-[#161B26]/50 border-dashed border-gray-800 text-gray-500'
+                            ? 'bg-paper-2 border-rule text-ink-2 hover:border-rule-2'
+                            : 'bg-paper-2/50 border-dashed border-rule text-muted'
                         }`}
                       >
                         <Icon className="w-4 h-4" />
                         <span className="text-[11px]">{p.label}</span>
                         {isDisabled ? (
-                          <span className="text-[8px] text-gray-500 font-mono">Unsupported</span>
+                          <span className="text-[8px] text-muted font-mono">Unsupported</span>
                         ) : isSelected ? (
-                          <CheckCircle2 className="w-3 h-3 text-indigo-400" />
+                          <CheckCircle2 className="w-3 h-3 text-accent" />
                         ) : isConnected ? (
-                          <span className="w-1.5 h-1.5 rounded-full bg-emerald-400" />
+                          <span className="w-1.5 h-1.5 rounded-full bg-success" />
                         ) : (
-                          <span className="text-[8px] text-amber-400 font-mono">Connect</span>
+                          <span className="text-[8px] text-warning font-mono">Connect</span>
                         )}
                       </button>
                     );
@@ -758,20 +766,20 @@ export default function CalendarPage() {
               </div>
 
               {/* 3. Destination Specific Metadata */}
-              <div className="space-y-3 bg-[#161B26] border border-[#1F2937] rounded-xl p-4">
-                <div className="flex items-center justify-between border-b border-[#1F2937] pb-2">
+              <div className="space-y-3 bg-paper-2 border border-rule rounded-card p-4">
+                <div className="flex items-center justify-between border-b border-rule pb-2">
                   <div className="flex items-center gap-2">
-                    <span className="text-xs font-bold text-gray-300">Customize Copy:</span>
+                    <span className="text-xs font-semibold text-ink-2">Customize Copy:</span>
                     <div className="flex items-center gap-1">
                       {selectedPlatforms.map(p => (
                         <button
                           key={p}
                           type="button"
                           onClick={() => setActiveModalTab(p)}
-                          className={`px-2.5 py-1 rounded-lg text-[11px] font-bold uppercase tracking-wider transition ${
+                          className={`px-2.5 py-1 rounded-keycap text-[11px] font-medium capitalize transition-colors duration-150 ${
                             activeModalTab === p
-                              ? 'bg-indigo-600 text-white'
-                              : 'text-gray-400 hover:text-white bg-[#111827]'
+                              ? 'bg-paper-3 text-ink border border-rule-2'
+                              : 'text-muted hover:text-ink bg-paper'
                           }`}
                         >
                           {p}
@@ -779,7 +787,7 @@ export default function CalendarPage() {
                       ))}
                     </div>
                   </div>
-                  <span className="text-[10px] font-mono text-emerald-400">
+                  <span className="text-[10px] font-mono text-success">
                     IANA: {selectedTimezone}
                   </span>
                 </div>
@@ -792,7 +800,7 @@ export default function CalendarPage() {
                   return (
                     <div className="space-y-3 text-xs">
                       <div>
-                        <label className="text-gray-400 font-medium block mb-1">Target Account</label>
+                        <label className="text-muted font-medium block mb-1">Target Account</label>
                         {matchingConns.length > 0 ? (
                           <select
                             value={meta.connectionId}
@@ -800,7 +808,7 @@ export default function CalendarPage() {
                               const val = e.target.value;
                               setPlatformMetaMap(prev => ({ ...prev, [p]: { ...meta, connectionId: val } }));
                             }}
-                            className="w-full bg-[#111827] border border-[#1F2937] rounded-xl px-3 py-2 text-white font-medium"
+                            className="w-full bg-paper border border-rule rounded-control px-3 py-2 text-ink font-medium"
                           >
                             {matchingConns.map((c) => (
                               <option key={c.id} value={c.id}>
@@ -809,16 +817,16 @@ export default function CalendarPage() {
                             ))}
                           </select>
                         ) : (
-                          <div className="p-2.5 bg-amber-500/10 border border-amber-500/30 rounded-xl flex items-center justify-between text-amber-300 text-[11px]">
+                          <div className="p-2.5 bg-warning-soft border border-warning-border rounded-control flex items-center justify-between text-warning text-[11px]">
                             <span>No connected {p.toUpperCase()} account.</span>
-                            <a href="/connections" className="underline font-bold text-white">Connect</a>
+                            <a href="/connections" className="underline font-semibold text-ink">Connect</a>
                           </div>
                         )}
                       </div>
 
                       {['youtube', 'linkedin', 'facebook', 'tiktok'].includes(p) && (
                         <div>
-                          <label className="text-gray-400 font-medium block mb-1">Title</label>
+                          <label className="text-muted font-medium block mb-1">Title</label>
                           <input
                             type="text"
                             value={meta.title}
@@ -826,13 +834,13 @@ export default function CalendarPage() {
                               const val = e.target.value;
                               setPlatformMetaMap(prev => ({ ...prev, [p]: { ...meta, title: val } }));
                             }}
-                            className="w-full bg-[#111827] border border-[#1F2937] rounded-xl px-3 py-2 text-white"
+                            className="w-full bg-paper border border-rule rounded-control px-3 py-2 text-ink"
                           />
                         </div>
                       )}
 
                       <div>
-                        <label className="text-gray-400 font-medium block mb-1">
+                        <label className="text-muted font-medium block mb-1">
                           {p === 'x' ? 'Tweet Text (max 280)' : 'Caption & Description'}
                         </label>
                         <textarea
@@ -843,7 +851,7 @@ export default function CalendarPage() {
                             const val = e.target.value;
                             setPlatformMetaMap(prev => ({ ...prev, [p]: { ...meta, description: val } }));
                           }}
-                          className="w-full bg-[#111827] border border-[#1F2937] rounded-xl p-2.5 text-white font-mono text-[11px] resize-none"
+                          className="w-full bg-paper border border-rule rounded-control p-2.5 text-ink font-mono text-[11px] resize-none"
                         />
                       </div>
                     </div>
@@ -853,24 +861,26 @@ export default function CalendarPage() {
             </div>
 
             {/* Modal Actions */}
-            <div className="flex items-center justify-between pt-3 border-t border-[#1F2937]">
-              <span className="text-[11px] text-gray-500 flex items-center gap-1">
-                <Lock className="w-3 h-3 text-emerald-400" />
+            <div className="flex items-center justify-between pt-3 border-t border-rule">
+              <span className="text-[11px] text-muted flex items-center gap-1">
+                <Lock className="w-3 h-3 text-success" />
                 <span>UTC Authority Engine</span>
               </span>
 
               <div className="flex items-center gap-2">
                 <button
+                  type="button"
                   onClick={() => setIsScheduleModalOpen(false)}
-                  className="px-3.5 py-1.5 rounded-xl bg-gray-800 hover:bg-gray-700 text-gray-300 text-xs font-semibold transition"
+                  className="px-3.5 py-1.5 rounded-control bg-paper-2 hover:bg-paper-3 border border-rule text-ink-2 text-xs font-medium transition-colors duration-150"
                 >
                   Cancel
                 </button>
 
                 <button
+                  type="button"
                   onClick={handleConfirmSchedule}
                   disabled={isSubmittingSchedule || selectedPlatforms.length === 0}
-                  className="flex items-center gap-1.5 px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-bold shadow-md shadow-indigo-600/30 transition disabled:opacity-50 cursor-pointer"
+                  className="flex items-center gap-1.5 px-4 py-2 rounded-control bg-primary-fill hover:bg-primary-fill-hover text-primary-ink text-xs font-semibold transition-colors duration-150 disabled:opacity-50 cursor-pointer tabular-nums"
                 >
                   {isSubmittingSchedule ? <RefreshCw className="w-3.5 h-3.5 animate-spin" /> : <CalendarIcon className="w-3.5 h-3.5" />}
                   <span>{isSubmittingSchedule ? "Persisting Schedule..." : `Schedule (${selectedPlatforms.length} Destinations)`}</span>
@@ -883,44 +893,44 @@ export default function CalendarPage() {
 
       {/* Event Detail & Reschedule Drawer */}
       {isDetailOpen && selectedEvent && (
-        <div className="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4 animate-fadeIn">
-          <div className="bg-[#111827] border border-[#1F2937] rounded-2xl w-full max-w-lg p-6 space-y-5 shadow-2xl">
-            <div className="flex items-center justify-between border-b border-[#1F2937] pb-3">
-              <div className="flex items-center gap-2.5 text-white font-bold text-base">
+        <div className="fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
+          <div className="bg-paper border border-rule-2 rounded-panel w-full max-w-lg p-6 space-y-5">
+            <div className="flex items-center justify-between border-b border-rule pb-3">
+              <div className="flex items-center gap-2.5 text-ink font-semibold text-base">
                 {getPlatformIcon(selectedEvent.platform)}
                 <span className="capitalize">{selectedEvent.platform} Publication</span>
               </div>
-              <button onClick={() => setIsDetailOpen(false)} className="text-gray-400 hover:text-white">
+              <button type="button" onClick={() => setIsDetailOpen(false)} className="text-muted hover:text-ink transition-colors duration-150">
                 <X className="w-5 h-5" />
               </button>
             </div>
 
             <div className="space-y-3 text-xs">
-              <div className="bg-[#161B26] p-3.5 rounded-xl border border-[#1F2937] space-y-2">
+              <div className="bg-paper-2 p-3.5 rounded-card border border-rule space-y-2">
                 <div className="flex items-center justify-between">
-                  <span className="text-gray-400">Content:</span>
-                  <span className="font-bold text-white">{selectedEvent.content_title}</span>
+                  <span className="text-muted">Content:</span>
+                  <span className="font-semibold text-ink">{selectedEvent.content_title}</span>
                 </div>
                 <div className="flex items-center justify-between">
-                  <span className="text-gray-400">Account:</span>
-                  <span className="font-mono text-gray-200">{selectedEvent.account_name || selectedEvent.handle || 'Default Account'}</span>
+                  <span className="text-muted">Account:</span>
+                  <span className="font-mono text-ink-2">{selectedEvent.account_name || selectedEvent.handle || 'Default Account'}</span>
                 </div>
                 <div className="flex items-center justify-between">
-                  <span className="text-gray-400">Status:</span>
+                  <span className="text-muted">Status:</span>
                   <div>{getStatusBadge(selectedEvent.status)}</div>
                 </div>
                 <div className="flex items-center justify-between">
-                  <span className="text-gray-400">Scheduled Time:</span>
-                  <span className="font-mono text-indigo-300 font-bold">{selectedEvent.scheduled_at_local} ({selectedEvent.timezone})</span>
+                  <span className="text-muted">Scheduled Time:</span>
+                  <span className="font-mono text-accent font-semibold tabular-nums">{selectedEvent.scheduled_at_local} ({selectedEvent.timezone})</span>
                 </div>
                 {selectedEvent.external_url && (
-                  <div className="flex items-center justify-between pt-1 border-t border-[#1F2937]">
-                    <span className="text-gray-400">Live Post:</span>
+                  <div className="flex items-center justify-between pt-1 border-t border-rule">
+                    <span className="text-muted">Live Post:</span>
                     <a
                       href={selectedEvent.external_url}
                       target="_blank"
                       rel="noreferrer"
-                      className="text-indigo-400 hover:underline flex items-center gap-1 font-bold"
+                      className="text-accent hover:underline flex items-center gap-1 font-semibold"
                     >
                       <span>View on {selectedEvent.platform}</span>
                       <ExternalLink className="w-3 h-3" />
@@ -931,25 +941,26 @@ export default function CalendarPage() {
 
               {/* Reschedule Section (if in SCHEDULED state) */}
               {selectedEvent.status === 'SCHEDULED' && (
-                <div className="space-y-2 pt-2 border-t border-[#1F2937]">
-                  <label className="text-xs font-bold text-gray-300 block">Reschedule Publication</label>
+                <div className="space-y-2 pt-2 border-t border-rule">
+                  <label className="text-xs font-semibold text-ink-2 block">Reschedule Publication</label>
                   <div className="flex items-center gap-2">
                     <input
                       type="date"
                       value={rescheduleDate}
                       onChange={(e) => setRescheduleDate(e.target.value)}
-                      className="w-full bg-[#161B26] border border-[#1F2937] rounded-xl px-3 py-2 text-white font-mono text-xs"
+                      className="w-full bg-paper-2 border border-rule rounded-control px-3 py-2 text-ink font-mono text-xs tabular-nums"
                     />
                     <input
                       type="time"
                       value={rescheduleTime}
                       onChange={(e) => setRescheduleTime(e.target.value)}
-                      className="w-28 bg-[#161B26] border border-[#1F2937] rounded-xl px-3 py-2 text-white font-mono text-xs"
+                      className="w-28 bg-paper-2 border border-rule rounded-control px-3 py-2 text-ink font-mono text-xs tabular-nums"
                     />
                     <button
+                      type="button"
                       onClick={handleReschedule}
                       disabled={isRescheduling}
-                      className="px-3.5 py-2 bg-indigo-600 hover:bg-indigo-500 text-white rounded-xl font-bold transition flex items-center gap-1"
+                      className="px-3.5 py-2 bg-primary-fill hover:bg-primary-fill-hover text-primary-ink rounded-control font-semibold transition-colors duration-150 flex items-center gap-1"
                     >
                       {isRescheduling && <RefreshCw className="w-3 h-3 animate-spin" />}
                       <span>Save</span>
@@ -959,12 +970,13 @@ export default function CalendarPage() {
               )}
             </div>
 
-            <div className="flex items-center justify-between pt-3 border-t border-[#1F2937]">
+            <div className="flex items-center justify-between pt-3 border-t border-rule">
               {selectedEvent.status === 'SCHEDULED' ? (
                 <button
+                  type="button"
                   onClick={handleCancelPublication}
                   disabled={isCancelling}
-                  className="px-3 py-1.5 rounded-xl bg-red-500/10 hover:bg-red-500/20 text-red-400 border border-red-500/30 text-xs font-bold transition"
+                  className="px-3 py-1.5 rounded-control bg-error-soft hover:bg-error-soft text-error border border-error-border text-xs font-semibold transition-colors duration-150"
                 >
                   {isCancelling ? "Cancelling..." : "Cancel Schedule"}
                 </button>
@@ -973,8 +985,9 @@ export default function CalendarPage() {
               )}
 
               <button
+                type="button"
                 onClick={() => setIsDetailOpen(false)}
-                className="px-4 py-2 bg-gray-800 hover:bg-gray-700 text-gray-300 rounded-xl text-xs font-semibold transition"
+                className="px-4 py-2 bg-paper-2 hover:bg-paper-3 border border-rule text-ink-2 rounded-control text-xs font-medium transition-colors duration-150"
               >
                 Close
               </button>

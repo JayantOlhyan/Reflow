@@ -158,15 +158,15 @@ export default function ExperimentsPage() {
   };
 
   return (
-    <div className="space-y-6 pb-12 text-gray-200">
+    <div className="space-y-6 pb-12 text-ink-2">
       {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-bold text-white tracking-tight flex items-center gap-2">
-            <Beaker className="w-6 h-6 text-indigo-400" />
+          <h1 className="text-2xl font-bold text-ink tracking-tight flex items-center gap-2">
+            <Beaker className="w-6 h-6 text-accent" />
             Content Experimentation Hub
           </h1>
-          <p className="text-xs text-gray-400 mt-1">
+          <p className="text-xs text-muted mt-1">
             Design controlled A/B tests, measure content hypotheses, and calculate statistical confidence.
           </p>
         </div>
@@ -175,15 +175,16 @@ export default function ExperimentsPage() {
           <a
             href={api.exportExperimentsCsvUrl()}
             download="experiments_export.csv"
-            className="flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-gray-400 hover:text-white bg-[#111827] border border-[#1F2937] hover:bg-[#161B26] rounded-xl transition-colors"
+            className="flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-muted hover:text-ink bg-paper border border-rule hover:bg-paper-2 rounded-control transition-colors duration-150"
           >
             <Download className="w-3.5 h-3.5" />
             Export CSV
           </a>
 
           <button
+            type="button"
             onClick={() => setShowWizard(true)}
-            className="flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-white bg-indigo-600 hover:bg-indigo-500 rounded-xl shadow-sm transition-colors"
+            className="flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-primary-ink bg-primary-fill hover:bg-primary-fill-hover rounded-control transition-colors duration-150"
           >
             <Plus className="w-3.5 h-3.5" />
             New Experiment
@@ -192,7 +193,7 @@ export default function ExperimentsPage() {
       </div>
 
       {errorMsg && (
-        <div className="bg-rose-500/10 border border-rose-500/20 text-rose-400 px-4 py-3 rounded-xl text-xs flex items-center gap-2">
+        <div className="bg-error-soft border border-error-border text-error px-4 py-3 rounded-card text-xs flex items-center gap-2">
           <XCircle className="w-4 h-4 shrink-0" />
           <span>{errorMsg}</span>
         </div>
@@ -202,20 +203,21 @@ export default function ExperimentsPage() {
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
         {/* Left Col: Experiments List */}
         <div className="lg:col-span-1 space-y-4">
-          <div className="bg-[#111827] border border-[#1F2937] rounded-xl p-4">
-            <h2 className="text-sm font-semibold text-white mb-3">Experiments</h2>
+          <div className="bg-paper border border-rule rounded-card p-4">
+            <h2 className="text-sm font-semibold text-ink mb-3">Experiments</h2>
 
             {loadingList ? (
               <div className="flex items-center justify-center py-12">
-                <RefreshCw className="w-5 h-5 text-gray-500 animate-spin" />
+                <RefreshCw className="w-5 h-5 text-muted animate-spin" />
               </div>
             ) : experiments.length === 0 ? (
-              <div className="text-center py-12 border-2 border-dashed border-[#1F2937] rounded-lg">
-                <Beaker className="w-8 h-8 text-gray-600 mx-auto mb-2" />
-                <p className="text-xs text-gray-400">No experiments defined yet.</p>
+              <div className="text-center py-12 border-2 border-dashed border-rule rounded-control">
+                <Beaker className="w-8 h-8 text-muted mx-auto mb-2" />
+                <p className="text-xs text-muted">No experiments defined yet.</p>
                 <button
+                  type="button"
                   onClick={() => setShowWizard(true)}
-                  className="mt-3 text-xs text-indigo-400 hover:underline font-semibold"
+                  className="mt-3 text-xs text-accent hover:underline font-semibold"
                 >
                   Create one now
                 </button>
@@ -224,28 +226,29 @@ export default function ExperimentsPage() {
               <div className="space-y-2 max-h-[600px] overflow-y-auto pr-1">
                 {experiments.map((exp) => (
                   <button
+                    type="button"
                     key={exp.id}
                     onClick={() => handleViewDetails(exp.id)}
-                    className={`w-full text-left p-3 rounded-lg border transition-all ${
+                    className={`w-full text-left p-3 rounded-control border transition-colors duration-150 ${
                       selectedExp?.experiment.id === exp.id
-                        ? 'bg-indigo-600/10 border-indigo-500/40 text-white'
-                        : 'bg-[#161B26]/40 border-[#1F2937] hover:border-gray-700 hover:bg-[#161B26]/80'
+                        ? 'bg-accent-soft border-accent-border text-ink'
+                        : 'bg-paper-2/50 border-rule hover:border-rule-2 hover:bg-paper-2'
                     }`}
                   >
                     <div className="flex items-start justify-between gap-2">
-                      <h3 className="text-xs font-semibold truncate text-white">{exp.name}</h3>
+                      <h3 className="text-xs font-semibold truncate text-ink">{exp.name}</h3>
                       <span className={`text-[10px] px-1.5 py-0.5 rounded-full font-medium shrink-0 ${
-                        exp.status === 'COMPLETED' ? 'bg-emerald-500/10 text-emerald-400 border border-emerald-500/20' :
-                        exp.status === 'RUNNING' ? 'bg-indigo-500/10 text-indigo-400 border border-indigo-500/20' :
-                        exp.status === 'INSUFFICIENT_DATA' ? 'bg-amber-500/10 text-amber-400 border border-amber-500/20' :
-                        'bg-gray-500/10 text-gray-400 border border-gray-500/20'
+                        exp.status === 'COMPLETED' ? 'bg-success-soft text-success border border-success-border' :
+                        exp.status === 'RUNNING' ? 'bg-accent-soft text-accent-ink border border-accent-border' :
+                        exp.status === 'INSUFFICIENT_DATA' ? 'bg-warning-soft text-warning border border-warning-border' :
+                        'bg-paper-3 text-muted border border-rule'
                       }`}>
                         {exp.status}
                       </span>
                     </div>
-                    <p className="text-[10px] text-gray-400 line-clamp-2 mt-1">{exp.hypothesis}</p>
+                    <p className="text-[10px] text-muted line-clamp-2 mt-1">{exp.hypothesis}</p>
                     
-                    <div className="flex items-center justify-between text-[9px] text-gray-500 mt-2.5 pt-2 border-t border-[#1f2937]/50">
+                    <div className="flex items-center justify-between text-[9px] text-muted mt-2.5 pt-2 border-t border-rule/60">
                       <span>Scope: {exp.scope}</span>
                       <span className="capitalize">{exp.platform}</span>
                     </div>
@@ -259,24 +262,24 @@ export default function ExperimentsPage() {
         {/* Right Col: Detail & Evaluation Scorecard */}
         <div className="lg:col-span-2 space-y-6">
           {loadingDetails ? (
-            <div className="bg-[#111827] border border-[#1F2937] rounded-xl p-8 flex items-center justify-center min-h-[400px]">
-              <RefreshCw className="w-6 h-6 text-gray-500 animate-spin" />
+            <div className="bg-paper border border-rule rounded-card p-8 flex items-center justify-center min-h-[400px]">
+              <RefreshCw className="w-6 h-6 text-muted animate-spin" />
             </div>
           ) : selectedExp ? (
-            <div className="bg-[#111827] border border-[#1F2937] rounded-xl p-6 space-y-6">
+            <div className="bg-paper border border-rule rounded-card p-6 space-y-6">
               {/* Detail Header */}
-              <div className="flex items-start justify-between gap-4 border-b border-[#1F2937] pb-4">
+              <div className="flex items-start justify-between gap-4 border-b border-rule pb-4">
                 <div>
                   <div className="flex items-center gap-2">
-                    <span className="text-[10px] px-2 py-0.5 rounded-full font-medium bg-[#161B26] border border-[#1F2937] text-gray-400 capitalize">
+                    <span className="text-[10px] px-2 py-0.5 rounded-full font-medium bg-paper-2 border border-rule text-muted capitalize">
                       {selectedExp.experiment.platform}
                     </span>
-                    <span className="text-[10px] px-2 py-0.5 rounded-full font-medium bg-[#161B26] border border-[#1F2937] text-gray-400">
+                    <span className="text-[10px] px-2 py-0.5 rounded-full font-medium bg-paper-2 border border-rule text-muted">
                       Scope: {selectedExp.experiment.scope}
                     </span>
                   </div>
-                  <h2 className="text-base font-bold text-white mt-2">{selectedExp.experiment.name}</h2>
-                  <p className="text-xs text-indigo-400 mt-1 italic">
+                  <h2 className="text-base font-bold text-ink mt-2">{selectedExp.experiment.name}</h2>
+                  <p className="text-xs text-accent mt-1 italic">
                     Hypothesis: "{selectedExp.experiment.hypothesis}"
                   </p>
                 </div>
@@ -284,9 +287,10 @@ export default function ExperimentsPage() {
                 <div className="flex items-center gap-2">
                   {selectedExp.experiment.status === 'DRAFT' && (
                     <button
+                      type="button"
                       onClick={() => handleStartExperiment(selectedExp.experiment.id)}
                       disabled={starting === selectedExp.experiment.id}
-                      className="flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-white bg-indigo-600 hover:bg-indigo-500 disabled:opacity-50 rounded-xl transition-colors"
+                      className="flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-primary-ink bg-primary-fill hover:bg-primary-fill-hover disabled:opacity-50 rounded-control transition-colors duration-150"
                     >
                       {starting === selectedExp.experiment.id ? (
                         <RefreshCw className="w-3 h-3 animate-spin" />
@@ -299,9 +303,10 @@ export default function ExperimentsPage() {
 
                   {selectedExp.experiment.status === 'RUNNING' && (
                     <button
+                      type="button"
                       onClick={() => handleRefreshExperiment(selectedExp.experiment.id)}
                       disabled={refreshing === selectedExp.experiment.id}
-                      className="flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-gray-300 bg-[#161B26] border border-[#1F2937] hover:bg-[#1f293d] disabled:opacity-50 rounded-xl transition-colors"
+                      className="flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-ink-2 bg-paper-2 border border-rule hover:bg-paper-3 disabled:opacity-50 rounded-control transition-colors duration-150"
                     >
                       <RefreshCw className={`w-3 h-3 ${refreshing === selectedExp.experiment.id ? 'animate-spin' : ''}`} />
                       Refresh Data
@@ -312,8 +317,8 @@ export default function ExperimentsPage() {
 
               {/* Design Warnings */}
               {selectedExp.warnings && selectedExp.warnings.length > 0 && (
-                <div className="bg-amber-500/10 border border-amber-500/20 text-amber-400 p-4 rounded-xl space-y-2">
-                  <div className="flex items-center gap-1.5 font-bold text-xs text-amber-300">
+                <div className="bg-warning-soft border border-warning-border text-warning p-4 rounded-card space-y-2">
+                  <div className="flex items-center gap-1.5 font-bold text-xs text-warning">
                     <AlertTriangle className="w-4 h-4 shrink-0" />
                     Potential Confounds & Flaws Detected
                   </div>
@@ -327,35 +332,35 @@ export default function ExperimentsPage() {
 
               {/* Scorecard / Evaluation Results */}
               <div className="space-y-4">
-                <h3 className="text-xs font-semibold text-white">Statistical Scorecard</h3>
+                <h3 className="text-xs font-semibold text-ink">Statistical Scorecard</h3>
 
                 {selectedExp.experiment.status === 'DRAFT' ? (
-                  <div className="text-center py-12 bg-[#161B26]/30 border border-[#1F2937] rounded-xl">
-                    <Play className="w-8 h-8 text-gray-600 mx-auto mb-2" />
-                    <p className="text-xs text-white font-medium">Experiment is in Draft</p>
-                    <p className="text-[10px] text-gray-500 mt-1 max-w-sm mx-auto">
+                  <div className="text-center py-12 bg-paper-2/40 border border-rule rounded-card">
+                    <Play className="w-8 h-8 text-muted mx-auto mb-2" />
+                    <p className="text-xs text-ink font-medium">Experiment is in Draft</p>
+                    <p className="text-[10px] text-muted mt-1 max-w-sm mx-auto">
                       Click the "Start Test" button above to transition it to running and begin evaluating metrics snapshots.
                     </p>
                   </div>
                 ) : selectedExp.results.length === 0 ? (
-                  <div className="text-center py-12 bg-indigo-950/10 border border-indigo-900/20 text-indigo-400 rounded-xl space-y-2">
-                    <Database className="w-8 h-8 mx-auto text-indigo-500" />
-                    <p className="text-xs font-bold text-indigo-300">Honest Evaluation: Pending Data Alignment</p>
-                    <p className="text-[10px] text-gray-400 max-w-md mx-auto px-4">
+                  <div className="text-center py-12 bg-accent-soft border border-accent-border text-accent-ink rounded-card space-y-2">
+                    <Database className="w-8 h-8 mx-auto text-accent" />
+                    <p className="text-xs font-bold text-ink">Honest Evaluation: Pending Data Alignment</p>
+                    <p className="text-[10px] text-muted max-w-md mx-auto px-4">
                       All control and treatment observations must be evaluated at equivalent times since publish (e.g. 24h window).
                       If publications are younger than the target age, evaluation remains pending to prevent pre-mature age bias.
                     </p>
-                    <div className="text-[10px] bg-indigo-950/40 px-3 py-1.5 rounded-lg inline-block text-gray-400">
+                    <div className="text-[10px] bg-paper-2 border border-rule px-3 py-1.5 rounded-control inline-block text-muted tabular-nums">
                       Sample Size: {selectedExp.variants.length} / Min Required: {selectedExp.experiment.minimum_sample_size}
                     </div>
                   </div>
                 ) : (
                   <div className="space-y-6">
                     {/* Scorecard Table */}
-                    <div className="overflow-x-auto border border-[#1F2937] rounded-xl bg-[#161B26]/20">
+                    <div className="overflow-x-auto border border-rule rounded-card bg-paper-2/30">
                       <table className="w-full text-left text-xs border-collapse">
                         <thead>
-                          <tr className="bg-[#161B26]/50 border-b border-[#1F2937] text-gray-400 font-medium">
+                          <tr className="bg-paper-2 border-b border-rule text-muted font-medium">
                             <th className="p-3">Variant</th>
                             <th className="p-3">Role</th>
                             <th className="p-3">Sample (n)</th>
@@ -366,40 +371,40 @@ export default function ExperimentsPage() {
                             <th className="p-3 text-center">Sig.</th>
                           </tr>
                         </thead>
-                        <tbody className="divide-y divide-[#1F2937]">
+                        <tbody className="divide-y divide-rule">
                           {selectedExp.variants.map((v) => {
                             const res = selectedExp.results.find(r => r.variant_id === v.id);
                             return (
-                              <tr key={v.id} className="hover:bg-[#161B26]/20 text-gray-300">
-                                <td className="p-3 font-semibold text-white">{v.name}</td>
+                              <tr key={v.id} className="hover:bg-paper-2/50 text-ink-2">
+                                <td className="p-3 font-semibold text-ink">{v.name}</td>
                                 <td className="p-3">
-                                  <span className={`px-1.5 py-0.5 rounded text-[10px] ${
-                                    v.role === 'CONTROL' ? 'bg-gray-500/10 text-gray-400' : 'bg-indigo-500/10 text-indigo-400'
+                                  <span className={`px-1.5 py-0.5 rounded-keycap text-[10px] ${
+                                    v.role === 'CONTROL' ? 'bg-paper-3 text-muted' : 'bg-accent-soft text-accent-ink'
                                   }`}>
                                     {v.role}
                                   </span>
                                 </td>
-                                <td className="p-3">{res?.sample_size ?? 0}</td>
-                                <td className="p-3 font-semibold text-white">
+                                <td className="p-3 tabular-nums">{res?.sample_size ?? 0}</td>
+                                <td className="p-3 font-semibold text-ink tabular-nums">
                                   {res?.metric_value !== undefined && res.metric_value !== null
                                     ? selectedExp.experiment.primary_metric.endsWith('rate')
                                       ? `${(res.metric_value * 100).toFixed(2)}%`
                                       : res.metric_value.toFixed(0)
                                     : 'Pending'}
                                 </td>
-                                <td className="p-3">
+                                <td className="p-3 tabular-nums">
                                   {res?.abs_effect_size !== undefined && res.abs_effect_size !== null
                                     ? selectedExp.experiment.primary_metric.endsWith('rate')
                                       ? `${(res.abs_effect_size * 100).toFixed(2)}%`
                                       : res.abs_effect_size.toFixed(1)
                                     : '-'}
                                 </td>
-                                <td className="p-3">
+                                <td className="p-3 tabular-nums">
                                   {res?.rel_effect_size !== undefined && res.rel_effect_size !== null
                                     ? `${(res.rel_effect_size * 100).toFixed(1)}%`
                                     : res?.rel_effect_size === null ? 'N/A (Control = 0)' : '-'}
                                 </td>
-                                <td className="p-3">
+                                <td className="p-3 tabular-nums">
                                   {res?.p_value !== undefined && res.p_value !== null
                                     ? res.p_value.toFixed(4)
                                     : '-'}
@@ -407,11 +412,11 @@ export default function ExperimentsPage() {
                                 <td className="p-3 text-center">
                                   {res ? (
                                     res.statistical_significance ? (
-                                      <span className="inline-flex items-center gap-0.5 text-[10px] font-bold text-emerald-400 bg-emerald-500/10 px-1.5 py-0.5 rounded border border-emerald-500/20">
+                                      <span className="inline-flex items-center gap-0.5 text-[10px] font-bold text-success bg-success-soft px-1.5 py-0.5 rounded-keycap border border-success-border">
                                         <CheckCircle className="w-2.5 h-2.5" /> Sig
                                       </span>
                                     ) : (
-                                      <span className="inline-flex items-center gap-0.5 text-[10px] text-gray-400 bg-gray-500/10 px-1.5 py-0.5 rounded">
+                                      <span className="inline-flex items-center gap-0.5 text-[10px] text-muted bg-paper-3 px-1.5 py-0.5 rounded-keycap">
                                         No Sig
                                       </span>
                                     )
@@ -425,28 +430,28 @@ export default function ExperimentsPage() {
                     </div>
 
                     {/* Winner / conclusion declaration panel */}
-                    <div className="bg-indigo-950/20 border border-indigo-900/30 p-5 rounded-xl space-y-3">
-                      <h4 className="text-xs font-bold text-white flex items-center gap-1">
-                        <Beaker className="w-4 h-4 text-indigo-400" />
+                    <div className="bg-paper-2 border border-rule p-5 rounded-card space-y-3">
+                      <h4 className="text-xs font-bold text-ink flex items-center gap-1">
+                        <Beaker className="w-4 h-4 text-accent" />
                         Statistical Conclusion
                       </h4>
 
-                      <div className="text-xs space-y-1 text-gray-300">
+                      <div className="text-xs space-y-1 text-ink-2">
                         <p>
-                          <span className="font-semibold text-white">Status:</span>{' '}
+                          <span className="font-semibold text-ink">Status:</span>{' '}
                           <span className="capitalize">{selectedExp.experiment.status.replace('_', ' ')}</span>
                         </p>
                         {selectedExp.experiment.conclusion && (
                           <p>
-                            <span className="font-semibold text-white">Evidence Summary:</span>{' '}
-                            <span className="text-indigo-300">{selectedExp.experiment.conclusion}</span>
+                            <span className="font-semibold text-ink">Evidence Summary:</span>{' '}
+                            <span className="text-accent-ink">{selectedExp.experiment.conclusion}</span>
                           </p>
                         )}
                       </div>
 
                       {selectedExp.experiment.status === 'COMPLETED' && selectedExp.experiment.winner_variant_id && (
-                        <div className="flex items-center gap-2 p-3 bg-emerald-500/10 border border-emerald-500/20 text-emerald-400 rounded-lg text-xs">
-                          <CheckCircle className="w-4 h-4 shrink-0 animate-pulse" />
+                        <div className="flex items-center gap-2 p-3 bg-success-soft border border-success-border text-success rounded-control text-xs tabular-nums">
+                          <CheckCircle className="w-4 h-4 shrink-0" />
                           <div>
                             <span className="font-bold">Hypothesis Validated!</span> Variant{' '}
                             <span className="font-bold underline">
@@ -458,7 +463,7 @@ export default function ExperimentsPage() {
                       )}
 
                       {selectedExp.experiment.status === 'COMPLETED' && !selectedExp.experiment.winner_variant_id && (
-                        <div className="flex items-center gap-2 p-3 bg-amber-500/10 border border-amber-500/20 text-amber-400 rounded-lg text-xs">
+                        <div className="flex items-center gap-2 p-3 bg-warning-soft border border-warning-border text-warning rounded-control text-xs">
                           <HelpCircle className="w-4 h-4 shrink-0" />
                           <div>
                             <span className="font-bold">Inconclusive Result.</span> The statistical confidence did not cross the threshold.
@@ -472,10 +477,10 @@ export default function ExperimentsPage() {
               </div>
             </div>
           ) : (
-            <div className="bg-[#111827] border border-[#1F2937] rounded-xl p-8 text-center flex flex-col items-center justify-center min-h-[400px]">
-              <Beaker className="w-12 h-12 text-gray-700 mb-3" />
-              <h3 className="text-sm font-semibold text-white">No Experiment Selected</h3>
-              <p className="text-xs text-gray-500 mt-1 max-w-sm">
+            <div className="bg-paper border border-rule rounded-card p-8 text-center flex flex-col items-center justify-center min-h-[400px]">
+              <Beaker className="w-12 h-12 text-muted mb-3" />
+              <h3 className="text-sm font-semibold text-ink">No Experiment Selected</h3>
+              <p className="text-xs text-muted mt-1 max-w-sm">
                 Select an experiment from the left pane to view its design warnings, scorecard, and statistical conclusions.
               </p>
             </div>
@@ -486,15 +491,16 @@ export default function ExperimentsPage() {
       {/* Creation Wizard Dialog Modal */}
       {showWizard && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm p-4">
-          <div className="bg-[#111827] border border-[#1F2937] rounded-xl max-w-lg w-full max-h-[90vh] overflow-y-auto shadow-2xl p-6 space-y-4">
-            <div className="flex items-center justify-between border-b border-[#1F2937] pb-3">
-              <h3 className="text-sm font-bold text-white flex items-center gap-1.5">
-                <Beaker className="w-4 h-4 text-indigo-400" />
+          <div className="bg-paper border border-rule rounded-panel max-w-lg w-full max-h-[90vh] overflow-y-auto shadow-2xl p-6 space-y-4">
+            <div className="flex items-center justify-between border-b border-rule pb-3">
+              <h3 className="text-sm font-bold text-ink flex items-center gap-1.5">
+                <Beaker className="w-4 h-4 text-accent" />
                 A/B Testing Wizard
               </h3>
               <button
+                type="button"
                 onClick={() => setShowWizard(false)}
-                className="text-xs text-gray-500 hover:text-white"
+                className="text-xs text-muted hover:text-ink"
               >
                 Close
               </button>
@@ -502,36 +508,36 @@ export default function ExperimentsPage() {
 
             <form onSubmit={handleCreateSubmit} className="space-y-4 text-xs">
               <div className="space-y-1">
-                <label className="block text-gray-400 font-semibold">Experiment Name *</label>
+                <label className="block text-muted font-semibold">Experiment Name *</label>
                 <input
                   type="text"
                   required
                   placeholder="e.g. LinkedIn Hook Variant A/B Test"
                   value={formData.name}
                   onChange={(e) => setFormData({ ...formData, name: e.target.value })}
-                  className="w-full bg-[#161B26] border border-[#1F2937] rounded-lg p-2.5 text-white focus:outline-none focus:border-indigo-500"
+                  className="w-full bg-paper-2 border border-rule rounded-control p-2.5 text-ink placeholder:text-muted focus:outline-none focus:border-accent"
                 />
               </div>
 
               <div className="space-y-1">
-                <label className="block text-gray-400 font-semibold">Hypothesis * (Min. 5 chars)</label>
+                <label className="block text-muted font-semibold">Hypothesis * (Min. 5 chars)</label>
                 <textarea
                   required
                   rows={2}
                   placeholder="e.g. Statistic-heavy hooks produce 15% higher engagement rates than generic questions."
                   value={formData.hypothesis}
                   onChange={(e) => setFormData({ ...formData, hypothesis: e.target.value })}
-                  className="w-full bg-[#161B26] border border-[#1F2937] rounded-lg p-2.5 text-white focus:outline-none focus:border-indigo-500"
+                  className="w-full bg-paper-2 border border-rule rounded-control p-2.5 text-ink placeholder:text-muted focus:outline-none focus:border-accent"
                 />
               </div>
 
               <div className="grid grid-cols-2 gap-4">
                 <div className="space-y-1">
-                  <label className="block text-gray-400 font-semibold">Scope</label>
+                  <label className="block text-muted font-semibold">Scope</label>
                   <select
                     value={formData.scope}
                     onChange={(e: any) => setFormData({ ...formData, scope: e.target.value })}
-                    className="w-full bg-[#161B26] border border-[#1F2937] rounded-lg p-2.5 text-white focus:outline-none focus:border-indigo-500"
+                    className="w-full bg-paper-2 border border-rule rounded-control p-2.5 text-ink focus:outline-none focus:border-accent"
                   >
                     <option value="HOOK">HOOK (Caption Hook Line)</option>
                     <option value="CAPTION">CAPTION (Entire Caption Body)</option>
@@ -544,11 +550,11 @@ export default function ExperimentsPage() {
                 </div>
 
                 <div className="space-y-1">
-                  <label className="block text-gray-400 font-semibold">Platform</label>
+                  <label className="block text-muted font-semibold">Platform</label>
                   <select
                     value={formData.platform}
                     onChange={(e) => setFormData({ ...formData, platform: e.target.value })}
-                    className="w-full bg-[#161B26] border border-[#1F2937] rounded-lg p-2.5 text-white focus:outline-none focus:border-indigo-500"
+                    className="w-full bg-paper-2 border border-rule rounded-control p-2.5 text-ink focus:outline-none focus:border-accent"
                   >
                     <option value="linkedin">LinkedIn</option>
                     <option value="youtube">YouTube</option>
@@ -561,11 +567,11 @@ export default function ExperimentsPage() {
 
               <div className="grid grid-cols-2 gap-4">
                 <div className="space-y-1">
-                  <label className="block text-gray-400 font-semibold">Primary Metric</label>
+                  <label className="block text-muted font-semibold">Primary Metric</label>
                   <select
                     value={formData.primary_metric}
                     onChange={(e) => setFormData({ ...formData, primary_metric: e.target.value })}
-                    className="w-full bg-[#161B26] border border-[#1F2937] rounded-lg p-2.5 text-white focus:outline-none focus:border-indigo-500"
+                    className="w-full bg-paper-2 border border-rule rounded-control p-2.5 text-ink focus:outline-none focus:border-accent"
                   >
                     <option value="engagement_rate">Engagement Rate (%)</option>
                     <option value="views">Views (Count)</option>
@@ -577,32 +583,32 @@ export default function ExperimentsPage() {
                 </div>
 
                 <div className="space-y-1">
-                  <label className="block text-gray-400 font-semibold">Min Sample Size (posts)</label>
+                  <label className="block text-muted font-semibold">Min Sample Size (posts)</label>
                   <input
                     type="number"
                     min={2}
                     value={formData.minimum_sample_size}
                     onChange={(e) => setFormData({ ...formData, minimum_sample_size: parseInt(e.target.value) || 5 })}
-                    className="w-full bg-[#161B26] border border-[#1F2937] rounded-lg p-2.5 text-white focus:outline-none focus:border-indigo-500"
+                    className="w-full bg-paper-2 border border-rule rounded-control p-2.5 text-ink focus:outline-none focus:border-accent tabular-nums"
                   />
                 </div>
               </div>
 
               {/* Source Content Association */}
-              <div className="bg-[#161B26]/30 border border-[#1F2937] p-3 rounded-lg space-y-3">
-                <div className="font-semibold text-indigo-400 flex items-center gap-1 text-[11px]">
+              <div className="bg-paper-2/50 border border-rule p-3 rounded-control space-y-3">
+                <div className="font-semibold text-accent flex items-center gap-1 text-[11px]">
                   <FileText className="w-3.5 h-3.5" />
                   Content Association (Single Variable Check)
                 </div>
 
                 <div className="space-y-2">
                   <div className="space-y-1">
-                    <label className="block text-gray-500 text-[10px]">Control Source Content *</label>
+                    <label className="block text-muted text-[10px]">Control Source Content *</label>
                     <select
                       required
                       value={formData.control_content_id}
                       onChange={(e) => setFormData({ ...formData, control_content_id: e.target.value })}
-                      className="w-full bg-[#161B26] border border-[#1F2937] rounded-lg p-2 text-white focus:outline-none"
+                      className="w-full bg-paper-2 border border-rule rounded-control p-2 text-ink focus:outline-none focus:border-accent"
                     >
                       <option value="">-- Select Content --</option>
                       {contents.map(c => (
@@ -612,12 +618,12 @@ export default function ExperimentsPage() {
                   </div>
 
                   <div className="space-y-1">
-                    <label className="block text-gray-500 text-[10px]">Treatment Source Content * (Usually same as control)</label>
+                    <label className="block text-muted text-[10px]">Treatment Source Content * (Usually same as control)</label>
                     <select
                       required
                       value={formData.treatment_content_id}
                       onChange={(e) => setFormData({ ...formData, treatment_content_id: e.target.value })}
-                      className="w-full bg-[#161B26] border border-[#1F2937] rounded-lg p-2 text-white focus:outline-none"
+                      className="w-full bg-paper-2 border border-rule rounded-control p-2 text-ink focus:outline-none focus:border-accent"
                     >
                       <option value="">-- Select Content --</option>
                       {contents.map(c => (
@@ -628,11 +634,11 @@ export default function ExperimentsPage() {
                 </div>
               </div>
 
-              <div className="flex items-center justify-end gap-3 pt-3 border-t border-[#1F2937]">
+              <div className="flex items-center justify-end gap-3 pt-3 border-t border-rule">
                 <button
                   type="button"
                   onClick={() => setShowWizard(false)}
-                  className="px-4 py-2 font-semibold text-gray-400 hover:text-white bg-transparent border border-transparent transition-colors"
+                  className="px-4 py-2 font-semibold text-muted hover:text-ink bg-transparent border border-transparent transition-colors duration-150"
                 >
                   Cancel
                 </button>
@@ -640,7 +646,7 @@ export default function ExperimentsPage() {
                 <button
                   type="submit"
                   disabled={creating}
-                  className="flex items-center gap-1 px-4 py-2 font-semibold text-white bg-indigo-600 hover:bg-indigo-500 disabled:opacity-50 rounded-lg transition-colors"
+                  className="flex items-center gap-1 px-4 py-2 font-semibold text-primary-ink bg-primary-fill hover:bg-primary-fill-hover disabled:opacity-50 rounded-control transition-colors duration-150"
                 >
                   {creating && <RefreshCw className="w-3.5 h-3.5 animate-spin" />}
                   Create Experiment

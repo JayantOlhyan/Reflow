@@ -121,35 +121,35 @@ export default function DeveloperPortalPage() {
   }
 
   return (
-    <div className="min-h-screen bg-slate-950 text-slate-100 flex flex-col">
+    <div className="space-y-6 pb-12">
       {/* Header Banner */}
-      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 bg-slate-900/60 backdrop-blur-xl p-6 rounded-2xl border border-slate-800 shadow-xl">
+      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 bg-paper p-6 rounded-panel border border-rule">
         <div>
           <div className="flex items-center gap-3">
-            <h1 className="text-2xl font-bold text-white tracking-tight">Developer Portal & Public API v1</h1>
-            <span className="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-indigo-500/10 text-indigo-400 border border-indigo-500/20">
+            <h1 className="text-2xl font-bold text-ink tracking-tight">Developer Portal & Public API v1</h1>
+            <span className="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-accent-soft text-accent-ink border border-accent-border tabular-nums">
               REST v1.0
             </span>
           </div>
-          <p className="text-sm text-slate-400 mt-1">
+          <p className="text-sm text-muted mt-1">
             Programmatically integrate Reflow into your workflows, webhooks, and custom SaaS platforms.
           </p>
         </div>
       </div>
 
-      <main className="flex-1 max-w-7xl w-full mx-auto p-6 space-y-6">
+      <div className="space-y-6">
 
         {/* Top Banner */}
-        <div className="bg-gradient-to-r from-indigo-900/40 via-purple-900/30 to-slate-900 border border-indigo-500/30 rounded-xl p-6 flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
+        <div className="bg-paper border border-rule rounded-panel p-6 flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
           <div>
             <div className="flex items-center gap-2">
-              <span className="px-2.5 py-0.5 text-xs font-bold rounded-full bg-indigo-500/20 text-indigo-400 border border-indigo-500/30">
-                PUBLIC API V1.0.0
+              <span className="px-2.5 py-0.5 text-xs font-semibold rounded-full bg-accent-soft text-accent-ink border border-accent-border tabular-nums">
+                Public API v1.0.0
               </span>
-              <span className="text-xs text-slate-400">OpenAPI Spec & Client SDKs Ready</span>
+              <span className="text-xs text-muted">OpenAPI Spec & Client SDKs Ready</span>
             </div>
-            <h1 className="text-2xl font-bold text-white mt-1">Reflow Developer Hub</h1>
-            <p className="text-sm text-slate-400 mt-1">
+            <h2 className="text-2xl font-bold text-ink mt-1">Reflow Developer Hub</h2>
+            <p className="text-sm text-muted mt-1">
               Build custom integrations, automate content workflows with n8n, or manage publications programmatically using scoped API keys and webhooks.
             </p>
           </div>
@@ -158,35 +158,36 @@ export default function DeveloperPortalPage() {
               href="/docs"
               target="_blank"
               rel="noreferrer"
-              className="px-4 py-2 bg-slate-800 hover:bg-slate-700 text-slate-200 rounded-lg text-sm font-medium transition flex items-center gap-2 border border-slate-700"
+              className="px-4 py-2 bg-paper-2 hover:bg-paper-3 text-ink-2 rounded-control text-sm font-medium transition-colors duration-150 flex items-center gap-2 border border-rule"
             >
-              <BookOpen className="w-4 h-4 text-indigo-400" />
+              <BookOpen className="w-4 h-4 text-accent" />
               OpenAPI Docs
-              <ExternalLink className="w-3.5 h-3.5 text-slate-400" />
+              <ExternalLink className="w-3.5 h-3.5 text-muted" />
             </a>
           </div>
         </div>
 
         {/* Revealed Key Alert Banner */}
         {rawKeyRevealed && (
-          <div className="bg-emerald-950/60 border border-emerald-500/50 rounded-xl p-5 space-y-3">
+          <div className="bg-success-soft border border-success-border rounded-panel p-5 space-y-3">
             <div className="flex items-center justify-between">
-              <div className="flex items-center gap-2 text-emerald-400 font-semibold text-sm">
+              <div className="flex items-center gap-2 text-success font-semibold text-sm">
                 <Shield className="w-5 h-5" />
                 API Key Generated — Copy Immediately!
               </div>
-              <button onClick={() => setRawKeyRevealed(null)} className="text-xs text-slate-400 hover:text-slate-200">
+              <button type="button" onClick={() => setRawKeyRevealed(null)} className="text-xs text-muted hover:text-ink transition-colors duration-150">
                 Dismiss
               </button>
             </div>
-            <p className="text-xs text-slate-300">
+            <p className="text-xs text-ink-2">
               For security, this secret key will never be shown again. Store it securely in your application environment.
             </p>
-            <div className="flex items-center gap-2 bg-slate-900/90 border border-slate-700 rounded-lg p-3">
-              <code className="text-sm font-mono text-emerald-300 flex-1 break-all">{rawKeyRevealed}</code>
+            <div className="flex items-center gap-2 bg-paper border border-rule rounded-control p-3">
+              <code className="text-sm font-mono text-success flex-1 break-all">{rawKeyRevealed}</code>
               <button
+                type="button"
                 onClick={() => copyToClipboard(rawKeyRevealed)}
-                className="px-3 py-1.5 bg-emerald-600 hover:bg-emerald-500 text-white rounded text-xs font-semibold flex items-center gap-1.5 transition"
+                className="px-3 py-1.5 bg-primary-fill hover:bg-primary-fill-hover text-primary-ink rounded-control text-xs font-semibold flex items-center gap-1.5 transition-colors duration-150"
               >
                 {copiedKey ? <Check className="w-3.5 h-3.5" /> : <Copy className="w-3.5 h-3.5" />}
                 {copiedKey ? 'Copied' : 'Copy Key'}
@@ -196,35 +197,38 @@ export default function DeveloperPortalPage() {
         )}
 
         {/* Navigation Tabs */}
-        <div className="flex border-b border-slate-800 gap-6">
+        <div className="flex border-b border-rule gap-6">
           <button
+            type="button"
             onClick={() => setActiveTab('keys')}
-            className={`pb-3 text-sm font-medium flex items-center gap-2 border-b-2 transition ${
+            className={`pb-3 text-sm font-medium flex items-center gap-2 border-b-2 transition-colors duration-150 tabular-nums ${
               activeTab === 'keys'
-                ? 'border-indigo-500 text-indigo-400'
-                : 'border-transparent text-slate-400 hover:text-slate-200'
+                ? 'border-accent text-accent'
+                : 'border-transparent text-muted hover:text-ink-2'
             }`}
           >
             <Key className="w-4 h-4" />
             API Keys ({apiKeys.length})
           </button>
           <button
+            type="button"
             onClick={() => setActiveTab('webhooks')}
-            className={`pb-3 text-sm font-medium flex items-center gap-2 border-b-2 transition ${
+            className={`pb-3 text-sm font-medium flex items-center gap-2 border-b-2 transition-colors duration-150 tabular-nums ${
               activeTab === 'webhooks'
-                ? 'border-indigo-500 text-indigo-400'
-                : 'border-transparent text-slate-400 hover:text-slate-200'
+                ? 'border-accent text-accent'
+                : 'border-transparent text-muted hover:text-ink-2'
             }`}
           >
             <Webhook className="w-4 h-4" />
             Webhook Subscriptions ({webhooks.length})
           </button>
           <button
+            type="button"
             onClick={() => setActiveTab('sdks')}
-            className={`pb-3 text-sm font-medium flex items-center gap-2 border-b-2 transition ${
+            className={`pb-3 text-sm font-medium flex items-center gap-2 border-b-2 transition-colors duration-150 ${
               activeTab === 'sdks'
-                ? 'border-indigo-500 text-indigo-400'
-                : 'border-transparent text-slate-400 hover:text-slate-200'
+                ? 'border-accent text-accent'
+                : 'border-transparent text-muted hover:text-ink-2'
             }`}
           >
             <Code className="w-4 h-4" />
@@ -237,33 +241,34 @@ export default function DeveloperPortalPage() {
           <div className="space-y-4">
             <div className="flex items-center justify-between">
               <div>
-                <h2 className="text-lg font-semibold text-white">Scoped API Keys</h2>
-                <p className="text-xs text-slate-400">Generate Bearer tokens for external scripts, AI agents, or n8n nodes with precise scope permissions.</p>
+                <h2 className="text-lg font-semibold text-ink">Scoped API Keys</h2>
+                <p className="text-xs text-muted">Generate Bearer tokens for external scripts, AI agents, or n8n nodes with precise scope permissions.</p>
               </div>
               <button
+                type="button"
                 onClick={() => setShowKeyModal(true)}
-                className="px-4 py-2 bg-indigo-600 hover:bg-indigo-500 text-white rounded-lg text-sm font-semibold flex items-center gap-2 transition shadow-lg shadow-indigo-500/20"
+                className="px-4 py-2 bg-primary-fill hover:bg-primary-fill-hover text-primary-ink rounded-control text-sm font-semibold flex items-center gap-2 transition-colors duration-150"
               >
                 <Plus className="w-4 h-4" />
                 Create New API Key
               </button>
             </div>
 
-            <div className="bg-slate-900 border border-slate-800 rounded-xl overflow-hidden">
-              <table className="w-full text-left text-sm text-slate-300">
-                <thead className="bg-slate-950/60 text-xs uppercase text-slate-400 border-b border-slate-800">
+            <div className="bg-paper border border-rule rounded-panel overflow-hidden">
+              <table className="w-full text-left text-sm text-ink-2">
+                <thead className="bg-paper-2 text-xs font-medium text-muted border-b border-rule">
                   <tr>
-                    <th className="p-4">Key Name</th>
+                    <th className="p-4">Key name</th>
                     <th className="p-4">Prefix</th>
-                    <th className="p-4">Assigned Scopes</th>
-                    <th className="p-4">Last Used</th>
+                    <th className="p-4">Assigned scopes</th>
+                    <th className="p-4">Last used</th>
                     <th className="p-4 text-right">Actions</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-slate-800/60">
+                <tbody className="divide-y divide-rule">
                   {apiKeys.length === 0 ? (
                     <tr>
-                      <td colSpan={5} className="p-8 text-center text-slate-500">
+                      <td colSpan={5} className="p-8 text-center text-muted">
                         No API keys generated yet. Click &quot;Create New API Key&quot; to get started.
                       </td>
                     </tr>
@@ -272,37 +277,38 @@ export default function DeveloperPortalPage() {
                       let scopes: string[] = [];
                       try { scopes = JSON.parse(key.permissions_json || '[]'); } catch {}
                       return (
-                        <tr key={key.id} className="hover:bg-slate-800/30 transition">
-                          <td className="p-4 font-medium text-white flex items-center gap-2">
-                            <Key className="w-4 h-4 text-indigo-400" />
+                        <tr key={key.id} className="hover:bg-paper-2 transition-colors duration-150">
+                          <td className="p-4 font-medium text-ink flex items-center gap-2">
+                            <Key className="w-4 h-4 text-accent" />
                             {key.name}
                           </td>
                           <td className="p-4">
-                            <code className="px-2 py-0.5 bg-slate-800 text-indigo-300 rounded font-mono text-xs">
+                            <code className="px-2 py-0.5 bg-paper-2 text-accent-ink rounded-keycap font-mono text-xs border border-rule">
                               {key.prefix}...
                             </code>
                           </td>
                           <td className="p-4">
                             <div className="flex flex-wrap gap-1">
                               {scopes.slice(0, 4).map((s) => (
-                                <span key={s} className="px-2 py-0.5 bg-slate-800 text-slate-300 text-[10px] font-mono rounded border border-slate-700">
+                                <span key={s} className="px-2 py-0.5 bg-paper-2 text-ink-2 text-[10px] font-mono rounded-keycap border border-rule">
                                   {s}
                                 </span>
                               ))}
                               {scopes.length > 4 && (
-                                <span className="px-1.5 py-0.5 bg-slate-800 text-slate-400 text-[10px] rounded">
+                                <span className="px-1.5 py-0.5 bg-paper-2 text-muted text-[10px] rounded-keycap tabular-nums">
                                   +{scopes.length - 4} more
                                 </span>
                               )}
                             </div>
                           </td>
-                          <td className="p-4 text-xs text-slate-400">
+                          <td className="p-4 text-xs text-muted tabular-nums">
                             {key.last_used_at ? new Date(key.last_used_at).toLocaleDateString() : 'Never'}
                           </td>
                           <td className="p-4 text-right">
                             <button
+                              type="button"
                               onClick={() => handleRevokeKey(key.id)}
-                              className="px-2.5 py-1 text-rose-400 hover:bg-rose-950/40 border border-rose-800/40 rounded text-xs transition inline-flex items-center gap-1"
+                              className="px-2.5 py-1 text-error hover:bg-error-soft border border-error-border rounded-control text-xs transition-colors duration-150 inline-flex items-center gap-1"
                             >
                               <Trash2 className="w-3.5 h-3.5" />
                               Revoke
@@ -323,12 +329,13 @@ export default function DeveloperPortalPage() {
           <div className="space-y-4">
             <div className="flex items-center justify-between">
               <div>
-                <h2 className="text-lg font-semibold text-white">Outbound Webhooks</h2>
-                <p className="text-xs text-slate-400">Receive real-time HTTPS callbacks with HMAC-SHA256 signatures when publications finish or jobs complete.</p>
+                <h2 className="text-lg font-semibold text-ink">Outbound Webhooks</h2>
+                <p className="text-xs text-muted">Receive real-time HTTPS callbacks with HMAC-SHA256 signatures when publications finish or jobs complete.</p>
               </div>
               <button
+                type="button"
                 onClick={() => setShowWebhookModal(true)}
-                className="px-4 py-2 bg-indigo-600 hover:bg-indigo-500 text-white rounded-lg text-sm font-semibold flex items-center gap-2 transition shadow-lg shadow-indigo-500/20"
+                className="px-4 py-2 bg-primary-fill hover:bg-primary-fill-hover text-primary-ink rounded-control text-sm font-semibold flex items-center gap-2 transition-colors duration-150"
               >
                 <Plus className="w-4 h-4" />
                 Add Webhook Endpoint
@@ -336,30 +343,30 @@ export default function DeveloperPortalPage() {
             </div>
 
             {webhookCreatedSecret && (
-              <div className="bg-indigo-950/60 border border-indigo-500/50 rounded-xl p-4 space-y-2">
-                <div className="flex items-center justify-between text-indigo-300 font-semibold text-sm">
+              <div className="bg-accent-soft border border-accent-border rounded-panel p-4 space-y-2">
+                <div className="flex items-center justify-between text-accent-ink font-semibold text-sm">
                   <span>Webhook Signing Secret Created</span>
-                  <button onClick={() => setWebhookCreatedSecret(null)} className="text-xs text-slate-400">Dismiss</button>
+                  <button type="button" onClick={() => setWebhookCreatedSecret(null)} className="text-xs text-muted hover:text-ink transition-colors duration-150">Dismiss</button>
                 </div>
-                <p className="text-xs text-slate-300">Use this HMAC secret to verify signature headers (<code className="text-indigo-300">X-Reflow-Signature</code>):</p>
-                <code className="block p-2 bg-slate-900 font-mono text-xs text-indigo-400 rounded border border-slate-800">{webhookCreatedSecret}</code>
+                <p className="text-xs text-ink-2">Use this HMAC secret to verify signature headers (<code className="text-accent-ink">X-Reflow-Signature</code>):</p>
+                <code className="block p-2 bg-paper font-mono text-xs text-accent rounded-control border border-rule">{webhookCreatedSecret}</code>
               </div>
             )}
 
-            <div className="bg-slate-900 border border-slate-800 rounded-xl overflow-hidden">
-              <table className="w-full text-left text-sm text-slate-300">
-                <thead className="bg-slate-950/60 text-xs uppercase text-slate-400 border-b border-slate-800">
+            <div className="bg-paper border border-rule rounded-panel overflow-hidden">
+              <table className="w-full text-left text-sm text-ink-2">
+                <thead className="bg-paper-2 text-xs font-medium text-muted border-b border-rule">
                   <tr>
                     <th className="p-4">Endpoint URL</th>
-                    <th className="p-4">Subscribed Events</th>
+                    <th className="p-4">Subscribed events</th>
                     <th className="p-4">Status</th>
                     <th className="p-4 text-right">Actions</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-slate-800/60">
+                <tbody className="divide-y divide-rule">
                   {webhooks.length === 0 ? (
                     <tr>
-                      <td colSpan={4} className="p-8 text-center text-slate-500">
+                      <td colSpan={4} className="p-8 text-center text-muted">
                         No webhook endpoints configured. Click &quot;Add Webhook Endpoint&quot; to subscribe to events.
                       </td>
                     </tr>
@@ -368,31 +375,32 @@ export default function DeveloperPortalPage() {
                       let events: string[] = [];
                       try { events = JSON.parse(wh.events_json || '[]'); } catch {}
                       return (
-                        <tr key={wh.id} className="hover:bg-slate-800/30 transition">
-                          <td className="p-4 font-mono text-xs text-indigo-300 flex items-center gap-2">
-                            <Webhook className="w-4 h-4 text-slate-400" />
+                        <tr key={wh.id} className="hover:bg-paper-2 transition-colors duration-150">
+                          <td className="p-4 font-mono text-xs text-accent-ink flex items-center gap-2">
+                            <Webhook className="w-4 h-4 text-muted" />
                             {wh.url}
                           </td>
                           <td className="p-4">
                             <div className="flex flex-wrap gap-1">
                               {events.map((e) => (
-                                <span key={e} className="px-2 py-0.5 bg-slate-800 text-slate-300 text-[10px] font-mono rounded">
+                                <span key={e} className="px-2 py-0.5 bg-paper-2 text-ink-2 text-[10px] font-mono rounded-keycap border border-rule">
                                   {e}
                                 </span>
                               ))}
                             </div>
                           </td>
                           <td className="p-4">
-                            <span className={`px-2.5 py-0.5 text-xs font-semibold rounded-full ${
-                              wh.enabled ? 'bg-emerald-500/20 text-emerald-400 border border-emerald-500/30' : 'bg-slate-800 text-slate-400'
+                            <span className={`px-2.5 py-0.5 text-xs font-semibold rounded-full border ${
+                              wh.enabled ? 'bg-success-soft text-success border-success-border' : 'bg-paper-2 text-muted border-rule'
                             }`}>
-                              {wh.enabled ? 'ACTIVE' : 'DISABLED'}
+                              {wh.enabled ? 'Active' : 'Disabled'}
                             </span>
                           </td>
                           <td className="p-4 text-right space-x-2">
                             <button
+                              type="button"
                               onClick={() => handleTestWebhook(wh.id)}
-                              className="px-2.5 py-1 text-indigo-400 hover:bg-indigo-950/40 border border-indigo-800/40 rounded text-xs transition inline-flex items-center gap-1"
+                              className="px-2.5 py-1 text-accent hover:bg-accent-soft border border-accent-border rounded-control text-xs transition-colors duration-150 inline-flex items-center gap-1"
                             >
                               <Send className="w-3.5 h-3.5" />
                               Test Ping
@@ -411,21 +419,21 @@ export default function DeveloperPortalPage() {
         {/* Tab 3: SDKs & Code Snippets */}
         {activeTab === 'sdks' && (
           <div className="space-y-6">
-            <h2 className="text-lg font-semibold text-white">SDK Quickstarts & Code Examples</h2>
+            <h2 className="text-lg font-semibold text-ink">SDK Quickstarts & Code Examples</h2>
 
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
               {/* Python SDK Box */}
-              <div className="bg-slate-900 border border-slate-800 rounded-xl p-5 space-y-3">
+              <div className="bg-paper border border-rule rounded-card p-5 space-y-3">
                 <div className="flex items-center justify-between">
-                  <h3 className="font-semibold text-white flex items-center gap-2">
-                    <Terminal className="w-4 h-4 text-indigo-400" />
+                  <h3 className="font-semibold text-ink flex items-center gap-2">
+                    <Terminal className="w-4 h-4 text-accent" />
                     Python SDK (reflow-sdk)
                   </h3>
-                  <span className="px-2 py-0.5 bg-slate-800 text-indigo-400 text-xs rounded font-mono">v1.0.0</span>
+                  <span className="px-2 py-0.5 bg-paper-2 text-accent text-xs rounded-keycap font-mono tabular-nums border border-rule">v1.0.0</span>
                 </div>
-                <p className="text-xs text-slate-400">Install via pip and instantiate the ReflowClient with your API key.</p>
-                <div className="bg-slate-950 p-3 rounded-lg border border-slate-800 font-mono text-xs text-slate-300 space-y-2 overflow-x-auto">
-                  <div className="text-slate-500"># pip install reflow-sdk</div>
+                <p className="text-xs text-muted">Install via pip and instantiate the ReflowClient with your API key.</p>
+                <div className="bg-canvas p-3 rounded-control border border-rule font-mono text-xs text-ink-2 space-y-2 overflow-x-auto">
+                  <div className="text-muted"># pip install reflow-sdk</div>
                   <div>from reflow import ReflowClient</div>
                   <br />
                   <div>client = ReflowClient(api_key=&quot;reflow_live_...&quot;)</div>
@@ -436,17 +444,17 @@ export default function DeveloperPortalPage() {
               </div>
 
               {/* TypeScript SDK Box */}
-              <div className="bg-slate-900 border border-slate-800 rounded-xl p-5 space-y-3">
+              <div className="bg-paper border border-rule rounded-card p-5 space-y-3">
                 <div className="flex items-center justify-between">
-                  <h3 className="font-semibold text-white flex items-center gap-2">
-                    <Code className="w-4 h-4 text-purple-400" />
+                  <h3 className="font-semibold text-ink flex items-center gap-2">
+                    <Code className="w-4 h-4 text-info" />
                     TypeScript SDK (@reflow/sdk)
                   </h3>
-                  <span className="px-2 py-0.5 bg-slate-800 text-purple-400 text-xs rounded font-mono">v1.0.0</span>
+                  <span className="px-2 py-0.5 bg-paper-2 text-info text-xs rounded-keycap font-mono tabular-nums border border-rule">v1.0.0</span>
                 </div>
-                <p className="text-xs text-slate-400">Install via npm/pnpm and interact with strongly typed endpoints.</p>
-                <div className="bg-slate-950 p-3 rounded-lg border border-slate-800 font-mono text-xs text-slate-300 space-y-2 overflow-x-auto">
-                  <div className="text-slate-500">// npm install @reflow/sdk</div>
+                <p className="text-xs text-muted">Install via npm/pnpm and interact with strongly typed endpoints.</p>
+                <div className="bg-canvas p-3 rounded-control border border-rule font-mono text-xs text-ink-2 space-y-2 overflow-x-auto">
+                  <div className="text-muted">// npm install @reflow/sdk</div>
                   <div>import &#123; ReflowClient &#125; from &apos;@reflow/sdk&apos;;</div>
                   <br />
                   <div>const client = new ReflowClient(&#123; apiKey: &apos;reflow_live_...&apos; &#125;);</div>
@@ -458,12 +466,12 @@ export default function DeveloperPortalPage() {
             </div>
 
             {/* cURL & n8n Section */}
-            <div className="bg-slate-900 border border-slate-800 rounded-xl p-5 space-y-3">
-              <h3 className="font-semibold text-white flex items-center gap-2">
-                <Terminal className="w-4 h-4 text-emerald-400" />
+            <div className="bg-paper border border-rule rounded-card p-5 space-y-3">
+              <h3 className="font-semibold text-ink flex items-center gap-2">
+                <Terminal className="w-4 h-4 text-success" />
                 cURL & n8n HTTP Request Node Example
               </h3>
-              <div className="bg-slate-950 p-4 rounded-lg border border-slate-800 font-mono text-xs text-emerald-300 overflow-x-auto">
+              <div className="bg-canvas p-4 rounded-control border border-rule font-mono text-xs text-success overflow-x-auto">
                 curl -X POST http://localhost:8000/api/v1/content/text \<br />
                 &nbsp;&nbsp;-H &quot;Authorization: Bearer reflow_live_your_key_here&quot; \<br />
                 &nbsp;&nbsp;-H &quot;Idempotency-Key: req_uniq_12345&quot; \<br />
@@ -474,35 +482,35 @@ export default function DeveloperPortalPage() {
           </div>
         )}
 
-      </main>
+      </div>
 
       {/* Modal: Create API Key */}
       {showKeyModal && (
-        <div className="fixed inset-0 bg-slate-950/80 backdrop-blur-sm z-50 flex items-center justify-center p-4">
-          <div className="bg-slate-900 border border-slate-800 rounded-xl max-w-lg w-full p-6 space-y-4 shadow-2xl">
-            <h3 className="text-lg font-bold text-white flex items-center gap-2">
-              <Key className="w-5 h-5 text-indigo-400" />
+        <div className="fixed inset-0 bg-canvas/80 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+          <div className="bg-paper border border-rule rounded-panel max-w-lg w-full p-6 space-y-4">
+            <h3 className="text-lg font-bold text-ink flex items-center gap-2">
+              <Key className="w-5 h-5 text-accent" />
               Generate Scoped API Key
             </h3>
 
             <form onSubmit={handleCreateKey} className="space-y-4">
               <div>
-                <label className="block text-xs font-semibold text-slate-300 mb-1">Key Name / Description</label>
+                <label className="block text-xs font-semibold text-ink-2 mb-1">Key Name / Description</label>
                 <input
                   type="text"
                   required
                   placeholder="e.g. n8n Automation Worker, AI Agent Key"
                   value={keyName}
                   onChange={(e) => setKeyName(e.target.value)}
-                  className="w-full px-3 py-2 bg-slate-950 border border-slate-800 rounded-lg text-sm text-white focus:outline-none focus:border-indigo-500"
+                  className="w-full px-3 py-2 bg-paper-2 border border-rule rounded-control text-sm text-ink placeholder:text-muted focus:outline-none focus:border-accent-border"
                 />
               </div>
 
               <div>
-                <label className="block text-xs font-semibold text-slate-300 mb-2">Scope Permissions (Least Privilege)</label>
-                <div className="grid grid-cols-2 gap-2 max-h-48 overflow-y-auto p-2 bg-slate-950 rounded-lg border border-slate-800">
+                <label className="block text-xs font-semibold text-ink-2 mb-2">Scope Permissions (Least Privilege)</label>
+                <div className="grid grid-cols-2 gap-2 max-h-48 overflow-y-auto p-2 bg-paper-2 rounded-control border border-rule">
                   {ALL_SCOPES.map((s) => (
-                    <label key={s} className="flex items-center gap-2 text-xs text-slate-300 cursor-pointer hover:text-white">
+                    <label key={s} className="flex items-center gap-2 text-xs text-ink-2 cursor-pointer hover:text-ink">
                       <input
                         type="checkbox"
                         checked={selectedScopes.includes(s)}
@@ -510,7 +518,7 @@ export default function DeveloperPortalPage() {
                           if (e.target.checked) setSelectedScopes([...selectedScopes, s]);
                           else setSelectedScopes(selectedScopes.filter((x) => x !== s));
                         }}
-                        className="rounded border-slate-700 text-indigo-600 focus:ring-0"
+                        className="rounded border-rule text-accent focus:ring-0"
                       />
                       {s}
                     </label>
@@ -522,13 +530,13 @@ export default function DeveloperPortalPage() {
                 <button
                   type="button"
                   onClick={() => setShowKeyModal(false)}
-                  className="px-4 py-2 bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs font-medium rounded-lg"
+                  className="px-4 py-2 bg-paper-2 hover:bg-paper-3 text-ink-2 border border-rule text-xs font-medium rounded-control transition-colors duration-150"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
-                  className="px-4 py-2 bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-semibold rounded-lg shadow-lg shadow-indigo-500/20"
+                  className="px-4 py-2 bg-primary-fill hover:bg-primary-fill-hover text-primary-ink text-xs font-semibold rounded-control transition-colors duration-150"
                 >
                   Generate Key
                 </button>
@@ -540,23 +548,23 @@ export default function DeveloperPortalPage() {
 
       {/* Modal: Create Webhook */}
       {showWebhookModal && (
-        <div className="fixed inset-0 bg-slate-950/80 backdrop-blur-sm z-50 flex items-center justify-center p-4">
-          <div className="bg-slate-900 border border-slate-800 rounded-xl max-w-lg w-full p-6 space-y-4 shadow-2xl">
-            <h3 className="text-lg font-bold text-white flex items-center gap-2">
-              <Webhook className="w-5 h-5 text-indigo-400" />
+        <div className="fixed inset-0 bg-canvas/80 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+          <div className="bg-paper border border-rule rounded-panel max-w-lg w-full p-6 space-y-4">
+            <h3 className="text-lg font-bold text-ink flex items-center gap-2">
+              <Webhook className="w-5 h-5 text-accent" />
               Subscribe Webhook Endpoint
             </h3>
 
             <form onSubmit={handleCreateWebhook} className="space-y-4">
               <div>
-                <label className="block text-xs font-semibold text-slate-300 mb-1">HTTPS Callback URL</label>
+                <label className="block text-xs font-semibold text-ink-2 mb-1">HTTPS Callback URL</label>
                 <input
                   type="url"
                   required
                   placeholder="https://your-server.com/api/reflow-webhook"
                   value={webhookUrl}
                   onChange={(e) => setWebhookUrl(e.target.value)}
-                  className="w-full px-3 py-2 bg-slate-950 border border-slate-800 rounded-lg text-sm text-white focus:outline-none focus:border-indigo-500"
+                  className="w-full px-3 py-2 bg-paper-2 border border-rule rounded-control text-sm text-ink placeholder:text-muted focus:outline-none focus:border-accent-border"
                 />
               </div>
 
@@ -564,13 +572,13 @@ export default function DeveloperPortalPage() {
                 <button
                   type="button"
                   onClick={() => setShowWebhookModal(false)}
-                  className="px-4 py-2 bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs font-medium rounded-lg"
+                  className="px-4 py-2 bg-paper-2 hover:bg-paper-3 text-ink-2 border border-rule text-xs font-medium rounded-control transition-colors duration-150"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
-                  className="px-4 py-2 bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-semibold rounded-lg shadow-lg shadow-indigo-500/20"
+                  className="px-4 py-2 bg-primary-fill hover:bg-primary-fill-hover text-primary-ink text-xs font-semibold rounded-control transition-colors duration-150"
                 >
                   Subscribe Endpoint
                 </button>

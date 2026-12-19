@@ -1,20 +1,19 @@
 "use client";
 
-import React from 'react';
-import Link from 'next/link';
-import { usePathname } from 'next/navigation';
-import { Logo } from '../ui/Logo';
+import React from "react";
+import Link from "next/link";
+import { usePathname } from "next/navigation";
+import { Logo } from "../ui/Logo";
 import {
   LayoutDashboard,
   FolderOpen,
-  Sparkles,
+  Scissors,
   GitBranch,
   Calendar,
   Share2,
   BarChart3,
   Lightbulb,
   Settings,
-  FileText,
   Layers,
   Activity,
   ShieldCheck,
@@ -23,132 +22,161 @@ import {
   Terminal,
   FlaskConical,
   LayoutTemplate,
-  Sliders
-} from 'lucide-react';
+  Sliders,
+} from "lucide-react";
 
 interface NavSection {
   title: string;
   items: {
     name: string;
     href: string;
-    icon: React.ComponentType<{ className?: string }>;
+    icon: React.ComponentType<{ className?: string; strokeWidth?: number }>;
     badge?: string;
   }[];
 }
 
-export const Sidebar: React.FC = () => {
+interface SidebarProps {
+  onNavigate?: () => void;
+}
+
+export const Sidebar: React.FC<SidebarProps> = ({ onNavigate }) => {
   const pathname = usePathname();
 
   const navSections: NavSection[] = [
     {
-      title: 'CORE',
+      title: "Core",
       items: [
-        { name: 'Overview', href: '/', icon: LayoutDashboard },
-        { name: 'Content Library', href: '/content', icon: FolderOpen },
+        { name: "Overview", href: "/", icon: LayoutDashboard },
+        { name: "Content Library", href: "/content", icon: FolderOpen },
       ],
     },
     {
-      title: 'CREATE',
+      title: "Create",
       items: [
-        { name: 'Repurpose Studio', href: '/repurpose', icon: Sparkles },
-        { name: 'Carousel Studio', href: '/carousel', icon: Layers },
-        { name: 'Templates Studio', href: '/templates', icon: LayoutTemplate },
+        { name: "Repurpose Studio", href: "/repurpose", icon: Scissors },
+        { name: "Carousel Studio", href: "/carousel", icon: Layers },
+        { name: "Templates Studio", href: "/templates", icon: LayoutTemplate },
       ],
     },
     {
-      title: 'PLAN & REPURPOSE',
+      title: "Plan & repurpose",
       items: [
-        { name: 'Workflows', href: '/workflows', icon: GitBranch },
-        { name: 'Calendar', href: '/calendar', icon: Calendar },
-        { name: 'Automations', href: '/automations', icon: Sliders },
-        { name: 'Experiments', href: '/experiments', icon: FlaskConical },
+        { name: "Workflows", href: "/workflows", icon: GitBranch },
+        { name: "Calendar", href: "/calendar", icon: Calendar },
+        { name: "Automations", href: "/automations", icon: Sliders },
+        { name: "Experiments", href: "/experiments", icon: FlaskConical },
       ],
     },
     {
-      title: 'PUBLISH',
+      title: "Publish",
       items: [
-        { name: 'Approvals', href: '/approvals', icon: ShieldCheck },
-        { name: 'Publishing', href: '/publishing', icon: Layers },
-        { name: 'Connections', href: '/connections', icon: Share2 },
+        { name: "Approvals", href: "/approvals", icon: ShieldCheck },
+        { name: "Publishing", href: "/publishing", icon: Layers },
+        { name: "Connections", href: "/connections", icon: Share2 },
       ],
     },
     {
-      title: 'ANALYZE',
+      title: "Analyze",
       items: [
-        { name: 'Analytics', href: '/analytics', icon: BarChart3 },
-        { name: 'Intelligence', href: '/intelligence', icon: Lightbulb },
+        { name: "Analytics", href: "/analytics", icon: BarChart3 },
+        { name: "Intelligence", href: "/intelligence", icon: Lightbulb },
       ],
     },
     {
-      title: 'SYSTEM',
+      title: "System",
       items: [
-        { name: 'Ecosystem Hub', href: '/ecosystem', icon: Globe },
-        { name: 'Plugins', href: '/plugins', icon: Puzzle },
-        { name: 'Developers API', href: '/developers', icon: Terminal },
-        { name: 'System Setup', href: '/setup', icon: ShieldCheck },
-        { name: 'Diagnostics', href: '/system', icon: Activity, badge: 'healthy' },
-        { name: 'Settings', href: '/settings', icon: Settings },
+        { name: "Ecosystem Hub", href: "/ecosystem", icon: Globe },
+        { name: "Plugins", href: "/plugins", icon: Puzzle },
+        { name: "Developers API", href: "/developers", icon: Terminal },
+        { name: "System Setup", href: "/setup", icon: ShieldCheck },
+        {
+          name: "Diagnostics",
+          href: "/system",
+          icon: Activity,
+          badge: "healthy",
+        },
+        { name: "Settings", href: "/settings", icon: Settings },
       ],
     },
   ];
 
   return (
-    <aside className="w-64 bg-[#0B0D12] border-r border-[#1F2937]/80 flex flex-col justify-between h-screen sticky top-0 px-4 py-5 select-none z-30 overflow-y-auto">
-      <div className="space-y-5">
-        {/* Header Logo */}
+    <aside className="w-60 bg-canvas border-r border-rule flex flex-col justify-between h-screen sticky top-0 px-3 py-4 select-none z-30 overflow-y-auto">
+      <div className="space-y-4">
         <div className="px-2 pb-1">
-          <Link href="/" className="inline-block transition-transform hover:scale-[1.02]">
+          <Link
+            href="/"
+            onClick={onNavigate}
+            aria-label="Reflow home"
+            className="inline-flex items-center rounded-control"
+          >
             <Logo size="md" showTagline={false} />
           </Link>
         </div>
 
-        {/* Grouped Workflow Nav */}
-        <nav className="space-y-4">
-          {navSections.map((section) => (
-            <div key={section.title} className="space-y-1">
-              <div className="text-[10px] font-bold text-gray-500 uppercase tracking-widest px-3 mb-1">
+        <nav aria-label="Workspace navigation" className="space-y-1">
+          {navSections.map((section, sectionIdx) => (
+            <div key={section.title} className={sectionIdx === 0 ? "" : "pt-3"}>
+              <div className="text-xs font-medium text-muted px-3 pb-1.5">
                 {section.title}
               </div>
-              {section.items.map((item) => {
-                const Icon = item.icon;
-                const isActive =
-                  pathname === item.href ||
-                  (item.href !== '/' && pathname.startsWith(item.href));
-                return (
-                  <Link
-                    key={item.name}
-                    href={item.href}
-                    className={`flex items-center justify-between px-3 py-2 rounded-xl text-xs font-medium transition-all duration-150 ${
-                      isActive
-                        ? 'bg-gradient-to-r from-indigo-600/30 to-purple-600/20 text-white border border-indigo-500/40 shadow-sm shadow-indigo-500/10 font-semibold'
-                        : 'text-gray-400 hover:text-gray-200 hover:bg-[#161B26]'
-                    }`}
-                  >
-                    <div className="flex items-center gap-2.5">
-                      <Icon className={`w-4 h-4 ${isActive ? 'text-indigo-400' : 'text-gray-400'}`} />
-                      <span>{item.name}</span>
-                    </div>
-                    {item.badge === 'healthy' && (
-                      <span className="w-2 h-2 rounded-full bg-emerald-400 shadow-[0_0_6px_rgba(52,211,153,0.8)]" />
-                    )}
-                  </Link>
-                );
-              })}
+              <div className="space-y-0.5">
+                {section.items.map((item) => {
+                  const Icon = item.icon;
+                  const isActive =
+                    pathname === item.href ||
+                    (item.href !== "/" && pathname.startsWith(item.href));
+                  return (
+                    <Link
+                      key={item.name}
+                      href={item.href}
+                      onClick={onNavigate}
+                      aria-current={isActive ? "page" : undefined}
+                      className={`relative flex items-center justify-between h-9 px-3 rounded-control text-[13.5px] font-medium transition-colors duration-150 ${
+                        isActive
+                          ? "bg-paper-3 text-ink border border-rule-2"
+                          : "text-ink-2 hover:text-ink hover:bg-paper-2 border border-transparent"
+                      }`}
+                    >
+                      {isActive && (
+                        <span
+                          aria-hidden="true"
+                          className="absolute left-0 top-1.5 bottom-1.5 w-0.5 rounded-r bg-accent"
+                        />
+                      )}
+                      <span className="flex items-center gap-2.5 min-w-0">
+                        <Icon
+                          strokeWidth={1.6}
+                          className={`w-4 h-4 shrink-0 ${
+                            isActive ? "text-accent" : "text-muted"
+                          }`}
+                        />
+                        <span className="truncate">{item.name}</span>
+                      </span>
+                      {item.badge === "healthy" && (
+                        <span
+                          aria-label="Healthy"
+                          className="w-1.5 h-1.5 rounded-full bg-success shrink-0"
+                        />
+                      )}
+                    </Link>
+                  );
+                })}
+              </div>
             </div>
           ))}
         </nav>
       </div>
 
-      {/* User Card */}
-      <div className="pt-3 mt-4 border-t border-[#1F2937]/70 flex items-center justify-between px-2">
-        <div className="flex items-center gap-2.5">
-          <div className="w-7 h-7 rounded-full bg-gradient-to-tr from-indigo-500 to-purple-600 flex items-center justify-center text-white font-semibold text-[11px] border border-white/20">
-            JO
-          </div>
-          <div className="flex flex-col">
-            <span className="text-xs font-semibold text-white leading-tight">Jayant Olhyan</span>
-            <span className="text-[10px] text-gray-400">Admin (Self-Hosted)</span>
-          </div>
+      <div className="pt-3 mt-4 border-t border-rule flex items-center gap-2.5 px-2">
+        <div className="w-8 h-8 rounded-control bg-paper-3 border border-rule-2 flex items-center justify-center text-ink font-medium text-xs shrink-0">
+          JO
+        </div>
+        <div className="flex flex-col min-w-0">
+          <span className="text-[13px] font-medium text-ink leading-tight truncate">
+            Jayant Olhyan
+          </span>
+          <span className="text-xs text-muted truncate">Self-hosted admin</span>
         </div>
       </div>
     </aside>

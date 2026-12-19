@@ -1,0 +1,71 @@
+@theme static {
+  /* Surfaces — Matte Graphite Studio */
+  --color-canvas: oklch(13.5% 0.005 55);
+  --color-paper: oklch(16% 0.005 55);
+  --color-paper-2: oklch(19.5% 0.006 55);
+  --color-paper-3: oklch(24% 0.007 55);
+  --color-paper-4: oklch(28.5% 0.008 55);
+
+  /* Ink — Three neutral roles */
+  --color-ink: oklch(94.5% 0.005 60);
+  --color-ink-2: oklch(76% 0.007 58);
+  --color-muted: oklch(62% 0.008 56);
+
+  /* Rules */
+  --color-rule: oklch(94.5% 0.005 60 / 0.08);
+  --color-rule-2: oklch(94.5% 0.005 60 / 0.15);
+
+  /* Brand & Primary Actions — Coral Signal */
+  --color-accent: oklch(67% 0.155 32);
+  --color-accent-hover: oklch(72% 0.16 32);
+  --color-accent-soft: oklch(67% 0.155 32 / 0.14);
+  --color-accent-border: oklch(67% 0.155 32 / 0.34);
+  --color-accent-ink: oklch(14% 0.01 35);
+
+  --color-primary-fill: oklch(94.5% 0.005 60);
+  --color-primary-fill-hover: oklch(88% 0.006 60);
+  --color-primary-ink: oklch(14% 0.005 55);
+
+  --color-focus: oklch(71% 0.165 32);
+
+  /* Semantic Status */
+  --color-success: oklch(73% 0.13 155);
+  --color-success-soft: oklch(73% 0.13 155 / 0.13);
+  --color-success-border: oklch(73% 0.13 155 / 0.30);
+
+  --color-warning: oklch(78% 0.135 78);
+  --color-warning-soft: oklch(78% 0.135 78 / 0.13);
+  --color-warning-border: oklch(78% 0.135 78 / 0.30);
+
+  --color-error: oklch(66% 0.17 22);
+  --color-error-soft: oklch(66% 0.17 22 / 0.13);
+  --color-error-border: oklch(66% 0.17 22 / 0.30);
+
+  --color-info: oklch(72% 0.11 235);
+  --color-info-soft: oklch(72% 0.11 235 / 0.13);
+  --color-info-border: oklch(72% 0.11 235 / 0.30);
+
+  /* Typography */
+  --font-sans: var(--font-geist-sans), ui-sans-serif, system-ui, -apple-system, sans-serif;
+  --font-display: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-geist-mono), ui-monospace, SFMono-Regular, Menlo, monospace;
+
+  /* Radii */
+  --radius-keycap: 4px;
+  --radius-control: 8px;
+  --radius-card: 12px;
+  --radius-panel: 16px;
+
+  /* Motion */
+  --ease-studio: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+:root {
+  --dur-micro: 120ms;
+  --dur-short: 180ms;
+  --dur-long: 320ms;
+  --shadow-panel: 0 16px 40px oklch(6% 0.005 55 / 0.55);
+  --highlight-top: inset 0 1px 0 oklch(98% 0.003 60 / 0.07);
+  --background: var(--color-paper);
+  --foreground: var(--color-ink);
+}
