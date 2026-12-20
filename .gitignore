@@ -47,3 +47,8 @@ yarn-error.log*
 .idea/
 .vscode/
 *.log
+.reflow-start.log
+.reflow-smoke.log
+.reflow-pilot.log
+pilot-upload.mp4
+.hallmark/
